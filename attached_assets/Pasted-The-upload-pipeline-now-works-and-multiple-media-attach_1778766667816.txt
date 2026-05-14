@@ -1,0 +1,89 @@
+The upload pipeline now works and multiple media attachments work.
+
+Photos render correctly.
+
+However:
+
+* audio playback fails
+* video playback fails
+* iOS Expo Go shows AVFoundation errors:
+  -11850
+  "The server is not correctly configured"
+
+This is NOT a UI issue anymore.
+
+I need you to diagnose the ACTUAL media serving/configuration problem causing AVFoundation playback failure on iOS.
+
+Please investigate the complete serving pipeline for audio/video files.
+
+Specifically:
+
+1. Inspect the exact HTTP response headers returned for:
+
+* uploaded audio files
+* uploaded video files
+
+Log and verify:
+
+* Content-Type
+* Content-Length
+* Accept-Ranges
+* Cache-Control
+* Content-Disposition
+* Transfer-Encoding
+* response status codes
+* redirects
+
+2. Verify whether Replit Object Storage / GCS is serving:
+
+* correct MIME types
+* byte-range requests properly
+* streamable media responses compatible with AVFoundation
+
+3. Confirm whether the uploaded files themselves are valid and playable:
+
+* test downloading the exact uploaded audio/video files directly
+* inspect codecs/containers
+* verify iPhone-generated formats are compatible with expo-av on iOS
+
+4. Specifically test:
+
+* recorded audio from expo-av
+* videos selected from iPhone gallery
+* videos recorded on iPhone
+
+5. Determine whether the issue is:
+
+* invalid response headers
+* unsupported codecs
+* missing byte-range support
+* malformed object metadata
+* signed URL serving behavior
+* GCS object serving configuration
+* expo-av compatibility
+* Replit proxy behavior
+
+6. Add logging for:
+
+* exact served media URL
+* response headers
+* AV playback status
+* AV load errors
+* AV playback errors
+
+7. If needed:
+
+* normalize MIME types during upload
+* explicitly set metadata/contentType on GCS uploads
+* enable proper byte-range streaming
+* add proper media response headers
+* transcode unsupported formats
+* change serving route behavior for media
+
+8. Verify playback works in:
+
+* Expo Go on iOS
+* actual physical device runtime
+
+Do not assume the fix.
+I need the actual root cause from the real AVFoundation failure.
