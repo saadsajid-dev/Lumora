@@ -50,47 +50,61 @@ export default function MediaAttachment({ onMedia, onClear }: Props) {
   }, []);
 
   async function handlePickPhoto() {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      const camStatus = await ImagePicker.requestCameraPermissionsAsync();
-      if (camStatus.status !== "granted") {
-        Alert.alert("Permission needed", "Allow camera/photo access to attach a photo.");
-        return;
-      }
-    }
-
+    console.log("[MediaAttachment] handlePickPhoto: requesting permissions");
     Alert.alert("Add Photo", "Choose a source", [
       {
         text: "Camera",
         onPress: async () => {
-          const result = await ImagePicker.launchCameraAsync({
-            mediaTypes: "images",
-            allowsEditing: true,
-            quality: 0.82,
-          });
-          if (!result.canceled && result.assets[0]) {
-            await handleMediaPicked(
-              result.assets[0].uri,
-              result.assets[0].mimeType ?? "image/jpeg",
-              "photo"
-            );
+          try {
+            console.log("[MediaAttachment] Camera selected — requesting camera permission");
+            const { status } = await ImagePicker.requestCameraPermissionsAsync();
+            console.log("[MediaAttachment] camera permission status:", status);
+            if (status !== "granted") {
+              Alert.alert("Permission needed", "Allow camera access to take a photo.");
+              return;
+            }
+            const result = await ImagePicker.launchCameraAsync({
+              mediaTypes: "images",
+              allowsEditing: true,
+              quality: 0.82,
+            });
+            console.log("[MediaAttachment] launchCameraAsync canceled:", result.canceled);
+            if (!result.canceled && result.assets[0]) {
+              const asset = result.assets[0];
+              console.log("[MediaAttachment] photo asset uri:", asset.uri, "mimeType:", asset.mimeType);
+              await handleMediaPicked(asset.uri, asset.mimeType ?? "image/jpeg", "photo");
+            }
+          } catch (err) {
+            console.error("[MediaAttachment] Camera onPress threw:", String(err));
+            setUploadState("error");
           }
         },
       },
       {
         text: "Photo Library",
         onPress: async () => {
-          const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: "images",
-            allowsEditing: true,
-            quality: 0.82,
-          });
-          if (!result.canceled && result.assets[0]) {
-            await handleMediaPicked(
-              result.assets[0].uri,
-              result.assets[0].mimeType ?? "image/jpeg",
-              "photo"
-            );
+          try {
+            console.log("[MediaAttachment] Photo Library selected — requesting media library permission");
+            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            console.log("[MediaAttachment] media library permission status:", status);
+            if (status !== "granted") {
+              Alert.alert("Permission needed", "Allow photo library access to attach a photo.");
+              return;
+            }
+            const result = await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: "images",
+              allowsEditing: true,
+              quality: 0.82,
+            });
+            console.log("[MediaAttachment] launchImageLibraryAsync canceled:", result.canceled);
+            if (!result.canceled && result.assets[0]) {
+              const asset = result.assets[0];
+              console.log("[MediaAttachment] photo asset uri:", asset.uri, "mimeType:", asset.mimeType);
+              await handleMediaPicked(asset.uri, asset.mimeType ?? "image/jpeg", "photo");
+            }
+          } catch (err) {
+            console.error("[MediaAttachment] Photo Library onPress threw:", String(err));
+            setUploadState("error");
           }
         },
       },
@@ -99,40 +113,51 @@ export default function MediaAttachment({ onMedia, onClear }: Props) {
   }
 
   async function handlePickVideo() {
+    console.log("[MediaAttachment] handlePickVideo: requesting media library permission");
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    console.log("[MediaAttachment] video media library permission status:", status);
     if (status !== "granted") {
       Alert.alert("Permission needed", "Allow photo library access to attach a video.");
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: "videos",
-      videoMaxDuration: 60,
-    });
-    if (!result.canceled && result.assets[0]) {
-      await handleMediaPicked(
-        result.assets[0].uri,
-        result.assets[0].mimeType ?? "video/mp4",
-        "video"
-      );
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: "videos",
+        videoMaxDuration: 60,
+      });
+      console.log("[MediaAttachment] launchImageLibraryAsync (video) canceled:", result.canceled);
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        console.log("[MediaAttachment] video asset uri:", asset.uri, "mimeType:", asset.mimeType);
+        await handleMediaPicked(asset.uri, asset.mimeType ?? "video/mp4", "video");
+      }
+    } catch (err) {
+      console.error("[MediaAttachment] handlePickVideo threw:", String(err));
+      setUploadState("error");
     }
   }
 
   async function handleMediaPicked(uri: string, mimeType: string, type: MediaType) {
+    console.log(`[MediaAttachment] handleMediaPicked: type="${type}" uri="${uri}" mimeType="${mimeType}"`);
     setMediaType(type);
     setLocalUri(uri);
     setUploadState("uploading");
     try {
       const objectPath = await uploadMedia(uri, mimeType);
+      console.log(`[MediaAttachment] upload SUCCESS — objectPath="${objectPath}"`);
       setUploadState("done");
       onMedia(objectPath, type);
-    } catch {
+    } catch (err) {
+      console.error("[MediaAttachment] uploadMedia threw:", String(err));
       setUploadState("error");
     }
   }
 
   async function handleStartRecording() {
     try {
+      console.log("[MediaAttachment] handleStartRecording: requesting mic permission");
       const { status } = await Audio.requestPermissionsAsync();
+      console.log("[MediaAttachment] mic permission status:", status);
       if (status !== "granted") {
         Alert.alert("Permission needed", "Allow microphone access to record audio.");
         return;
@@ -146,7 +171,9 @@ export default function MediaAttachment({ onMedia, onClear }: Props) {
       setRecSeconds(0);
       setMediaType("audio");
       timerRef.current = setInterval(() => setRecSeconds((s) => s + 1), 1000);
-    } catch {
+      console.log("[MediaAttachment] recording started");
+    } catch (err) {
+      console.error("[MediaAttachment] handleStartRecording threw:", String(err));
       Alert.alert("Error", "Could not start recording. Please try again.");
     }
   }
@@ -160,13 +187,15 @@ export default function MediaAttachment({ onMedia, onClear }: Props) {
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
       const uri = recordingRef.current.getURI();
       recordingRef.current = null;
-      if (!uri) throw new Error("No URI");
+      console.log("[MediaAttachment] handleStopRecording: recorded uri =", uri);
+      if (!uri) throw new Error("No URI from recording");
       setLocalUri(uri);
       setUploadState("uploading");
       const objectPath = await uploadMedia(uri, "audio/m4a");
       setUploadState("done");
       onMedia(objectPath, "audio");
-    } catch {
+    } catch (err) {
+      console.error("[MediaAttachment] handleStopRecording threw:", String(err));
       setUploadState("error");
     }
   }

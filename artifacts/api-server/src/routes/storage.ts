@@ -18,18 +18,22 @@ const objectStorageService = new ObjectStorageService();
  * Then uploads the file directly to the returned presigned URL.
  */
 router.post("/storage/uploads/request-url", async (req: Request, res: Response) => {
+  req.log.info({ body: req.body, origin: req.headers.origin, userAgent: req.headers["user-agent"] }, "request-url: received");
   const parsed = RequestUploadUrlBody.safeParse(req.body);
   if (!parsed.success) {
+    req.log.warn({ issues: parsed.error.issues }, "request-url: validation failed");
     res.status(400).json({ error: "Missing or invalid required fields" });
     return;
   }
 
   try {
     const { name, size, contentType } = parsed.data;
+    req.log.info({ name, size, contentType }, "request-url: generating signed URL");
 
     const uploadURL = await objectStorageService.getObjectEntityUploadURL();
     const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
 
+    req.log.info({ uploadURL, objectPath }, "request-url: returning upload URL");
     res.json(
       RequestUploadUrlResponse.parse({
         uploadURL,
