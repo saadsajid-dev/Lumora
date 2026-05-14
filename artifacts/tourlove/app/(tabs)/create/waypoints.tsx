@@ -8,7 +8,6 @@ import {
   Alert,
   Animated,
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -54,6 +53,22 @@ export default function WaypointsScreen() {
   const [waypointMessage, setWaypointMessage] = useState("");
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => setKeyboardHeight(e.endCoordinates.height)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKeyboardHeight(0)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === "web") return;
@@ -151,11 +166,7 @@ export default function WaypointsScreen() {
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
         {isLoading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={colors.primary} size="large" />
@@ -273,7 +284,8 @@ export default function WaypointsScreen() {
                 backgroundColor: colors.card,
                 transform: [{ translateY: panelTranslate }],
                 shadowColor: "#000",
-                paddingBottom: paddingBottom + 8,
+                bottom: keyboardHeight,
+                paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
               },
             ]}
           >
@@ -316,6 +328,8 @@ export default function WaypointsScreen() {
               multiline
               numberOfLines={3}
               returnKeyType="done"
+              blurOnSubmit
+              onSubmitEditing={Keyboard.dismiss}
               maxLength={500}
             />
 
@@ -361,7 +375,6 @@ export default function WaypointsScreen() {
           </Animated.View>
         )}
       </View>
-    </KeyboardAvoidingView>
   );
 }
 
