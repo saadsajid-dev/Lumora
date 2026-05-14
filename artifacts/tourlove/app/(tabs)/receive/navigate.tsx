@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Audio } from "expo-av";
+import { Audio, Video, ResizeMode } from "expo-av";
 import type { Waypoint } from "@workspace/api-client-react";
 
 import { CompassArrow } from "@/components/CompassArrow";
@@ -122,6 +122,20 @@ function RevealMedia({ waypoint }: { waypoint: Waypoint }) {
           {isPlaying ? "Pause audio message" : "Play audio message"}
         </Text>
       </TouchableOpacity>
+    );
+  }
+
+  if (waypoint.mediaType === "video") {
+    return (
+      <View style={styles.videoContainer}>
+        <Video
+          source={{ uri: url }}
+          style={styles.revealVideo}
+          useNativeControls
+          resizeMode={ResizeMode.CONTAIN}
+          isLooping={false}
+        />
+      </View>
     );
   }
 
@@ -593,6 +607,16 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: 12,
     marginTop: 4,
+  },
+  videoContainer: {
+    width: "100%",
+    marginTop: 4,
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  revealVideo: {
+    width: "100%",
+    height: 200,
   },
   audioPlayer: {
     flexDirection: "row",

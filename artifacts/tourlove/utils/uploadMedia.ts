@@ -2,7 +2,12 @@ import * as FileSystem from "expo-file-system";
 
 function getApiBase(): string {
   const domain = process.env.EXPO_PUBLIC_DOMAIN;
-  return domain ? `https://${domain}` : "";
+  if (domain) return `https://${domain}`;
+  // Defensive fallback for web previews where the proxy is on the same host
+  if (typeof location !== "undefined") {
+    return `${location.protocol}//${location.host}`;
+  }
+  return "";
 }
 
 export function getMediaServingUrl(objectPath: string): string {

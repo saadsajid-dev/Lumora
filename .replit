@@ -30,3 +30,8 @@ externalPort = 80
 [[ports]]
 localPort = 20462
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+EXPO_PUBLIC_DOMAIN = "be0fbb0f-276f-41c6-a76f-143d4c81662d-00-3gb1e1x3r6yys.spock.replit.dev"
