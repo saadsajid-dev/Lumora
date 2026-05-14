@@ -1,0 +1,24 @@
+import { pgTable, text, serial, integer, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+import { toursTable } from "./tours";
+
+export const waypointsTable = pgTable("waypoints", {
+  id: serial("id").primaryKey(),
+  tourId: integer("tour_id")
+    .notNull()
+    .references(() => toursTable.id, { onDelete: "cascade" }),
+  orderIndex: integer("order_index").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  latitude: doublePrecision("latitude").notNull(),
+  longitude: doublePrecision("longitude").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertWaypointSchema = createInsertSchema(waypointsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertWaypoint = z.infer<typeof insertWaypointSchema>;
+export type Waypoint = typeof waypointsTable.$inferSelect;

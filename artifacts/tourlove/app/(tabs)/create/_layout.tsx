@@ -1,0 +1,20 @@
+import { Stack } from "expo-router";
+import { useColors } from "@/hooks/useColors";
+
+export default function CreateLayout() {
+  const colors = useColors();
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.primary,
+        headerTitleStyle: { fontFamily: "Inter_600SemiBold", color: colors.foreground },
+        headerShadowVisible: false,
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: "New Tour" }} />
+      <Stack.Screen name="waypoints" options={{ title: "Add Stops" }} />
+      <Stack.Screen name="share" options={{ title: "Share Your Tour", headerLeft: () => null }} />
+    </Stack>
+  );
+}

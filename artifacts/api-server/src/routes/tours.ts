@@ -1,0 +1,175 @@
+import { Router, type IRouter } from "express";
+import { eq, asc } from "drizzle-orm";
+import { db, toursTable, waypointsTable } from "@workspace/db";
+import {
+  CreateTourBody,
+  GetTourByCodeParams,
+  GetTourParams,
+  AddWaypointParams,
+  AddWaypointBody,
+  UpdateWaypointParams,
+  UpdateWaypointBody,
+  DeleteWaypointParams,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+function generateCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+async function getTourWithWaypoints(tourId: number) {
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, tourId));
+  if (!tour) return null;
+  const waypoints = await db
+    .select()
+    .from(waypointsTable)
+    .where(eq(waypointsTable.tourId, tourId))
+    .orderBy(asc(waypointsTable.orderIndex));
+  return { ...tour, waypoints };
+}
+
+router.post("/tours", async (req, res): Promise<void> => {
+  const parsed = CreateTourBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  let code = generateCode();
+  let attempts = 0;
+  while (attempts < 10) {
+    const existing = await db
+      .select()
+      .from(toursTable)
+      .where(eq(toursTable.code, code));
+    if (existing.length === 0) break;
+    code = generateCode();
+    attempts++;
+  }
+
+  const [tour] = await db
+    .insert(toursTable)
+    .values({ ...parsed.data, code })
+    .returning();
+
+  res.status(201).json({ ...tour, waypoints: [] });
+});
+
+router.get("/tours/by-code/:code", async (req, res): Promise<void> => {
+  const params = GetTourByCodeParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.code, params.data.code.toUpperCase()));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  const result = await getTourWithWaypoints(tour.id);
+  res.json(result);
+});
+
+router.get("/tours/:id", async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const result = await getTourWithWaypoints(params.data.id);
+  if (!result) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  res.json(result);
+});
+
+router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
+  const params = AddWaypointParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = AddWaypointBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  const [waypoint] = await db
+    .insert(waypointsTable)
+    .values({ ...parsed.data, tourId: params.data.id })
+    .returning();
+
+  res.status(201).json(waypoint);
+});
+
+router.patch("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void> => {
+  const params = UpdateWaypointParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = UpdateWaypointBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [waypoint] = await db
+    .update(waypointsTable)
+    .set(parsed.data)
+    .where(eq(waypointsTable.id, params.data.waypointId))
+    .returning();
+
+  if (!waypoint) {
+    res.status(404).json({ error: "Waypoint not found" });
+    return;
+  }
+
+  res.json(waypoint);
+});
+
+router.delete("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void> => {
+  const params = DeleteWaypointParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  await db
+    .delete(waypointsTable)
+    .where(eq(waypointsTable.id, params.data.waypointId));
+
+  res.sendStatus(204);
+});
+
+export default router;

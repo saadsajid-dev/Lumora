@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TourLove API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tours
+    description: Tour operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,155 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /tours:
+    post:
+      operationId: createTour
+      tags: [tours]
+      summary: Create a new tour
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TourInput"
+      responses:
+        "201":
+          description: Tour created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+  /tours/by-code/{code}:
+    get:
+      operationId: getTourByCode
+      tags: [tours]
+      summary: Get a tour by share code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tour found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}:
+    get:
+      operationId: getTour
+      tags: [tours]
+      summary: Get a tour by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tour found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/waypoints:
+    post:
+      operationId: addWaypoint
+      tags: [tours]
+      summary: Add a waypoint to a tour
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaypointInput"
+      responses:
+        "201":
+          description: Waypoint added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Waypoint"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/waypoints/{waypointId}:
+    patch:
+      operationId: updateWaypoint
+      tags: [tours]
+      summary: Update a waypoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: waypointId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaypointUpdate"
+      responses:
+        "200":
+          description: Waypoint updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Waypoint"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteWaypoint
+      tags: [tours]
+      summary: Delete a waypoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: waypointId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 components:
   schemas:
     HealthStatus:
@@ -33,4 +184,89 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    Tour:
+      type: object
+      required: [id, code, title, creatorName, waypoints, createdAt]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        creatorName:
+          type: string
+        waypoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/Waypoint"
+        createdAt:
+          type: string
+          format: date-time
+    TourInput:
+      type: object
+      required: [title, creatorName]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        creatorName:
+          type: string
+          minLength: 1
+    Waypoint:
+      type: object
+      required: [id, tourId, orderIndex, title, message, latitude, longitude, createdAt]
+      properties:
+        id:
+          type: integer
+        tourId:
+          type: integer
+        orderIndex:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+    WaypointInput:
+      type: object
+      required: [title, message, latitude, longitude, orderIndex]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        message:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        orderIndex:
+          type: integer
+    WaypointUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        message:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        orderIndex:
+          type: integer
