@@ -28,6 +28,7 @@ import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
 
 type NavState = "navigating" | "revealed";
+type AttEntry = { url: string; type: "photo" | "audio" | "video" };
 
 function calculateBearing(
   from: { lat: number; lng: number },
@@ -58,88 +59,177 @@ function calculateDistance(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-// --- Media renderer inside reveal card ---
-function RevealMedia({ waypoint }: { waypoint: Waypoint }) {
+function getEffectiveAttachments(wp: Waypoint): AttEntry[] {
+  if (wp.mediaAttachments && wp.mediaAttachments.length > 0) {
+    return wp.mediaAttachments.map((a) => ({
+      url: a.url,
+      type: a.type as "photo" | "audio" | "video",
+    }));
+  }
+  if (wp.mediaUrl && wp.mediaType) {
+    return [{ url: wp.mediaUrl, type: wp.mediaType as "photo" | "audio" | "video" }];
+  }
+  return [];
+}
+
+// ─── Audio player with iOS silent-mode fix ────────────────────────────────
+function AudioPlayer({ url }: { url: string }) {
   const colors = useColors();
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
-      sound?.unloadAsync();
+      sound?.unloadAsync().catch(() => {});
     };
   }, [sound]);
 
-  if (!waypoint.mediaUrl || !waypoint.mediaType) return null;
-
-  const url = getMediaServingUrl(waypoint.mediaUrl);
-
-  if (waypoint.mediaType === "photo") {
-    return (
-      <Image
-        source={{ uri: url }}
-        style={styles.revealPhoto}
-        resizeMode="cover"
-      />
-    );
-  }
-
-  if (waypoint.mediaType === "audio") {
-    async function togglePlay() {
-      if (isPlaying) {
-        await sound?.pauseAsync();
-        setIsPlaying(false);
-        return;
-      }
+  async function togglePlay() {
+    if (isPlaying) {
+      await sound?.pauseAsync();
+      setIsPlaying(false);
+      return;
+    }
+    try {
+      setIsLoading(true);
+      setErrorMsg(null);
+      console.log("[AudioPlayer] setAudioModeAsync — url:", url);
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+      });
       if (!sound) {
+        console.log("[AudioPlayer] createAsync — url:", url);
         const { sound: s } = await Audio.Sound.createAsync(
           { uri: url },
-          {},
+          { shouldPlay: true },
           (status) => {
-            if (!status.isLoaded || status.didJustFinish) setIsPlaying(false);
+            if (!status.isLoaded) {
+              if (status.error) {
+                console.error("[AudioPlayer] playback status error:", status.error);
+                setErrorMsg("Playback error");
+              }
+              setIsPlaying(false);
+              return;
+            }
+            if (status.didJustFinish) {
+              console.log("[AudioPlayer] finished");
+              setIsPlaying(false);
+            }
           }
         );
         setSound(s);
-        await s.playAsync();
+        console.log("[AudioPlayer] sound created and playing");
       } else {
+        console.log("[AudioPlayer] resuming existing sound");
         await sound.playAsync();
       }
       setIsPlaying(true);
+    } catch (err) {
+      console.error("[AudioPlayer] togglePlay threw:", String(err));
+      setErrorMsg("Could not play audio");
+    } finally {
+      setIsLoading(false);
     }
+  }
 
-    return (
-      <TouchableOpacity
-        style={[styles.audioPlayer, { backgroundColor: colors.secondary }]}
-        onPress={togglePlay}
-        activeOpacity={0.85}
-      >
+  return (
+    <TouchableOpacity
+      style={[styles.audioPlayer, { backgroundColor: colors.secondary }]}
+      onPress={togglePlay}
+      activeOpacity={0.85}
+      disabled={isLoading}
+    >
+      {isLoading ? (
+        <ActivityIndicator size="small" color={colors.primary} />
+      ) : (
         <Feather
           name={isPlaying ? "pause-circle" : "play-circle"}
           size={28}
-          color={colors.primary}
+          color={errorMsg ? colors.mutedForeground : colors.primary}
         />
-        <Text style={[styles.audioPlayerText, { color: colors.primary }]}>
-          {isPlaying ? "Pause audio message" : "Play audio message"}
-        </Text>
-      </TouchableOpacity>
-    );
-  }
+      )}
+      <Text
+        style={[
+          styles.audioPlayerText,
+          { color: errorMsg ? colors.mutedForeground : colors.primary },
+        ]}
+      >
+        {errorMsg ?? (isPlaying ? "Pause audio message" : "Play audio message")}
+      </Text>
+    </TouchableOpacity>
+  );
+}
 
-  if (waypoint.mediaType === "video") {
-    return (
-      <View style={styles.videoContainer}>
-        <Video
-          source={{ uri: url }}
-          style={styles.revealVideo}
-          useNativeControls
-          resizeMode={ResizeMode.CONTAIN}
-          isLooping={false}
-        />
-      </View>
-    );
-  }
+// ─── Video player with logging ────────────────────────────────────────────
+function VideoPlayer({ url }: { url: string }) {
+  console.log("[VideoPlayer] mounting — url:", url);
+  return (
+    <View style={styles.videoContainer}>
+      <Video
+        source={{ uri: url }}
+        style={styles.revealVideo}
+        useNativeControls
+        resizeMode={ResizeMode.CONTAIN}
+        isLooping={false}
+        shouldPlay={false}
+        onLoad={(status) => console.log("[VideoPlayer] onLoad:", JSON.stringify(status))}
+        onError={(error) => console.error("[VideoPlayer] onError:", String(error))}
+        onReadyForDisplay={() => console.log("[VideoPlayer] ready for display")}
+        onPlaybackStatusUpdate={(status) => {
+          if (!status.isLoaded && status.error) {
+            console.error("[VideoPlayer] playback status error:", status.error);
+          }
+        }}
+      />
+    </View>
+  );
+}
 
-  return null;
+// ─── Reveal media list for a waypoint ────────────────────────────────────
+function RevealMediaList({ waypoint }: { waypoint: Waypoint }) {
+  const attachments = getEffectiveAttachments(waypoint);
+  console.log(
+    "[RevealMediaList] waypoint.id:",
+    waypoint.id,
+    "attachments count:",
+    attachments.length,
+    JSON.stringify(attachments)
+  );
+  if (attachments.length === 0) return null;
+
+  return (
+    <View style={styles.mediaList}>
+      {attachments.map((att, i) => {
+        const url = getMediaServingUrl(att.url);
+        console.log(`[RevealMediaList] [${i}] type="${att.type}" url="${url}"`);
+        if (att.type === "photo") {
+          return (
+            <Image
+              key={i}
+              source={{ uri: url }}
+              style={styles.revealPhoto}
+              resizeMode="cover"
+              onLoad={() => console.log(`[RevealMediaList] photo[${i}] loaded`)}
+              onError={(e) =>
+                console.error(`[RevealMediaList] photo[${i}] error:`, e.nativeEvent.error)
+              }
+            />
+          );
+        }
+        if (att.type === "audio") {
+          return <AudioPlayer key={i} url={url} />;
+        }
+        if (att.type === "video") {
+          return <VideoPlayer key={i} url={url} />;
+        }
+        return null;
+      })}
+    </View>
+  );
 }
 
 export default function NavigateScreen() {
@@ -159,7 +249,6 @@ export default function NavigateScreen() {
   const posWatcher = useRef<Location.LocationSubscription | null>(null);
   const headingWatcher = useRef<Location.LocationSubscription | null>(null);
 
-  // GPS trail tracking
   const routeCoordsRef = useRef<Array<{ lat: number; lng: number }>>([]);
   const totalDistanceRef = useRef(0);
   const lastPosRef = useRef<{ lat: number; lng: number } | null>(null);
@@ -195,7 +284,6 @@ export default function NavigateScreen() {
             lat: loc.coords.latitude,
             lng: loc.coords.longitude,
           };
-          // Accumulate trail
           if (lastPosRef.current) {
             totalDistanceRef.current += calculateDistance(lastPosRef.current, newPos);
           }
@@ -286,23 +374,34 @@ export default function NavigateScreen() {
             style={styles.summaryScroll}
             showsVerticalScrollIndicator={false}
           >
-            {sortedWaypoints.map((wp, i) => (
-              <View key={wp.id} style={styles.summaryRow}>
-                <View style={[styles.summaryDot, { backgroundColor: colors.primary }]} />
-                <Text style={[styles.summaryTitle, { color: colors.foreground }]}>
-                  {i + 1}. {wp.title}
-                </Text>
-                {wp.mediaType === "photo" && (
-                  <Feather name="camera" size={13} color={colors.mutedForeground} />
-                )}
-                {wp.mediaType === "audio" && (
-                  <Feather name="mic" size={13} color={colors.mutedForeground} />
-                )}
-                {wp.mediaType === "video" && (
-                  <Feather name="video" size={13} color={colors.mutedForeground} />
-                )}
-              </View>
-            ))}
+            {sortedWaypoints.map((wp, i) => {
+              const atts = getEffectiveAttachments(wp);
+              const firstType = atts[0]?.type;
+              const iconName =
+                firstType === "photo"
+                  ? "camera"
+                  : firstType === "audio"
+                  ? "mic"
+                  : firstType === "video"
+                  ? "video"
+                  : null;
+              return (
+                <View key={wp.id} style={styles.summaryRow}>
+                  <View style={[styles.summaryDot, { backgroundColor: colors.primary }]} />
+                  <Text style={[styles.summaryTitle, { color: colors.foreground }]}>
+                    {i + 1}. {wp.title}
+                  </Text>
+                  {iconName && (
+                    <Feather name={iconName} size={13} color={colors.mutedForeground} />
+                  )}
+                  {atts.length > 1 && (
+                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+                      +{atts.length - 1}
+                    </Text>
+                  )}
+                </View>
+              );
+            })}
           </ScrollView>
         </View>
 
@@ -501,7 +600,7 @@ export default function NavigateScreen() {
                 <Text style={[styles.revealMessage, { color: colors.foreground }]}>
                   {currentWaypoint.message || "A special moment, just for you."}
                 </Text>
-                <RevealMedia waypoint={currentWaypoint} />
+                <RevealMediaList waypoint={currentWaypoint} />
                 <Text style={[styles.revealFrom, { color: colors.mutedForeground }]}>
                   — {receivedTour.creatorName}
                 </Text>
@@ -602,21 +701,25 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     textAlign: "center",
   },
+  mediaList: {
+    gap: 10,
+    alignSelf: "stretch",
+  },
   revealPhoto: {
     width: "100%",
     height: 200,
     borderRadius: 12,
-    marginTop: 4,
   },
   videoContainer: {
     width: "100%",
-    marginTop: 4,
+    height: 220,
     borderRadius: 12,
     overflow: "hidden",
+    backgroundColor: "#000",
   },
   revealVideo: {
     width: "100%",
-    height: 200,
+    height: "100%",
   },
   audioPlayer: {
     flexDirection: "row",
@@ -625,7 +728,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 18,
     paddingVertical: 12,
-    marginTop: 4,
     width: "100%",
   },
   audioPlayerText: {
@@ -646,7 +748,6 @@ const styles = StyleSheet.create({
   fromText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   errorText: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center" },
   backLink: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 8 },
-  // Completion screen
   completeContainer: { flex: 1, paddingHorizontal: 24 },
   completeContent: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
   completeIcon: {

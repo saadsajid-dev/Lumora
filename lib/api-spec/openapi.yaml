@@ -307,6 +307,15 @@ components:
         creatorName:
           type: string
           minLength: 1
+    MediaAttachmentItem:
+      type: object
+      required: [url, type]
+      properties:
+        url:
+          type: string
+        type:
+          type: string
+          enum: [photo, audio, video]
     Waypoint:
       type: object
       required: [id, tourId, orderIndex, title, message, latitude, longitude, createdAt]
@@ -330,6 +339,10 @@ components:
         mediaType:
           type: string
           enum: [photo, audio, video]
+        mediaAttachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaAttachmentItem"
         createdAt:
           type: string
           format: date-time
@@ -353,6 +366,10 @@ components:
         mediaType:
           type: string
           enum: [photo, audio, video]
+        mediaAttachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaAttachmentItem"
     WaypointUpdate:
       type: object
       properties:
@@ -372,6 +389,10 @@ components:
         mediaType:
           type: string
           enum: [photo, audio, video]
+        mediaAttachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaAttachmentItem"
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]

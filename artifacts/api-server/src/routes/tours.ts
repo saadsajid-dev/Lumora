@@ -23,6 +23,8 @@ function generateCode(): string {
   return code;
 }
 
+type MediaAttachmentEntry = { url: string; type: "photo" | "audio" | "video" };
+
 async function getTourWithWaypoints(tourId: number) {
   const [tour] = await db
     .select()
@@ -34,7 +36,21 @@ async function getTourWithWaypoints(tourId: number) {
     .from(waypointsTable)
     .where(eq(waypointsTable.tourId, tourId))
     .orderBy(asc(waypointsTable.orderIndex));
-  return { ...tour, waypoints };
+
+  const enriched = waypoints.map((wp) => {
+    const stored = wp.mediaAttachments as MediaAttachmentEntry[] | null;
+    let mediaAttachments: MediaAttachmentEntry[];
+    if (stored && stored.length > 0) {
+      mediaAttachments = stored;
+    } else if (wp.mediaUrl && wp.mediaType) {
+      mediaAttachments = [{ url: wp.mediaUrl, type: wp.mediaType as "photo" | "audio" | "video" }];
+    } else {
+      mediaAttachments = [];
+    }
+    return { ...wp, mediaAttachments };
+  });
+
+  return { ...tour, waypoints: enriched };
 }
 
 router.post("/tours", async (req, res): Promise<void> => {

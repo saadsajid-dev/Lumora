@@ -5,6 +5,7 @@
  * TourLove API
  * OpenAPI spec version: 0.1.0
  */
+import type { MediaAttachmentItem } from "./mediaAttachmentItem";
 import type { WaypointUpdateMediaType } from "./waypointUpdateMediaType";
 
 export interface WaypointUpdate {
@@ -16,4 +17,5 @@ export interface WaypointUpdate {
   orderIndex?: number;
   mediaUrl?: string;
   mediaType?: WaypointUpdateMediaType;
+  mediaAttachments?: MediaAttachmentItem[];
 }

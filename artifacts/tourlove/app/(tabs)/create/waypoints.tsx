@@ -24,7 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
-import MediaAttachment, { type MediaType } from "@/components/MediaAttachment";
+import MediaAttachment, { type AttachmentItem } from "@/components/MediaAttachment";
 
 type MarkerCoord = { latitude: number; longitude: number };
 
@@ -52,8 +52,7 @@ export default function WaypointsScreen() {
   const [pendingCoord, setPendingCoord] = useState<MarkerCoord | null>(null);
   const [waypointTitle, setWaypointTitle] = useState("");
   const [waypointMessage, setWaypointMessage] = useState("");
-  const [pendingMediaPath, setPendingMediaPath] = useState<string | null>(null);
-  const [pendingMediaType, setPendingMediaType] = useState<MediaType | null>(null);
+  const [pendingAttachments, setPendingAttachments] = useState<AttachmentItem[]>([]);
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -104,15 +103,13 @@ export default function WaypointsScreen() {
     setPendingCoord(coordinate);
     setWaypointTitle("");
     setWaypointMessage("");
-    setPendingMediaPath(null);
-    setPendingMediaType(null);
+    setPendingAttachments([]);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
   function handleCancelPanel() {
     setPendingCoord(null);
-    setPendingMediaPath(null);
-    setPendingMediaType(null);
+    setPendingAttachments([]);
     Keyboard.dismiss();
   }
 
@@ -128,8 +125,14 @@ export default function WaypointsScreen() {
           latitude: pendingCoord.latitude,
           longitude: pendingCoord.longitude,
           orderIndex,
-          ...(pendingMediaPath ? { mediaUrl: pendingMediaPath } : {}),
-          ...(pendingMediaType ? { mediaType: pendingMediaType } : {}),
+          ...(pendingAttachments.length > 0
+            ? {
+                mediaAttachments: pendingAttachments.map((a) => ({
+                  url: a.objectPath,
+                  type: a.mediaType,
+                })),
+              }
+            : {}),
         },
       },
       {
@@ -138,8 +141,7 @@ export default function WaypointsScreen() {
           setPendingCoord(null);
           setWaypointTitle("");
           setWaypointMessage("");
-          setPendingMediaPath(null);
-          setPendingMediaType(null);
+          setPendingAttachments([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
       }
@@ -217,52 +219,63 @@ export default function WaypointsScreen() {
                 style={styles.waypointScroll}
                 contentContainerStyle={styles.waypointScrollContent}
               >
-                {waypoints.map((wp, i) => (
-                  <View
-                    key={wp.id}
-                    style={[
-                      styles.waypointChip,
-                      { backgroundColor: colors.card, borderColor: colors.border },
-                    ]}
-                  >
+                {waypoints.map((wp, i) => {
+                  const atts = wp.mediaAttachments ?? [];
+                  const firstType = atts[0]?.type;
+                  const iconName =
+                    firstType === "photo"
+                      ? "camera"
+                      : firstType === "audio"
+                      ? "mic"
+                      : firstType === "video"
+                      ? "video"
+                      : null;
+                  return (
                     <View
+                      key={wp.id}
                       style={[
-                        styles.chipBadge,
-                        {
-                          backgroundColor:
-                            i === 0
-                              ? "#34C759"
-                              : i === waypoints.length - 1
-                              ? "#E84855"
-                              : "#007AFF",
-                        },
+                        styles.waypointChip,
+                        { backgroundColor: colors.card, borderColor: colors.border },
                       ]}
                     >
-                      <Text style={styles.chipBadgeText}>{i + 1}</Text>
+                      <View
+                        style={[
+                          styles.chipBadge,
+                          {
+                            backgroundColor:
+                              i === 0
+                                ? "#34C759"
+                                : i === waypoints.length - 1
+                                ? "#E84855"
+                                : "#007AFF",
+                          },
+                        ]}
+                      >
+                        <Text style={styles.chipBadgeText}>{i + 1}</Text>
+                      </View>
+                      <Text
+                        style={[styles.chipTitle, { color: colors.foreground }]}
+                        numberOfLines={1}
+                      >
+                        {wp.title}
+                      </Text>
+                      {iconName && (
+                        <Feather name={iconName} size={12} color={colors.primary} />
+                      )}
+                      {atts.length > 1 && (
+                        <Text style={[styles.chipCount, { color: colors.primary }]}>
+                          +{atts.length - 1}
+                        </Text>
+                      )}
+                      <TouchableOpacity
+                        onPress={() => handleDeleteWaypoint(wp)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Feather name="x" size={16} color={colors.mutedForeground} />
+                      </TouchableOpacity>
                     </View>
-                    <Text
-                      style={[styles.chipTitle, { color: colors.foreground }]}
-                      numberOfLines={1}
-                    >
-                      {wp.title}
-                    </Text>
-                    {wp.mediaType === "photo" && (
-                      <Feather name="camera" size={12} color={colors.primary} />
-                    )}
-                    {wp.mediaType === "audio" && (
-                      <Feather name="mic" size={12} color={colors.primary} />
-                    )}
-                    {wp.mediaType === "video" && (
-                      <Feather name="video" size={12} color={colors.primary} />
-                    )}
-                    <TouchableOpacity
-                      onPress={() => handleDeleteWaypoint(wp)}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Feather name="x" size={16} color={colors.mutedForeground} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
+                  );
+                })}
               </ScrollView>
             )}
 
@@ -352,13 +365,12 @@ export default function WaypointsScreen() {
           />
 
           <MediaAttachment
-            onMedia={(path, type) => {
-              setPendingMediaPath(path);
-              setPendingMediaType(type);
+            attachments={pendingAttachments}
+            onAdd={(objectPath, mediaType) => {
+              setPendingAttachments((prev) => [...prev, { objectPath, mediaType }]);
             }}
-            onClear={() => {
-              setPendingMediaPath(null);
-              setPendingMediaType(null);
+            onRemove={(index) => {
+              setPendingAttachments((prev) => prev.filter((_, i) => i !== index));
             }}
           />
 
@@ -442,7 +454,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 6,
-    maxWidth: 170,
+    maxWidth: 180,
   },
   chipBadge: {
     width: 20,
@@ -453,6 +465,7 @@ const styles = StyleSheet.create({
   },
   chipBadgeText: { fontSize: 11, fontFamily: "Inter_700Bold", color: "#fff" },
   chipTitle: { fontSize: 13, fontFamily: "Inter_500Medium", flex: 1 },
+  chipCount: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
   finishButton: {
     flexDirection: "row",
     alignItems: "center",

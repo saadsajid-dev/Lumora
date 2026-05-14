@@ -26,6 +26,20 @@ export const WaypointMediaType = {
   video: "video",
 } as const;
 
+export type MediaAttachmentItemType =
+  (typeof MediaAttachmentItemType)[keyof typeof MediaAttachmentItemType];
+
+export const MediaAttachmentItemType = {
+  photo: "photo",
+  audio: "audio",
+  video: "video",
+} as const;
+
+export interface MediaAttachmentItem {
+  url: string;
+  type: MediaAttachmentItemType;
+}
+
 export interface Waypoint {
   id: number;
   tourId: number;
@@ -36,6 +50,7 @@ export interface Waypoint {
   longitude: number;
   mediaUrl?: string;
   mediaType?: WaypointMediaType;
+  mediaAttachments?: MediaAttachmentItem[];
   createdAt: string;
 }
 
@@ -73,6 +88,7 @@ export interface WaypointInput {
   orderIndex: number;
   mediaUrl?: string;
   mediaType?: WaypointInputMediaType;
+  mediaAttachments?: MediaAttachmentItem[];
 }
 
 export type WaypointUpdateMediaType =
@@ -93,6 +109,7 @@ export interface WaypointUpdate {
   orderIndex?: number;
   mediaUrl?: string;
   mediaType?: WaypointUpdateMediaType;
+  mediaAttachments?: MediaAttachmentItem[];
 }
 
 export interface UploadUrlRequest {

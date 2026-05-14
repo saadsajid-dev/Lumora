@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, doublePrecision, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { toursTable } from "./tours";
@@ -15,6 +15,7 @@ export const waypointsTable = pgTable("waypoints", {
   longitude: doublePrecision("longitude").notNull(),
   mediaUrl: text("media_url"),
   mediaType: text("media_type"),
+  mediaAttachments: json("media_attachments").$type<Array<{ url: string; type: "photo" | "audio" | "video" }>>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

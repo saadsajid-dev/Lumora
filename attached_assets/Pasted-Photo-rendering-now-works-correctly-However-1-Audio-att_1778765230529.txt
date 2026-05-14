@@ -1,0 +1,78 @@
+Photo rendering now works correctly.
+
+However:
+
+1. Audio attachments appear in the tour reveal screen but do not play.
+2. Video attachments create an empty placeholder area but no visible video renders.
+3. A waypoint currently only allows ONE attachment type total. After attaching a photo/audio/video, the other attachment options disappear. This is incorrect.
+
+I need a REAL runtime diagnosis from the actual Expo Go device behavior.
+
+Do not assume fixes.
+
+Please:
+
+1. Add detailed logging around:
+
+* audio loading
+* audio playback
+* video component mounting
+* video loading
+* media URLs
+* playback status updates
+* expo-av events/errors
+
+2. Verify:
+
+* the exact media URLs being passed to Audio.Sound.createAsync and Video
+* the Content-Type returned by the storage endpoint
+* whether the media files are actually reachable from Expo Go
+* whether the media codecs/formats are supported by Expo AV on iOS
+
+3. Confirm whether:
+
+* audio playback is failing during loadAsync or playAsync
+* video rendering is failing because of styling/layout dimensions
+* video rendering is failing because of unsupported codecs
+* expo-av APIs changed for SDK 54
+
+4. Fix the playback/rendering issues completely for:
+
+* recorded audio
+* uploaded videos
+
+5. Refactor the waypoint attachment system so a single waypoint can contain MULTIPLE attachments simultaneously.
+
+Current incorrect behavior:
+
+* attach one photo → audio/video options disappear
+* attach one audio → photo/video options disappear
+* attach one video → photo/audio options disappear
+
+Required behavior:
+
+* creator can attach multiple photos
+* creator can attach multiple audio clips
+* creator can attach multiple videos
+* creator can mix all media types on the same waypoint
+
+Example valid waypoint:
+
+* 3 photos
+* 1 audio message
+* 2 videos
+
+6. Update:
+
+* database schema
+* API payloads
+* upload handling
+* waypoint UI
+* reveal screen rendering
+* memoir/PDF generation
+
+so multiple media attachments are fully supported end-to-end.
+
+7. Preserve backward compatibility with existing waypoints that only contain a single mediaUrl/mediaType.
+
+Do not refactor unrelated parts of the app.

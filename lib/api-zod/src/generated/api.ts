@@ -46,6 +46,14 @@ export const GetTourByCodeResponse = zod.object({
       longitude: zod.number(),
       mediaUrl: zod.string().optional(),
       mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -75,6 +83,14 @@ export const GetTourResponse = zod.object({
       longitude: zod.number(),
       mediaUrl: zod.string().optional(),
       mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -96,6 +112,14 @@ export const AddWaypointBody = zod.object({
   orderIndex: zod.number(),
   mediaUrl: zod.string().optional(),
   mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+  mediaAttachments: zod
+    .array(
+      zod.object({
+        url: zod.string(),
+        type: zod.enum(["photo", "audio", "video"]),
+      }),
+    )
+    .optional(),
 });
 
 /**
@@ -114,6 +138,14 @@ export const UpdateWaypointBody = zod.object({
   orderIndex: zod.number().optional(),
   mediaUrl: zod.string().optional(),
   mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+  mediaAttachments: zod
+    .array(
+      zod.object({
+        url: zod.string(),
+        type: zod.enum(["photo", "audio", "video"]),
+      }),
+    )
+    .optional(),
 });
 
 export const UpdateWaypointResponse = zod.object({
@@ -126,6 +158,14 @@ export const UpdateWaypointResponse = zod.object({
   longitude: zod.number(),
   mediaUrl: zod.string().optional(),
   mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+  mediaAttachments: zod
+    .array(
+      zod.object({
+        url: zod.string(),
+        type: zod.enum(["photo", "audio", "video"]),
+      }),
+    )
+    .optional(),
   createdAt: zod.coerce.date(),
 });
 

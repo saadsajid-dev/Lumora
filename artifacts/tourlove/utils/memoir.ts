@@ -1,6 +1,8 @@
 import type { Waypoint } from "@workspace/api-client-react";
 import { getMediaServingUrl } from "./uploadMedia";
 
+type AttEntry = { url: string; type: "photo" | "audio" | "video" };
+
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
     weekday: "long",
@@ -22,6 +24,19 @@ function esc(s: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function getEffectiveAttachments(wp: Waypoint): AttEntry[] {
+  if (wp.mediaAttachments && wp.mediaAttachments.length > 0) {
+    return wp.mediaAttachments.map((a) => ({
+      url: a.url,
+      type: a.type as "photo" | "audio" | "video",
+    }));
+  }
+  if (wp.mediaUrl && wp.mediaType) {
+    return [{ url: wp.mediaUrl, type: wp.mediaType as "photo" | "audio" | "video" }];
+  }
+  return [];
 }
 
 const STOP_COLORS = [
@@ -121,18 +136,22 @@ function generateMapSvg(
 
 function stopCard(wp: Waypoint, index: number, total: number): string {
   const color = dotColor(index, total);
-  const photoHtml =
-    wp.mediaType === "photo" && wp.mediaUrl
-      ? `<img src="${getMediaServingUrl(wp.mediaUrl)}" style="width:100%;border-radius:10px;margin-top:14px;max-height:240px;object-fit:cover;" />`
-      : "";
-  const audioHtml =
-    wp.mediaType === "audio" && wp.mediaUrl
-      ? `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎵 Audio message attached</div>`
-      : "";
-  const videoHtml =
-    wp.mediaType === "video" && wp.mediaUrl
-      ? `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎬 Video attached</div>`
-      : "";
+  const attachments = getEffectiveAttachments(wp);
+
+  const mediaHtml = attachments
+    .map((att) => {
+      if (att.type === "photo") {
+        return `<img src="${getMediaServingUrl(att.url)}" style="width:100%;border-radius:10px;margin-top:14px;max-height:240px;object-fit:cover;" />`;
+      }
+      if (att.type === "audio") {
+        return `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎵 Audio message attached</div>`;
+      }
+      if (att.type === "video") {
+        return `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎬 Video attached</div>`;
+      }
+      return "";
+    })
+    .join("");
 
   return `<div style="background:white;border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);page-break-inside:avoid;">
   <div style="padding:16px 20px 12px;border-bottom:1px solid #FFF0EE;display:flex;align-items:center;gap:12px;">
@@ -144,7 +163,7 @@ function stopCard(wp: Waypoint, index: number, total: number): string {
   </div>
   <div style="padding:16px 20px;">
     <p style="font-size:15px;line-height:1.65;color:#1C1C1E;margin:0;">${esc(wp.message || "")}</p>
-    ${photoHtml}${audioHtml}${videoHtml}
+    ${mediaHtml}
   </div>
 </div>`;
 }
@@ -161,7 +180,10 @@ export function generateMemoirHtml(params: {
   const stops = waypoints
     .map((wp, i) => stopCard(wp, i, waypoints.length))
     .join("");
-  const photoCount = waypoints.filter((w) => w.mediaType === "photo").length;
+
+  const photoCount = waypoints.reduce((acc, w) => {
+    return acc + getEffectiveAttachments(w).filter((a) => a.type === "photo").length;
+  }, 0);
 
   return `<!DOCTYPE html>
 <html>
