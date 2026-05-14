@@ -6,10 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./errorEnvelope";
 export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./tour";
 export * from "./tourInput";
+export * from "./uploadUrlRequest";
+export * from "./uploadUrlResponse";
 export * from "./waypoint";
 export * from "./waypointInput";
+export * from "./waypointInputMediaType";
+export * from "./waypointMediaType";
 export * from "./waypointUpdate";
+export * from "./waypointUpdateMediaType";

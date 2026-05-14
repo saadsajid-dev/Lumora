@@ -24,6 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
+import MediaAttachment, { type MediaType } from "@/components/MediaAttachment";
 
 type MarkerCoord = { latitude: number; longitude: number };
 
@@ -51,6 +52,8 @@ export default function WaypointsScreen() {
   const [pendingCoord, setPendingCoord] = useState<MarkerCoord | null>(null);
   const [waypointTitle, setWaypointTitle] = useState("");
   const [waypointMessage, setWaypointMessage] = useState("");
+  const [pendingMediaPath, setPendingMediaPath] = useState<string | null>(null);
+  const [pendingMediaType, setPendingMediaType] = useState<MediaType | null>(null);
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -101,11 +104,15 @@ export default function WaypointsScreen() {
     setPendingCoord(coordinate);
     setWaypointTitle("");
     setWaypointMessage("");
+    setPendingMediaPath(null);
+    setPendingMediaType(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
   function handleCancelPanel() {
     setPendingCoord(null);
+    setPendingMediaPath(null);
+    setPendingMediaType(null);
     Keyboard.dismiss();
   }
 
@@ -121,6 +128,8 @@ export default function WaypointsScreen() {
           latitude: pendingCoord.latitude,
           longitude: pendingCoord.longitude,
           orderIndex,
+          ...(pendingMediaPath ? { mediaUrl: pendingMediaPath } : {}),
+          ...(pendingMediaType ? { mediaType: pendingMediaType } : {}),
         },
       },
       {
@@ -129,6 +138,8 @@ export default function WaypointsScreen() {
           setPendingCoord(null);
           setWaypointTitle("");
           setWaypointMessage("");
+          setPendingMediaPath(null);
+          setPendingMediaType(null);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
       }
@@ -160,221 +171,239 @@ export default function WaypointsScreen() {
 
   const panelTranslate = panelAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [400, 0],
+    outputRange: [500, 0],
   });
 
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-        {isLoading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={colors.primary} size="large" />
+      {isLoading ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.primary} size="large" />
+        </View>
+      ) : (
+        <>
+          <View style={styles.mapHint}>
+            <Feather name="info" size={14} color={colors.mutedForeground} />
+            <Text style={[styles.hintText, { color: colors.mutedForeground }]}>
+              Tap the map to add a stop
+            </Text>
           </View>
-        ) : (
-          <>
-            <View style={styles.mapHint}>
-              <Feather name="info" size={14} color={colors.mutedForeground} />
-              <Text style={[styles.hintText, { color: colors.mutedForeground }]}>
-                Tap the map to add a stop
-              </Text>
-            </View>
 
-            <View style={styles.mapContainer}>
-              <TourMap
-                initialRegion={initialRegion}
-                waypoints={waypoints}
-                pendingCoord={pendingCoord}
-                onPress={handleMapPress}
-              />
-            </View>
+          <View style={styles.mapContainer}>
+            <TourMap
+              initialRegion={initialRegion}
+              waypoints={waypoints}
+              pendingCoord={pendingCoord}
+              onPress={handleMapPress}
+            />
+          </View>
 
-            <View
-              style={[
-                styles.bottomPanel,
-                { backgroundColor: colors.background, paddingBottom },
-              ]}
-            >
-              {waypoints.length === 0 ? (
-                <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
-                  No stops yet — tap the map to pin your first location.
-                </Text>
-              ) : (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.waypointScroll}
-                  contentContainerStyle={styles.waypointScrollContent}
-                >
-                  {waypoints.map((wp, i) => (
-                    <View
-                      key={wp.id}
-                      style={[
-                        styles.waypointChip,
-                        { backgroundColor: colors.card, borderColor: colors.border },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.chipBadge,
-                          {
-                            backgroundColor:
-                              i === 0
-                                ? "#34C759"
-                                : i === waypoints.length - 1
-                                ? "#E84855"
-                                : "#007AFF",
-                          },
-                        ]}
-                      >
-                        <Text style={styles.chipBadgeText}>{i + 1}</Text>
-                      </View>
-                      <Text
-                        style={[styles.chipTitle, { color: colors.foreground }]}
-                        numberOfLines={1}
-                      >
-                        {wp.title}
-                      </Text>
-                      <TouchableOpacity
-                        onPress={() => handleDeleteWaypoint(wp)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      >
-                        <Feather name="x" size={16} color={colors.mutedForeground} />
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                </ScrollView>
-              )}
-
-              <TouchableOpacity
-                style={[
-                  styles.finishButton,
-                  { backgroundColor: canFinish ? colors.primary : colors.muted },
-                ]}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(tabs)/create/share",
-                    params: { tourCode },
-                  })
-                }
-                disabled={!canFinish}
-                activeOpacity={0.85}
-              >
-                <Text
-                  style={[
-                    styles.finishText,
-                    { color: canFinish ? "#fff" : colors.mutedForeground },
-                  ]}
-                >
-                  {canFinish
-                    ? "Share Tour"
-                    : `Add ${2 - waypoints.length} more stop${waypoints.length === 1 ? "" : "s"}`}
-                </Text>
-                {canFinish && <Feather name="share-2" size={18} color="#fff" />}
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
-
-        {isPanelOpen && (
-          <Animated.View
+          <View
             style={[
-              styles.addPanel,
-              {
-                backgroundColor: colors.card,
-                transform: [{ translateY: panelTranslate }],
-                shadowColor: "#000",
-                bottom: keyboardHeight,
-                paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
-              },
+              styles.bottomPanel,
+              { backgroundColor: colors.background, paddingBottom },
             ]}
           >
-            <View style={styles.panelHandle} />
-            <Text style={[styles.panelTitle, { color: colors.foreground }]}>
-              New Stop
-            </Text>
-
-            <TextInput
-              style={[
-                styles.panelInput,
-                {
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                  backgroundColor: colors.background,
-                },
-              ]}
-              placeholder="Stop name (e.g. The Oak Tree)"
-              placeholderTextColor={colors.mutedForeground}
-              value={waypointTitle}
-              onChangeText={setWaypointTitle}
-              returnKeyType="next"
-              maxLength={60}
-              autoFocus
-            />
-            <TextInput
-              style={[
-                styles.panelInput,
-                styles.panelTextarea,
-                {
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                  backgroundColor: colors.background,
-                },
-              ]}
-              placeholder="Your message for this spot..."
-              placeholderTextColor={colors.mutedForeground}
-              value={waypointMessage}
-              onChangeText={setWaypointMessage}
-              multiline
-              numberOfLines={3}
-              returnKeyType="done"
-              blurOnSubmit
-              onSubmitEditing={Keyboard.dismiss}
-              maxLength={500}
-            />
-
-            <View style={styles.panelActions}>
-              <TouchableOpacity
-                style={[styles.panelCancel, { borderColor: colors.border }]}
-                onPress={handleCancelPanel}
+            {waypoints.length === 0 ? (
+              <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
+                No stops yet — tap the map to pin your first location.
+              </Text>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.waypointScroll}
+                contentContainerStyle={styles.waypointScrollContent}
               >
-                <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
-                  Cancel
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.panelConfirm,
-                  {
-                    backgroundColor: waypointTitle.trim()
-                      ? colors.primary
-                      : colors.muted,
-                  },
-                ]}
-                onPress={handleAddWaypoint}
-                disabled={!waypointTitle.trim() || addWaypoint.isPending}
-              >
-                {addWaypoint.isPending ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <Text
+                {waypoints.map((wp, i) => (
+                  <View
+                    key={wp.id}
                     style={[
-                      styles.panelConfirmText,
-                      {
-                        color: waypointTitle.trim()
-                          ? "#fff"
-                          : colors.mutedForeground,
-                      },
+                      styles.waypointChip,
+                      { backgroundColor: colors.card, borderColor: colors.border },
                     ]}
                   >
-                    Add Stop
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-        )}
-      </View>
+                    <View
+                      style={[
+                        styles.chipBadge,
+                        {
+                          backgroundColor:
+                            i === 0
+                              ? "#34C759"
+                              : i === waypoints.length - 1
+                              ? "#E84855"
+                              : "#007AFF",
+                        },
+                      ]}
+                    >
+                      <Text style={styles.chipBadgeText}>{i + 1}</Text>
+                    </View>
+                    <Text
+                      style={[styles.chipTitle, { color: colors.foreground }]}
+                      numberOfLines={1}
+                    >
+                      {wp.title}
+                    </Text>
+                    {wp.mediaType === "photo" && (
+                      <Feather name="camera" size={12} color={colors.primary} />
+                    )}
+                    {wp.mediaType === "audio" && (
+                      <Feather name="mic" size={12} color={colors.primary} />
+                    )}
+                    {wp.mediaType === "video" && (
+                      <Feather name="video" size={12} color={colors.primary} />
+                    )}
+                    <TouchableOpacity
+                      onPress={() => handleDeleteWaypoint(wp)}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Feather name="x" size={16} color={colors.mutedForeground} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+
+            <TouchableOpacity
+              style={[
+                styles.finishButton,
+                { backgroundColor: canFinish ? colors.primary : colors.muted },
+              ]}
+              onPress={() =>
+                router.push({
+                  pathname: "/(tabs)/create/share",
+                  params: { tourCode },
+                })
+              }
+              disabled={!canFinish}
+              activeOpacity={0.85}
+            >
+              <Text
+                style={[
+                  styles.finishText,
+                  { color: canFinish ? "#fff" : colors.mutedForeground },
+                ]}
+              >
+                {canFinish
+                  ? "Share Tour"
+                  : `Add ${2 - waypoints.length} more stop${waypoints.length === 1 ? "" : "s"}`}
+              </Text>
+              {canFinish && <Feather name="share-2" size={18} color="#fff" />}
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      {isPanelOpen && (
+        <Animated.View
+          style={[
+            styles.addPanel,
+            {
+              backgroundColor: colors.card,
+              transform: [{ translateY: panelTranslate }],
+              shadowColor: "#000",
+              bottom: keyboardHeight,
+              paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
+            },
+          ]}
+        >
+          <View style={styles.panelHandle} />
+          <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
+
+          <TextInput
+            style={[
+              styles.panelInput,
+              {
+                borderColor: colors.border,
+                color: colors.foreground,
+                backgroundColor: colors.background,
+              },
+            ]}
+            placeholder="Stop name (e.g. The Oak Tree)"
+            placeholderTextColor={colors.mutedForeground}
+            value={waypointTitle}
+            onChangeText={setWaypointTitle}
+            returnKeyType="next"
+            maxLength={60}
+            autoFocus
+          />
+          <TextInput
+            style={[
+              styles.panelInput,
+              styles.panelTextarea,
+              {
+                borderColor: colors.border,
+                color: colors.foreground,
+                backgroundColor: colors.background,
+              },
+            ]}
+            placeholder="Your message for this spot..."
+            placeholderTextColor={colors.mutedForeground}
+            value={waypointMessage}
+            onChangeText={setWaypointMessage}
+            multiline
+            numberOfLines={3}
+            returnKeyType="done"
+            blurOnSubmit
+            onSubmitEditing={Keyboard.dismiss}
+            maxLength={500}
+          />
+
+          <MediaAttachment
+            onMedia={(path, type) => {
+              setPendingMediaPath(path);
+              setPendingMediaType(type);
+            }}
+            onClear={() => {
+              setPendingMediaPath(null);
+              setPendingMediaType(null);
+            }}
+          />
+
+          <View style={styles.panelActions}>
+            <TouchableOpacity
+              style={[styles.panelCancel, { borderColor: colors.border }]}
+              onPress={handleCancelPanel}
+            >
+              <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
+                Cancel
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.panelConfirm,
+                {
+                  backgroundColor: waypointTitle.trim()
+                    ? colors.primary
+                    : colors.muted,
+                },
+              ]}
+              onPress={handleAddWaypoint}
+              disabled={!waypointTitle.trim() || addWaypoint.isPending}
+            >
+              {addWaypoint.isPending ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text
+                  style={[
+                    styles.panelConfirmText,
+                    {
+                      color: waypointTitle.trim()
+                        ? "#fff"
+                        : colors.mutedForeground,
+                    },
+                  ]}
+                >
+                  Add Stop
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      )}
+    </View>
   );
 }
 
@@ -413,7 +442,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 6,
-    maxWidth: 160,
+    maxWidth: 170,
   },
   chipBadge: {
     width: 20,
@@ -437,7 +466,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    bottom: 0,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -446,7 +474,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     shadowOffset: { width: 0, height: -8 },
     elevation: 12,
-    gap: 14,
+    gap: 12,
   },
   panelHandle: {
     width: 36,
@@ -454,7 +482,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: "#D0D0D0",
     alignSelf: "center",
-    marginBottom: 4,
+    marginBottom: 2,
   },
   panelTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
   panelInput: {
@@ -465,7 +493,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
-  panelTextarea: { minHeight: 80, textAlignVertical: "top" },
+  panelTextarea: { minHeight: 72, textAlignVertical: "top" },
   panelActions: { flexDirection: "row", gap: 10 },
   panelCancel: {
     flex: 1,

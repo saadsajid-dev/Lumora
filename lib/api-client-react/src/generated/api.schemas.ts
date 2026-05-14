@@ -13,6 +13,19 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface ErrorEnvelope {
+  error: string;
+}
+
+export type WaypointMediaType =
+  (typeof WaypointMediaType)[keyof typeof WaypointMediaType];
+
+export const WaypointMediaType = {
+  photo: "photo",
+  audio: "audio",
+  video: "video",
+} as const;
+
 export interface Waypoint {
   id: number;
   tourId: number;
@@ -21,6 +34,8 @@ export interface Waypoint {
   message: string;
   latitude: number;
   longitude: number;
+  mediaUrl?: string;
+  mediaType?: WaypointMediaType;
   createdAt: string;
 }
 
@@ -40,6 +55,15 @@ export interface TourInput {
   creatorName: string;
 }
 
+export type WaypointInputMediaType =
+  (typeof WaypointInputMediaType)[keyof typeof WaypointInputMediaType];
+
+export const WaypointInputMediaType = {
+  photo: "photo",
+  audio: "audio",
+  video: "video",
+} as const;
+
 export interface WaypointInput {
   /** @minLength 1 */
   title: string;
@@ -47,7 +71,18 @@ export interface WaypointInput {
   latitude: number;
   longitude: number;
   orderIndex: number;
+  mediaUrl?: string;
+  mediaType?: WaypointInputMediaType;
 }
+
+export type WaypointUpdateMediaType =
+  (typeof WaypointUpdateMediaType)[keyof typeof WaypointUpdateMediaType];
+
+export const WaypointUpdateMediaType = {
+  photo: "photo",
+  audio: "audio",
+  video: "video",
+} as const;
 
 export interface WaypointUpdate {
   /** @minLength 1 */
@@ -56,4 +91,21 @@ export interface WaypointUpdate {
   latitude?: number;
   longitude?: number;
   orderIndex?: number;
+  mediaUrl?: string;
+  mediaType?: WaypointUpdateMediaType;
+}
+
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata?: UploadUrlRequest;
 }

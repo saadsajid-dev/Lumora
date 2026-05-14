@@ -13,6 +13,8 @@ export const waypointsTable = pgTable("waypoints", {
   message: text("message").notNull(),
   latitude: doublePrecision("latitude").notNull(),
   longitude: doublePrecision("longitude").notNull(),
+  mediaUrl: text("media_url"),
+  mediaType: text("media_type"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

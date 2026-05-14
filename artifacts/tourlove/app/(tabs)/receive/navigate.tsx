@@ -2,10 +2,14 @@ import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -14,11 +18,14 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Audio } from "expo-av";
 import type { Waypoint } from "@workspace/api-client-react";
 
 import { CompassArrow } from "@/components/CompassArrow";
 import { useTour } from "@/context/TourContext";
 import { useColors } from "@/hooks/useColors";
+import { getMediaServingUrl } from "@/utils/uploadMedia";
+import { generateMemoirHtml } from "@/utils/memoir";
 
 type NavState = "navigating" | "revealed";
 
@@ -51,6 +58,76 @@ function calculateDistance(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// --- Media renderer inside reveal card ---
+function RevealMedia({ waypoint }: { waypoint: Waypoint }) {
+  const colors = useColors();
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      sound?.unloadAsync();
+    };
+  }, [sound]);
+
+  if (!waypoint.mediaUrl || !waypoint.mediaType) return null;
+
+  const url = getMediaServingUrl(waypoint.mediaUrl);
+
+  if (waypoint.mediaType === "photo") {
+    return (
+      <Image
+        source={{ uri: url }}
+        style={styles.revealPhoto}
+        resizeMode="cover"
+      />
+    );
+  }
+
+  if (waypoint.mediaType === "audio") {
+    async function togglePlay() {
+      if (isPlaying) {
+        await sound?.pauseAsync();
+        setIsPlaying(false);
+        return;
+      }
+      if (!sound) {
+        const { sound: s } = await Audio.Sound.createAsync(
+          { uri: url },
+          {},
+          (status) => {
+            if (!status.isLoaded || status.didJustFinish) setIsPlaying(false);
+          }
+        );
+        setSound(s);
+        await s.playAsync();
+      } else {
+        await sound.playAsync();
+      }
+      setIsPlaying(true);
+    }
+
+    return (
+      <TouchableOpacity
+        style={[styles.audioPlayer, { backgroundColor: colors.secondary }]}
+        onPress={togglePlay}
+        activeOpacity={0.85}
+      >
+        <Feather
+          name={isPlaying ? "pause-circle" : "play-circle"}
+          size={28}
+          color={colors.primary}
+        />
+        <Text style={[styles.audioPlayerText, { color: colors.primary }]}>
+          {isPlaying ? "Pause audio message" : "Play audio message"}
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+
+  return null;
+}
+
 export default function NavigateScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -59,6 +136,7 @@ export default function NavigateScreen() {
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");
   const [isComplete, setIsComplete] = useState(false);
+  const [generatingMemoir, setGeneratingMemoir] = useState(false);
 
   const [currentPos, setCurrentPos] = useState<{ lat: number; lng: number } | null>(null);
   const [heading, setHeading] = useState(0);
@@ -66,6 +144,11 @@ export default function NavigateScreen() {
 
   const posWatcher = useRef<Location.LocationSubscription | null>(null);
   const headingWatcher = useRef<Location.LocationSubscription | null>(null);
+
+  // GPS trail tracking
+  const routeCoordsRef = useRef<Array<{ lat: number; lng: number }>>([]);
+  const totalDistanceRef = useRef(0);
+  const lastPosRef = useRef<{ lat: number; lng: number } | null>(null);
 
   const paddingTop = Platform.OS === "web" ? 67 : insets.top;
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
@@ -94,10 +177,17 @@ export default function NavigateScreen() {
         },
         (loc) => {
           if (!active) return;
-          setCurrentPos({
+          const newPos = {
             lat: loc.coords.latitude,
             lng: loc.coords.longitude,
-          });
+          };
+          // Accumulate trail
+          if (lastPosRef.current) {
+            totalDistanceRef.current += calculateDistance(lastPosRef.current, newPos);
+          }
+          lastPosRef.current = newPos;
+          routeCoordsRef.current.push(newPos);
+          setCurrentPos(newPos);
         }
       );
 
@@ -130,6 +220,28 @@ export default function NavigateScreen() {
   const sortedWaypoints: Waypoint[] = [...receivedTour.waypoints].sort(
     (a, b) => a.orderIndex - b.orderIndex
   );
+
+  async function handleSaveMemoir() {
+    try {
+      setGeneratingMemoir(true);
+      const html = generateMemoirHtml({
+        tour: receivedTour!,
+        waypoints: sortedWaypoints,
+        routeCoords: routeCoordsRef.current,
+        totalDistanceMeters: totalDistanceRef.current,
+      });
+      const { uri } = await Print.printToFileAsync({ html, base64: false });
+      await Sharing.shareAsync(uri, {
+        mimeType: "application/pdf",
+        dialogTitle: `${receivedTour!.title} — Tour Memoir`,
+        UTI: "com.adobe.pdf",
+      });
+    } catch {
+      Alert.alert("Error", "Could not create your memoir. Please try again.");
+    } finally {
+      setGeneratingMemoir(false);
+    }
+  }
 
   if (isComplete) {
     return (
@@ -166,20 +278,50 @@ export default function NavigateScreen() {
                 <Text style={[styles.summaryTitle, { color: colors.foreground }]}>
                   {i + 1}. {wp.title}
                 </Text>
+                {wp.mediaType === "photo" && (
+                  <Feather name="camera" size={13} color={colors.mutedForeground} />
+                )}
+                {wp.mediaType === "audio" && (
+                  <Feather name="mic" size={13} color={colors.mutedForeground} />
+                )}
+                {wp.mediaType === "video" && (
+                  <Feather name="video" size={13} color={colors.mutedForeground} />
+                )}
               </View>
             ))}
           </ScrollView>
         </View>
-        <TouchableOpacity
-          style={[styles.doneButton, { backgroundColor: colors.primary }]}
-          onPress={() => {
-            router.dismissAll();
-            router.replace("/(tabs)");
-          }}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.doneText}>Back to Home</Text>
-        </TouchableOpacity>
+
+        <View style={styles.completeButtons}>
+          <TouchableOpacity
+            style={[styles.memoirButton, { backgroundColor: colors.primary }]}
+            onPress={handleSaveMemoir}
+            disabled={generatingMemoir}
+            activeOpacity={0.85}
+          >
+            {generatingMemoir ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <Feather name="book-open" size={18} color="#fff" />
+                <Text style={styles.memoirButtonText}>Save Tour Memoir</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.doneButton, { borderColor: colors.border }]}
+            onPress={() => {
+              router.dismissAll();
+              router.replace("/(tabs)");
+            }}
+            activeOpacity={0.85}
+          >
+            <Text style={[styles.doneText, { color: colors.mutedForeground }]}>
+              Back to Home
+            </Text>
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
     );
   }
@@ -320,25 +462,32 @@ export default function NavigateScreen() {
             </TouchableOpacity>
           </>
         ) : (
-          <View style={styles.revealContainer}>
-            <View style={[styles.revealCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <ScrollView
+            style={styles.revealScroll}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.revealScrollContent}
+          >
+            <View
+              style={[
+                styles.revealCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
               <LinearGradient
                 colors={["#FFE0E4", "#FFF9F8"]}
                 style={styles.revealGradient}
               >
                 <Feather name="gift" size={32} color={colors.primary} />
-                <Text style={[styles.revealWaypointTitle, { color: colors.foreground }]}>
+                <Text
+                  style={[styles.revealWaypointTitle, { color: colors.foreground }]}
+                >
                   {currentWaypoint.title}
                 </Text>
                 <View style={[styles.revealDivider, { backgroundColor: colors.border }]} />
-                <ScrollView
-                  style={styles.messageScroll}
-                  showsVerticalScrollIndicator={false}
-                >
-                  <Text style={[styles.revealMessage, { color: colors.foreground }]}>
-                    {currentWaypoint.message || "A special moment, just for you."}
-                  </Text>
-                </ScrollView>
+                <Text style={[styles.revealMessage, { color: colors.foreground }]}>
+                  {currentWaypoint.message || "A special moment, just for you."}
+                </Text>
+                <RevealMedia waypoint={currentWaypoint} />
                 <Text style={[styles.revealFrom, { color: colors.mutedForeground }]}>
                   — {receivedTour.creatorName}
                 </Text>
@@ -359,7 +508,7 @@ export default function NavigateScreen() {
                 color="#fff"
               />
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         )}
       </View>
 
@@ -397,7 +546,12 @@ const styles = StyleSheet.create({
   waypointNum: { fontSize: 14, fontFamily: "Inter_400Regular" },
   waypointName: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center" },
   locationDenied: { alignItems: "center", gap: 12, padding: 24 },
-  locationDeniedText: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
+  locationDeniedText: {
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    lineHeight: 22,
+  },
   loadingText: { fontSize: 15, fontFamily: "Inter_400Regular" },
   arrivedButton: {
     flexDirection: "row",
@@ -414,7 +568,8 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   arrivedText: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
-  revealContainer: { width: "100%", gap: 16 },
+  revealScroll: { width: "100%" },
+  revealScrollContent: { gap: 16, paddingBottom: 8 },
   revealCard: {
     borderRadius: 20,
     borderWidth: 1.5,
@@ -427,12 +582,31 @@ const styles = StyleSheet.create({
   },
   revealWaypointTitle: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center" },
   revealDivider: { height: 1, width: "100%" },
-  messageScroll: { maxHeight: 200 },
   revealMessage: {
     fontSize: 17,
     fontFamily: "Inter_400Regular",
     lineHeight: 26,
     textAlign: "center",
+  },
+  revealPhoto: {
+    width: "100%",
+    height: 200,
+    borderRadius: 12,
+    marginTop: 4,
+  },
+  audioPlayer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    marginTop: 4,
+    width: "100%",
+  },
+  audioPlayerText: {
+    fontSize: 15,
+    fontFamily: "Inter_500Medium",
   },
   revealFrom: { fontSize: 14, fontFamily: "Inter_500Medium" },
   nextButton: {
@@ -448,6 +622,7 @@ const styles = StyleSheet.create({
   fromText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   errorText: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center" },
   backLink: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+  // Completion screen
   completeContainer: { flex: 1, paddingHorizontal: 24 },
   completeContent: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
   completeIcon: {
@@ -466,16 +641,27 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
   completeDivider: { height: 1, width: "80%" },
-  summaryScroll: { maxHeight: 180, width: "100%" },
+  summaryScroll: { maxHeight: 160, width: "100%" },
   summaryRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
   summaryDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
-  summaryTitle: { fontSize: 15, fontFamily: "Inter_500Medium" },
-  doneButton: {
-    borderRadius: 16,
-    paddingVertical: 16,
+  summaryTitle: { fontSize: 15, fontFamily: "Inter_500Medium", flex: 1 },
+  completeButtons: { gap: 10, marginTop: 16 },
+  memoirButton: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 16,
+    gap: 8,
+    borderRadius: 16,
+    paddingVertical: 16,
+    minHeight: 52,
   },
-  doneText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  memoirButtonText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  doneButton: {
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+  },
+  doneText: { fontSize: 16, fontFamily: "Inter_500Medium" },
 });

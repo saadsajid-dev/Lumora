@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -45,6 +44,8 @@ export const GetTourByCodeResponse = zod.object({
       message: zod.string(),
       latitude: zod.number(),
       longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -72,6 +73,8 @@ export const GetTourResponse = zod.object({
       message: zod.string(),
       latitude: zod.number(),
       longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -91,6 +94,8 @@ export const AddWaypointBody = zod.object({
   latitude: zod.number(),
   longitude: zod.number(),
   orderIndex: zod.number(),
+  mediaUrl: zod.string().optional(),
+  mediaType: zod.enum(["photo", "audio", "video"]).optional(),
 });
 
 /**
@@ -107,6 +112,8 @@ export const UpdateWaypointBody = zod.object({
   latitude: zod.number().optional(),
   longitude: zod.number().optional(),
   orderIndex: zod.number().optional(),
+  mediaUrl: zod.string().optional(),
+  mediaType: zod.enum(["photo", "audio", "video"]).optional(),
 });
 
 export const UpdateWaypointResponse = zod.object({
@@ -117,6 +124,8 @@ export const UpdateWaypointResponse = zod.object({
   message: zod.string(),
   latitude: zod.number(),
   longitude: zod.number(),
+  mediaUrl: zod.string().optional(),
+  mediaType: zod.enum(["photo", "audio", "video"]).optional(),
   createdAt: zod.coerce.date(),
 });
 
@@ -126,4 +135,40 @@ export const UpdateWaypointResponse = zod.object({
 export const DeleteWaypointParams = zod.object({
   id: zod.coerce.number(),
   waypointId: zod.coerce.number(),
+});
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string().min(1),
+  size: zod.number().min(1),
+  contentType: zod.string().min(1),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string().url(),
+  objectPath: zod.string(),
+  metadata: zod
+    .object({
+      name: zod.string().min(1),
+      size: zod.number().min(1),
+      contentType: zod.string().min(1),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  filePath: zod.coerce.string(),
+});
+
+/**
+ * @summary Serve an object entity
+ */
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.coerce.string(),
 });

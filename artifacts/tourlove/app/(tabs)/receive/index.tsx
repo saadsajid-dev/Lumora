@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGetTourByCode } from "@workspace/api-client-react";
+import { useGetTourByCode, getGetTourByCodeQueryKey } from "@workspace/api-client-react";
 import type { Tour } from "@workspace/api-client-react";
 
 import { useColors } from "@/hooks/useColors";
@@ -34,6 +34,7 @@ export default function ReceiveScreen() {
     submittedCode ?? "",
     {
       query: {
+        queryKey: getGetTourByCodeQueryKey(submittedCode ?? ""),
         enabled: !!submittedCode,
         retry: false,
       },

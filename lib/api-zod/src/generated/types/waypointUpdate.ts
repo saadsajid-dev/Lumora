@@ -5,6 +5,7 @@
  * TourLove API
  * OpenAPI spec version: 0.1.0
  */
+import type { WaypointUpdateMediaType } from "./waypointUpdateMediaType";
 
 export interface WaypointUpdate {
   /** @minLength 1 */
@@ -13,4 +14,6 @@ export interface WaypointUpdate {
   latitude?: number;
   longitude?: number;
   orderIndex?: number;
+  mediaUrl?: string;
+  mediaType?: WaypointUpdateMediaType;
 }
