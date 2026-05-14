@@ -31,9 +31,9 @@ export default function HomeScreen() {
         <View style={[styles.logoMark, { backgroundColor: colors.primary }]}>
           <Feather name="map-pin" size={22} color="#fff" />
         </View>
-        <Text style={[styles.appName, { color: colors.primary }]}>TourLove</Text>
+        <Text style={[styles.appName, { color: colors.primary }]}>Lumora</Text>
         <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
-          Create unforgettable adventures{"\n"}for the people you love
+          Pin memories. Share the journey.{"\n"}Let them find you in the world.
         </Text>
       </View>
 
@@ -48,10 +48,10 @@ export default function HomeScreen() {
           </View>
           <View style={styles.cardText}>
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-              Create a Tour
+              Create a Memory
             </Text>
             <Text style={[styles.cardSub, { color: colors.mutedForeground }]}>
-              Design a personalized journey for someone special
+              Craft an immersive story they'll discover in real places
             </Text>
           </View>
           <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
@@ -67,10 +67,10 @@ export default function HomeScreen() {
           </View>
           <View style={styles.cardText}>
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-              Receive a Tour
+              Discover a Memory
             </Text>
             <Text style={[styles.cardSub, { color: colors.mutedForeground }]}>
-              Enter your code and begin the adventure
+              Enter your code and experience the story they made for you
             </Text>
           </View>
           <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
@@ -79,7 +79,7 @@ export default function HomeScreen() {
 
       <View style={styles.footer}>
         <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
-          Made with love, explored with wonder
+          Stories that live in the world
         </Text>
       </View>
     </LinearGradient>

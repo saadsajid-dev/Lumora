@@ -24,6 +24,40 @@ function generateCode(): string {
 }
 
 type MediaAttachmentEntry = { url: string; type: "photo" | "audio" | "video" };
+type StoryBlockEntry = {
+  id: string;
+  type: "text" | "image" | "audio" | "video";
+  text?: string;
+  url?: string;
+};
+
+function synthesizeStoryBlocks(wp: {
+  message: string;
+  storyBlocks: unknown;
+  mediaAttachments: unknown;
+  mediaUrl: string | null;
+  mediaType: string | null;
+}): StoryBlockEntry[] {
+  const stored = wp.storyBlocks as StoryBlockEntry[] | null;
+  if (stored && stored.length > 0) return stored;
+
+  const blocks: StoryBlockEntry[] = [];
+  if (wp.message) {
+    blocks.push({ id: "text-0", type: "text", text: wp.message });
+  }
+  const atts = (wp.mediaAttachments as MediaAttachmentEntry[] | null) ?? [];
+  const effectiveAtts: MediaAttachmentEntry[] =
+    atts.length > 0
+      ? atts
+      : wp.mediaUrl && wp.mediaType
+      ? [{ url: wp.mediaUrl, type: wp.mediaType as "photo" | "audio" | "video" }]
+      : [];
+  for (const att of effectiveAtts) {
+    const type = att.type === "photo" ? "image" : (att.type as "audio" | "video");
+    blocks.push({ id: att.url, type, url: att.url });
+  }
+  return blocks;
+}
 
 async function getTourWithWaypoints(tourId: number) {
   const [tour] = await db
@@ -47,7 +81,8 @@ async function getTourWithWaypoints(tourId: number) {
     } else {
       mediaAttachments = [];
     }
-    return { ...wp, mediaAttachments };
+    const storyBlocks = synthesizeStoryBlocks(wp);
+    return { ...wp, mediaAttachments, storyBlocks };
   });
 
   return { ...tour, waypoints: enriched };
@@ -141,10 +176,11 @@ router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
 
   const [waypoint] = await db
     .insert(waypointsTable)
-    .values({ ...parsed.data, tourId: params.data.id })
+    .values({ ...parsed.data, message: parsed.data.message ?? "", tourId: params.data.id })
     .returning();
 
-  res.status(201).json(waypoint);
+  const storyBlocks = synthesizeStoryBlocks(waypoint);
+  res.status(201).json({ ...waypoint, storyBlocks });
 });
 
 router.patch("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void> => {

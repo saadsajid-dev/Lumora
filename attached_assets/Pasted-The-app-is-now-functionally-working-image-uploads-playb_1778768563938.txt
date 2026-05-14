@@ -1,0 +1,134 @@
+The app is now functionally working:
+
+* image uploads/playback
+* audio uploads/playback
+* video uploads/playback
+* multiple media attachments
+* tour flow
+
+Now I want to evolve the experience from a simple media viewer into a cinematic emotional storytelling experience.
+
+Please redesign the creator and receiver flow around immersive sequential storytelling.
+
+CORE CHANGES:
+
+1. Rename the app everywhere from "TourLove" to "Lumora".
+
+2. Replace the current waypoint media structure with a timeline/story-block structure.
+
+A stop should no longer contain:
+
+* one title
+* one description
+* media attachments dumped together
+
+Instead:
+a stop should contain an ordered sequence of story blocks.
+
+Supported story block types:
+
+* text
+* image
+* audio
+* video
+
+Creator should be able to:
+
+* add unlimited story blocks
+* arrange them in order
+* mix media types freely
+
+Example:
+Text
+Photo
+Text
+Audio
+Video
+Text
+
+3. Receiver experience should become immersive and sequential.
+
+Instead of showing all content instantly:
+
+* reveal story blocks progressively
+* elegant transitions
+* card-by-card storytelling
+* emotional pacing
+
+The experience should feel cinematic, emotional, modern, scrapbook-like, and immersive.
+
+4. Navigation experience needs improvement.
+
+Current compass-only UI is not enough.
+
+Add:
+
+* mini live map preview
+* destination pin
+* destination location label/name
+* visual destination context
+* preserve compass dial
+* preserve distance
+
+The navigation should feel emotionally guided, not like Google Maps navigation.
+
+5. Improve visual design system.
+
+Current UI feels too plain and technical.
+
+Target aesthetic:
+
+* soft emotional gradients
+* scrapbook/journal feeling
+* cinematic memory app
+* modern Gen Z social storytelling
+* premium emotional interface
+* elegant spacing/animations/cards
+
+6. Completely redesign the memoir export.
+
+Current PDF looks like a graph/report.
+
+Replace with:
+
+* vertical 9:16 story-style export
+* scrapbook aesthetic
+* real map snapshot images
+* actual route overlays
+* creator pins on real maps
+* emotional typography
+* layered cards/photos
+* immersive visual storytelling
+
+The memoir should feel:
+
+* Instagram story
+* Pinterest scrapbook
+* emotional memory reel
+
+NOT:
+
+* analytics report
+* graph document
+
+7. Replace the current fake graph map in memoir generation with actual rendered map imagery.
+
+Use:
+
+* real static map snapshots
+* creator-selected locations
+* styled route overlays
+* branded visual presentation
+
+8. Preserve all existing working functionality:
+
+* uploads
+* playback
+* GPS navigation
+* multiple attachments
+* sharing
+* memoir export capability
+
+But evolve the product vision into a premium emotional storytelling experience.
+
+Focus heavily on UX, immersion, emotional pacing, and storytelling design quality.

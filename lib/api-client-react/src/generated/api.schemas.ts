@@ -40,6 +40,23 @@ export interface MediaAttachmentItem {
   type: MediaAttachmentItemType;
 }
 
+export type StoryBlockType =
+  (typeof StoryBlockType)[keyof typeof StoryBlockType];
+
+export const StoryBlockType = {
+  text: "text",
+  image: "image",
+  audio: "audio",
+  video: "video",
+} as const;
+
+export interface StoryBlock {
+  id: string;
+  type: StoryBlockType;
+  text?: string;
+  url?: string;
+}
+
 export interface Waypoint {
   id: number;
   tourId: number;
@@ -51,6 +68,7 @@ export interface Waypoint {
   mediaUrl?: string;
   mediaType?: WaypointMediaType;
   mediaAttachments?: MediaAttachmentItem[];
+  storyBlocks?: StoryBlock[];
   createdAt: string;
 }
 
@@ -82,13 +100,14 @@ export const WaypointInputMediaType = {
 export interface WaypointInput {
   /** @minLength 1 */
   title: string;
-  message: string;
+  message?: string;
   latitude: number;
   longitude: number;
   orderIndex: number;
   mediaUrl?: string;
   mediaType?: WaypointInputMediaType;
   mediaAttachments?: MediaAttachmentItem[];
+  storyBlocks?: StoryBlock[];
 }
 
 export type WaypointUpdateMediaType =
@@ -110,6 +129,7 @@ export interface WaypointUpdate {
   mediaUrl?: string;
   mediaType?: WaypointUpdateMediaType;
   mediaAttachments?: MediaAttachmentItem[];
+  storyBlocks?: StoryBlock[];
 }
 
 export interface UploadUrlRequest {

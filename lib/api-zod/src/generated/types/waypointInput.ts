@@ -6,16 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { MediaAttachmentItem } from "./mediaAttachmentItem";
+import type { StoryBlock } from "./storyBlock";
 import type { WaypointInputMediaType } from "./waypointInputMediaType";
 
 export interface WaypointInput {
   /** @minLength 1 */
   title: string;
-  message: string;
+  message?: string;
   latitude: number;
   longitude: number;
   orderIndex: number;
   mediaUrl?: string;
   mediaType?: WaypointInputMediaType;
   mediaAttachments?: MediaAttachmentItem[];
+  storyBlocks?: StoryBlock[];
 }

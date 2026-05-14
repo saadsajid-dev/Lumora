@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { MediaAttachmentItem } from "./mediaAttachmentItem";
+import type { StoryBlock } from "./storyBlock";
 import type { WaypointMediaType } from "./waypointMediaType";
 
 export interface Waypoint {
@@ -19,5 +20,6 @@ export interface Waypoint {
   mediaUrl?: string;
   mediaType?: WaypointMediaType;
   mediaAttachments?: MediaAttachmentItem[];
+  storyBlocks?: StoryBlock[];
   createdAt: Date;
 }

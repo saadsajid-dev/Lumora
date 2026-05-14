@@ -1,7 +1,12 @@
 import type { Waypoint } from "@workspace/api-client-react";
 import { getMediaServingUrl } from "./uploadMedia";
 
-type AttEntry = { url: string; type: "photo" | "audio" | "video" };
+type LocalBlock = {
+  id: string;
+  type: "text" | "image" | "audio" | "video";
+  text?: string;
+  url?: string;
+};
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
@@ -26,148 +31,189 @@ function esc(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function getEffectiveAttachments(wp: Waypoint): AttEntry[] {
-  if (wp.mediaAttachments && wp.mediaAttachments.length > 0) {
-    return wp.mediaAttachments.map((a) => ({
-      url: a.url,
-      type: a.type as "photo" | "audio" | "video",
+function getEffectiveBlocks(wp: Waypoint): LocalBlock[] {
+  const stored = wp.storyBlocks as LocalBlock[] | null | undefined;
+  if (stored && stored.length > 0) {
+    return stored.map((b) => ({
+      id: b.id,
+      type: b.type as "text" | "image" | "audio" | "video",
+      text: b.text,
+      url: b.url,
     }));
   }
-  if (wp.mediaUrl && wp.mediaType) {
-    return [{ url: wp.mediaUrl, type: wp.mediaType as "photo" | "audio" | "video" }];
+  const result: LocalBlock[] = [];
+  if (wp.message) result.push({ id: "t0", type: "text", text: wp.message });
+  const atts =
+    wp.mediaAttachments && wp.mediaAttachments.length > 0
+      ? wp.mediaAttachments
+      : wp.mediaUrl && wp.mediaType
+      ? [{ url: wp.mediaUrl, type: wp.mediaType }]
+      : [];
+  for (const att of atts) {
+    const type = att.type === "photo" ? "image" : (att.type as "audio" | "video");
+    result.push({ id: att.url, type, url: att.url });
   }
-  return [];
+  return result;
 }
 
-const STOP_COLORS = [
-  "#34C759",
-  "#007AFF",
-  "#FF9F1C",
-  "#AF52DE",
-  "#FF3B30",
-  "#5AC8FA",
-  "#FF6B6B",
-  "#4ECDC4",
-];
-
-function dotColor(index: number, total: number): string {
-  if (index === 0) return "#34C759";
-  if (index === total - 1) return "#E84855";
-  return STOP_COLORS[index % STOP_COLORS.length] ?? "#007AFF";
+// ─── OSM Tile Map ──────────────────────────────────────────────────────────
+function latLngToPixel(lat: number, lng: number, zoom: number): { px: number; py: number } {
+  const n = Math.pow(2, zoom) * 256;
+  const px = ((lng + 180) / 360) * n;
+  const latRad = (lat * Math.PI) / 180;
+  const py =
+    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  return { px, py };
 }
 
-function generateMapSvg(
-  waypoints: Waypoint[],
-  routeCoords: Array<{ lat: number; lng: number }>
-): string {
-  if (waypoints.length === 0) return "";
-
-  const allLats = [
-    ...waypoints.map((w) => w.latitude),
-    ...routeCoords.map((c) => c.lat),
-  ];
-  const allLngs = [
-    ...waypoints.map((w) => w.longitude),
-    ...routeCoords.map((c) => c.lng),
-  ];
-  if (allLats.length === 0) return "";
-
-  const minLat = Math.min(...allLats);
-  const maxLat = Math.max(...allLats);
-  const minLng = Math.min(...allLngs);
-  const maxLng = Math.max(...allLngs);
-
-  const W = 400,
-    H = 260,
-    PAD = 44;
-  const rngL = maxLng - minLng || 0.001;
-  const rngA = maxLat - minLat || 0.001;
-
-  const sx = (lng: number) =>
-    PAD + ((lng - minLng) / rngL) * (W - 2 * PAD);
-  const sy = (lat: number) =>
-    PAD + ((maxLat - lat) / rngA) * (H - 2 * PAD);
-
-  const trailPath =
-    routeCoords.length > 1
-      ? routeCoords
-          .map(
-            (c, i) =>
-              `${i === 0 ? "M" : "L"}${sx(c.lng).toFixed(1)},${sy(c.lat).toFixed(1)}`
-          )
-          .join(" ")
-      : "";
-
-  const wpPath = waypoints
-    .map(
-      (w, i) =>
-        `${i === 0 ? "M" : "L"}${sx(w.longitude).toFixed(1)},${sy(w.latitude).toFixed(1)}`
-    )
-    .join(" ");
-
-  const dots = waypoints
-    .map((w, i) => {
-      const cx = sx(w.longitude).toFixed(1);
-      const cy = sy(w.latitude).toFixed(1);
-      const fill = dotColor(i, waypoints.length);
-      return `<circle cx="${cx}" cy="${cy}" r="10" fill="${fill}" stroke="white" stroke-width="2.5"/>
-      <text x="${cx}" y="${(parseFloat(cy) + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="white">${i + 1}</text>`;
-    })
-    .join("");
-
-  const hLines = Array.from({ length: 4 }, (_, i) => {
-    const y = (PAD + ((i + 1) * (H - 2 * PAD)) / 5).toFixed(1);
-    return `<line x1="${PAD}" y1="${y}" x2="${W - PAD}" y2="${y}" stroke="#D8ECC0" stroke-width="1"/>`;
-  }).join("");
-  const vLines = Array.from({ length: 5 }, (_, i) => {
-    const x = (PAD + ((i + 1) * (W - 2 * PAD)) / 6).toFixed(1);
-    return `<line x1="${x}" y1="${PAD}" x2="${x}" y2="${H - PAD}" stroke="#D8ECC0" stroke-width="1"/>`;
-  }).join("");
-
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${W}" height="${H}" fill="#EEF7E0" rx="0"/>
-  ${hLines}${vLines}
-  ${trailPath ? `<path d="${trailPath}" fill="none" stroke="#E84855" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>` : ""}
-  <path d="${wpPath}" fill="none" stroke="#E84855" stroke-width="2.5" stroke-dasharray="10,6" stroke-linecap="round"/>
-  ${dots}
-  <text x="${W / 2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="#8E8E93" font-family="sans-serif">Route</text>
-</svg>`;
+function latLngToTile(lat: number, lng: number, zoom: number): { tx: number; ty: number } {
+  const n = Math.pow(2, zoom);
+  const tx = Math.floor(((lng + 180) / 360) * n);
+  const latRad = (lat * Math.PI) / 180;
+  const ty = Math.floor(
+    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
+  );
+  return { tx, ty };
 }
 
-function stopCard(wp: Waypoint, index: number, total: number): string {
-  const color = dotColor(index, total);
-  const attachments = getEffectiveAttachments(wp);
+function selectZoom(lats: number[], lngs: number[]): number {
+  if (lats.length <= 1) return 15;
+  const latSpan = Math.max(...lats) - Math.min(...lats);
+  const lngSpan = Math.max(...lngs) - Math.min(...lngs);
+  const maxSpan = Math.max(latSpan, lngSpan);
+  if (maxSpan < 0.001) return 17;
+  if (maxSpan < 0.005) return 16;
+  if (maxSpan < 0.02) return 14;
+  if (maxSpan < 0.05) return 13;
+  if (maxSpan < 0.1) return 12;
+  if (maxSpan < 0.5) return 11;
+  return 9;
+}
 
-  const mediaHtml = attachments
-    .map((att) => {
-      if (att.type === "photo") {
-        return `<img src="${getMediaServingUrl(att.url)}" style="width:100%;border-radius:10px;margin-top:14px;max-height:240px;object-fit:cover;" />`;
-      }
-      if (att.type === "audio") {
-        return `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎵 Audio message attached</div>`;
-      }
-      if (att.type === "video") {
-        return `<div style="margin-top:12px;padding:10px 14px;background:#F2F2F7;border-radius:8px;font-size:13px;color:#636366;">🎬 Video attached</div>`;
-      }
-      return "";
-    })
-    .join("");
+function buildOsmMapHtml(wps: Array<{ lat: number; lng: number; label: string }>): string {
+  if (wps.length === 0) {
+    return `<div style="height:200px;background:#F8F1EE;border-radius:14px;display:flex;align-items:center;justify-content:center;">
+      <span style="color:#C89898;font-size:14px;font-family:sans-serif;">No locations mapped</span></div>`;
+  }
 
-  return `<div style="background:white;border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);page-break-inside:avoid;">
-  <div style="padding:16px 20px 12px;border-bottom:1px solid #FFF0EE;display:flex;align-items:center;gap:12px;">
-    <div style="width:30px;height:30px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;color:white;text-align:center;line-height:30px;">${index + 1}</div>
-    <div>
-      <div style="font-size:10px;color:#8E8E93;letter-spacing:0.8px;text-transform:uppercase;font-weight:600;margin-bottom:2px;">Stop ${index + 1}</div>
-      <div style="font-size:17px;font-weight:700;color:#1C1C1E;">${esc(wp.title)}</div>
-    </div>
-  </div>
-  <div style="padding:16px 20px;">
-    <p style="font-size:15px;line-height:1.65;color:#1C1C1E;margin:0;">${esc(wp.message || "")}</p>
-    ${mediaHtml}
-  </div>
+  const lats = wps.map((w) => w.lat);
+  const lngs = wps.map((w) => w.lng);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+
+  const latPad = Math.max((maxLat - minLat) * 0.3, 0.004);
+  const lngPad = Math.max((maxLng - minLng) * 0.3, 0.004);
+
+  const zoom = selectZoom(lats, lngs);
+
+  const { tx: txMin, ty: tyMin } = latLngToTile(maxLat + latPad, minLng - lngPad, zoom);
+  const { tx: txMax, ty: tyMax } = latLngToTile(minLat - latPad, maxLng + lngPad, zoom);
+
+  const canvasW = (txMax - txMin + 1) * 256;
+  const canvasH = (tyMax - tyMin + 1) * 256;
+
+  const maxW = 360, maxH = 220;
+  const scale = Math.min(maxW / canvasW, maxH / canvasH, 1);
+  const dispW = Math.round(canvasW * scale);
+  const dispH = Math.round(canvasH * scale);
+
+  let tileHtml = "";
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    for (let tx = txMin; tx <= txMax; tx++) {
+      const x = ((tx - txMin) * 256 * scale).toFixed(1);
+      const y = ((ty - tyMin) * 256 * scale).toFixed(1);
+      const w = (256 * scale).toFixed(1);
+      tileHtml += `<img src="https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;" />`;
+    }
+  }
+
+  function toPixel(lat: number, lng: number): { x: number; y: number } {
+    const { px, py } = latLngToPixel(lat, lng, zoom);
+    return { x: (px - txMin * 256) * scale, y: (py - tyMin * 256) * scale };
+  }
+
+  const markerColors = ["#34C759", "#E84855", "#FF9F1C", "#007AFF", "#AF52DE", "#FF3B30"];
+  let svgContent = "";
+
+  if (wps.length > 1) {
+    const pts = wps.map((w) => { const p = toPixel(w.lat, w.lng); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" ");
+    const sw = Math.max(2, (3 * scale)).toFixed(1);
+    const dl = Math.max(6, (10 * scale)).toFixed(1);
+    const dg = Math.max(3, (5 * scale)).toFixed(1);
+    svgContent += `<polyline points="${pts}" fill="none" stroke="#E84855" stroke-width="${sw}" stroke-dasharray="${dl},${dg}" stroke-linecap="round" opacity="0.85"/>`;
+  }
+
+  for (let i = 0; i < wps.length; i++) {
+    const { x, y } = toPixel(wps[i].lat, wps[i].lng);
+    const color = markerColors[i % markerColors.length];
+    const r = Math.max(9, Math.round(14 * Math.min(scale, 1)));
+    const fs = Math.max(8, Math.round(11 * Math.min(scale, 1)));
+    svgContent += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" stroke="white" stroke-width="2.5"/>`;
+    svgContent += `<text x="${x.toFixed(1)}" y="${(y + fs * 0.38).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="white" font-family="Arial,sans-serif">${esc(wps[i].label)}</text>`;
+  }
+
+  return `<div style="position:relative;width:${dispW}px;height:${dispH}px;border-radius:14px;overflow:hidden;border:2px solid #F0DDD8;box-shadow:0 4px 20px rgba(0,0,0,0.12);">
+${tileHtml}
+<svg style="position:absolute;left:0;top:0;width:${dispW}px;height:${dispH}px;" xmlns="http://www.w3.org/2000/svg">${svgContent}</svg>
+<div style="position:absolute;bottom:4px;right:6px;font-size:8px;color:#444;background:rgba(255,255,255,0.88);padding:2px 5px;border-radius:3px;font-family:Arial,sans-serif;">© OpenStreetMap contributors</div>
 </div>`;
 }
 
+// ─── Story block rendering ─────────────────────────────────────────────────
+function renderBlock(block: LocalBlock, idx: number): string {
+  if (block.type === "text" && block.text) {
+    return `<div style="background:#FFF8F5;border-left:3px solid #E84855;padding:16px 18px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px;line-height:1.75;color:#2D2D2D;white-space:pre-wrap;font-family:Georgia,serif;">${esc(block.text)}</div>`;
+  }
+  if (block.type === "image" && block.url) {
+    const url = getMediaServingUrl(block.url);
+    const tilt = idx % 2 === 0 ? "-1.5deg" : "1.5deg";
+    return `<div style="text-align:center;margin:18px 0;">
+  <div style="display:inline-block;background:white;padding:10px 10px 30px;box-shadow:0 4px 20px rgba(0,0,0,0.14);transform:rotate(${tilt});">
+    <img src="${esc(url)}" style="width:260px;max-height:200px;object-fit:cover;display:block;" />
+  </div>
+</div>`;
+  }
+  if (block.type === "audio") {
+    return `<div style="background:#FFF0EE;border-radius:10px;padding:12px 16px;margin:10px 0;display:flex;align-items:center;gap:10px;font-family:sans-serif;">
+  <span style="font-size:18px;">🎙️</span>
+  <span style="font-size:14px;color:#E84855;font-weight:600;">Voice memory</span>
+</div>`;
+  }
+  if (block.type === "video") {
+    return `<div style="background:#EEF4FF;border-radius:10px;padding:12px 16px;margin:10px 0;display:flex;align-items:center;gap:10px;font-family:sans-serif;">
+  <span style="font-size:18px;">🎬</span>
+  <span style="font-size:14px;color:#4A7FFF;font-weight:600;">Video memory</span>
+</div>`;
+  }
+  return "";
+}
+
+function buildStopSection(wp: Waypoint, index: number, total: number): string {
+  const blocks = getEffectiveBlocks(wp);
+  const blocksHtml = blocks.map((b, i) => renderBlock(b, i)).join("");
+  const stopColors = ["#34C759", "#E84855", "#FF9F1C", "#007AFF", "#AF52DE", "#FF3B30", "#4ECDC4"];
+  const color = index === 0 ? "#34C759" : index === total - 1 ? "#E84855" : stopColors[index % stopColors.length];
+
+  return `<div style="background:white;page-break-inside:avoid;">
+  <div style="padding:28px 24px 0;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div style="width:34px;height:34px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:700;color:white;text-align:center;line-height:34px;font-family:sans-serif;">${index + 1}</div>
+      <div>
+        <div style="font-size:10px;color:#E84855;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:3px;font-family:sans-serif;">Memory ${index + 1} of ${total}</div>
+        <div style="font-size:24px;font-weight:700;color:#1A1A1A;line-height:1.2;font-family:Georgia,serif;">${esc(wp.title)}</div>
+      </div>
+    </div>
+    <div style="height:2px;background:linear-gradient(90deg,${color} 0%,rgba(232,72,85,0) 100%);margin-bottom:18px;"></div>
+    ${blocksHtml || `<div style="color:#999;font-style:italic;font-size:14px;font-family:Georgia,serif;">A quiet moment.</div>`}
+    <div style="font-size:11px;color:#CCC;margin-top:14px;padding-bottom:24px;font-family:sans-serif;">
+      ${wp.latitude.toFixed(5)}°N, ${wp.longitude.toFixed(5)}°E
+    </div>
+  </div>
+  <div style="height:10px;background:#FFF5F0;"></div>
+</div>`;
+}
+
+// ─── Main export ───────────────────────────────────────────────────────────
 export function generateMemoirHtml(params: {
   tour: { title: string; creatorName: string };
   waypoints: Waypoint[];
@@ -176,14 +222,21 @@ export function generateMemoirHtml(params: {
 }): string {
   const { tour, waypoints, routeCoords, totalDistanceMeters } = params;
   const date = formatDate(new Date());
-  const mapSvg = generateMapSvg(waypoints, routeCoords);
-  const stops = waypoints
-    .map((wp, i) => stopCard(wp, i, waypoints.length))
-    .join("");
 
-  const photoCount = waypoints.reduce((acc, w) => {
-    return acc + getEffectiveAttachments(w).filter((a) => a.type === "photo").length;
+  const mapPoints = waypoints.map((wp, i) => ({
+    lat: wp.latitude,
+    lng: wp.longitude,
+    label: String(i + 1),
+  }));
+  const mapHtml = buildOsmMapHtml(mapPoints);
+
+  const stopsHtml = waypoints.map((wp, i) => buildStopSection(wp, i, waypoints.length)).join("");
+
+  const photoCount = waypoints.reduce((acc, wp) => {
+    return acc + getEffectiveBlocks(wp).filter((b) => b.type === "image").length;
   }, 0);
+
+  const totalBlocks = waypoints.reduce((acc, wp) => acc + getEffectiveBlocks(wp).length, 0);
 
   return `<!DOCTYPE html>
 <html>
@@ -191,48 +244,63 @@ export function generateMemoirHtml(params: {
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:#FFF9F8;color:#1C1C1E;}
-.cover{background:linear-gradient(135deg,#E84855 0%,#FF9F1C 100%);color:white;padding:52px 32px 40px;text-align:center;}
-.cover-heart{font-size:36px;margin-bottom:14px;}
-.cover-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:0.75;font-weight:600;margin-bottom:10px;}
-.cover-title{font-size:34px;font-weight:700;line-height:1.2;margin-bottom:12px;}
-.cover-from{font-size:16px;opacity:0.9;margin-bottom:6px;}
-.cover-date{font-size:12px;opacity:0.65;}
-.stats{display:flex;background:white;border-bottom:1px solid #F0E0DE;}
-.stat{flex:1;text-align:center;padding:20px 12px;}
-.stat+.stat{border-left:1px solid #F0E0DE;}
-.stat-num{font-size:24px;font-weight:700;color:#E84855;}
-.stat-lbl{font-size:10px;color:#8E8E93;margin-top:4px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;}
-.sec{padding:22px 16px 10px;}
-.sec-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8E8E93;font-weight:600;margin-bottom:12px;}
-.map-wrap{margin:0 16px 4px;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
-.map-wrap svg{display:block;width:100%;}
-.stops{padding:0 16px 32px;}
-.footer{text-align:center;padding:20px 32px 36px;color:#8E8E93;font-size:11px;}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, 'Times New Roman', serif; background: #FFF9F6; color: #1A1A1A; max-width: 420px; margin: 0 auto; }
 </style>
 </head>
 <body>
-<div class="cover">
-  <div class="cover-heart">❤️</div>
-  <div class="cover-eyebrow">TourLove Memoir</div>
-  <div class="cover-title">${esc(tour.title)}</div>
-  <div class="cover-from">A journey crafted by ${esc(tour.creatorName)}</div>
-  <div class="cover-date">${date}</div>
+
+<!-- Cover -->
+<div style="background:linear-gradient(150deg,#E84855 0%,#FF6B35 55%,#FF9F1C 100%);min-height:520px;padding:60px 32px 48px;display:flex;flex-direction:column;justify-content:flex-end;">
+  <div style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.65);font-family:sans-serif;margin-bottom:10px;">✦ Lumora Memory</div>
+  <div style="font-size:46px;font-weight:700;color:white;line-height:1.1;margin-bottom:14px;letter-spacing:-1px;">${esc(tour.title)}</div>
+  <div style="font-size:17px;color:rgba(255,255,255,0.88);margin-bottom:6px;font-family:sans-serif;">A story from ${esc(tour.creatorName)}</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.55);font-family:sans-serif;">${date}</div>
+  <div style="margin-top:36px;display:flex;gap:28px;">
+    <div>
+      <div style="font-size:34px;font-weight:700;color:white;font-family:sans-serif;">${waypoints.length}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.65);letter-spacing:1.5px;text-transform:uppercase;font-family:sans-serif;">Places</div>
+    </div>
+    <div>
+      <div style="font-size:34px;font-weight:700;color:white;font-family:sans-serif;">${totalBlocks}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.65);letter-spacing:1.5px;text-transform:uppercase;font-family:sans-serif;">Memories</div>
+    </div>
+    <div>
+      <div style="font-size:34px;font-weight:700;color:white;font-family:sans-serif;">${formatDistance(totalDistanceMeters)}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.65);letter-spacing:1.5px;text-transform:uppercase;font-family:sans-serif;">Explored</div>
+    </div>
+  </div>
 </div>
 
-<div class="stats">
-  <div class="stat"><div class="stat-num">${waypoints.length}</div><div class="stat-lbl">Stops</div></div>
-  <div class="stat"><div class="stat-num">${formatDistance(totalDistanceMeters)}</div><div class="stat-lbl">Walked</div></div>
-  <div class="stat"><div class="stat-num">${photoCount}</div><div class="stat-lbl">Photos</div></div>
+<!-- Map section -->
+<div style="background:white;padding:28px 24px;page-break-after:always;">
+  <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#E84855;font-weight:700;margin-bottom:8px;font-family:sans-serif;">Your Route</div>
+  <div style="font-size:22px;font-weight:700;color:#1A1A1A;margin-bottom:18px;">${esc(tour.title)}</div>
+  <div style="display:flex;justify-content:center;">
+    ${mapHtml}
+  </div>
+  <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;">
+    ${waypoints.map((wp, i) => {
+      const colors = ["#34C759","#E84855","#FF9F1C","#007AFF","#AF52DE","#FF3B30"];
+      const c = i === 0 ? "#34C759" : i === waypoints.length-1 ? "#E84855" : colors[i % colors.length];
+      return `<div style="display:flex;align-items:center;gap:6px;font-family:sans-serif;">
+        <div style="width:20px;height:20px;border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;">${i+1}</div>
+        <span style="font-size:12px;color:#444;">${esc(wp.title)}</span>
+      </div>`;
+    }).join("")}
+  </div>
 </div>
 
-${mapSvg ? `<div class="sec"><div class="sec-title">Your Route</div></div><div class="map-wrap">${mapSvg}</div>` : ""}
+<!-- Stops -->
+${stopsHtml}
 
-<div class="sec"><div class="sec-title">Memories</div></div>
-<div class="stops">${stops}</div>
+<!-- Footer -->
+<div style="text-align:center;padding:28px 32px 40px;background:white;">
+  <div style="font-size:20px;color:#E84855;margin-bottom:8px;">✦</div>
+  <div style="font-size:13px;color:#999;font-family:sans-serif;">Made with Lumora · ${date}</div>
+  <div style="font-size:12px;color:#CCC;margin-top:4px;font-family:sans-serif;">Created by ${esc(tour.creatorName)} · Map data © OpenStreetMap contributors</div>
+</div>
 
-<div class="footer">Made with ♥ &nbsp;·&nbsp; TourLove &nbsp;·&nbsp; ${date}</div>
 </body>
 </html>`;
 }

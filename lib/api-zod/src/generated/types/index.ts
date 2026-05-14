@@ -11,6 +11,8 @@ export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./mediaAttachmentItem";
 export * from "./mediaAttachmentItemType";
+export * from "./storyBlock";
+export * from "./storyBlockType";
 export * from "./tour";
 export * from "./tourInput";
 export * from "./uploadUrlRequest";

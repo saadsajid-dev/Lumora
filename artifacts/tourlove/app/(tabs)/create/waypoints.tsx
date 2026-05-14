@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Dimensions,
   Keyboard,
   Platform,
   ScrollView,
@@ -24,9 +25,15 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
-import MediaAttachment, { type AttachmentItem } from "@/components/MediaAttachment";
+import StoryBlockEditor, { type StoryBlockInput } from "@/components/StoryBlockEditor";
 
 type MarkerCoord = { latitude: number; longitude: number };
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+function generateId(): string {
+  return `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
 
 export default function WaypointsScreen() {
   const colors = useColors();
@@ -51,8 +58,7 @@ export default function WaypointsScreen() {
 
   const [pendingCoord, setPendingCoord] = useState<MarkerCoord | null>(null);
   const [waypointTitle, setWaypointTitle] = useState("");
-  const [waypointMessage, setWaypointMessage] = useState("");
-  const [pendingAttachments, setPendingAttachments] = useState<AttachmentItem[]>([]);
+  const [pendingBlocks, setPendingBlocks] = useState<StoryBlockInput[]>([]);
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -66,10 +72,7 @@ export default function WaypointsScreen() {
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
       () => setKeyboardHeight(0)
     );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
+    return () => { showSub.remove(); hideSub.remove(); };
   }, []);
 
   useEffect(() => {
@@ -77,9 +80,7 @@ export default function WaypointsScreen() {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return;
-      const loc = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
+      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       setInitialRegion({
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
@@ -102,14 +103,13 @@ export default function WaypointsScreen() {
     Keyboard.dismiss();
     setPendingCoord(coordinate);
     setWaypointTitle("");
-    setWaypointMessage("");
-    setPendingAttachments([]);
+    setPendingBlocks([]);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
   function handleCancelPanel() {
     setPendingCoord(null);
-    setPendingAttachments([]);
+    setPendingBlocks([]);
     Keyboard.dismiss();
   }
 
@@ -121,15 +121,16 @@ export default function WaypointsScreen() {
         id,
         data: {
           title: waypointTitle.trim(),
-          message: waypointMessage.trim(),
           latitude: pendingCoord.latitude,
           longitude: pendingCoord.longitude,
           orderIndex,
-          ...(pendingAttachments.length > 0
+          ...(pendingBlocks.length > 0
             ? {
-                mediaAttachments: pendingAttachments.map((a) => ({
-                  url: a.objectPath,
-                  type: a.mediaType,
+                storyBlocks: pendingBlocks.map((b) => ({
+                  id: b.id,
+                  type: b.type,
+                  ...(b.text !== undefined ? { text: b.text } : {}),
+                  ...(b.url !== undefined ? { url: b.url } : {}),
                 })),
               }
             : {}),
@@ -140,8 +141,7 @@ export default function WaypointsScreen() {
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
           setPendingCoord(null);
           setWaypointTitle("");
-          setWaypointMessage("");
-          setPendingAttachments([]);
+          setPendingBlocks([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
       }
@@ -149,7 +149,7 @@ export default function WaypointsScreen() {
   }
 
   function handleDeleteWaypoint(wp: Waypoint) {
-    Alert.alert("Remove stop?", `Remove "${wp.title}" from the tour?`, [
+    Alert.alert("Remove stop?", `Remove "${wp.title}" from the memory?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Remove",
@@ -157,11 +157,7 @@ export default function WaypointsScreen() {
         onPress: () => {
           deleteWaypoint.mutate(
             { id, waypointId: wp.id },
-            {
-              onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
-              },
-            }
+            { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) }) }
           );
         },
       },
@@ -173,10 +169,11 @@ export default function WaypointsScreen() {
 
   const panelTranslate = panelAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [500, 0],
+    outputRange: [600, 0],
   });
 
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
+  const panelMaxHeight = SCREEN_HEIGHT * 0.82;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -187,9 +184,9 @@ export default function WaypointsScreen() {
       ) : (
         <>
           <View style={styles.mapHint}>
-            <Feather name="info" size={14} color={colors.mutedForeground} />
+            <Feather name="map-pin" size={14} color={colors.primary} />
             <Text style={[styles.hintText, { color: colors.mutedForeground }]}>
-              Tap the map to add a stop
+              Tap the map to pin a memory stop
             </Text>
           </View>
 
@@ -202,15 +199,10 @@ export default function WaypointsScreen() {
             />
           </View>
 
-          <View
-            style={[
-              styles.bottomPanel,
-              { backgroundColor: colors.background, paddingBottom },
-            ]}
-          >
+          <View style={[styles.bottomPanel, { backgroundColor: colors.background, paddingBottom }]}>
             {waypoints.length === 0 ? (
               <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
-                No stops yet — tap the map to pin your first location.
+                No stops yet — tap the map to pin your first memory.
               </Text>
             ) : (
               <ScrollView
@@ -220,51 +212,32 @@ export default function WaypointsScreen() {
                 contentContainerStyle={styles.waypointScrollContent}
               >
                 {waypoints.map((wp, i) => {
-                  const atts = wp.mediaAttachments ?? [];
-                  const firstType = atts[0]?.type;
-                  const iconName =
-                    firstType === "photo"
-                      ? "camera"
-                      : firstType === "audio"
-                      ? "mic"
-                      : firstType === "video"
-                      ? "video"
-                      : null;
+                  const blocks = (wp.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
+                  const blockCount = blocks.length;
                   return (
                     <View
                       key={wp.id}
-                      style={[
-                        styles.waypointChip,
-                        { backgroundColor: colors.card, borderColor: colors.border },
-                      ]}
+                      style={[styles.waypointChip, { backgroundColor: colors.card, borderColor: colors.border }]}
                     >
                       <View
                         style={[
                           styles.chipBadge,
                           {
                             backgroundColor:
-                              i === 0
-                                ? "#34C759"
-                                : i === waypoints.length - 1
-                                ? "#E84855"
-                                : "#007AFF",
+                              i === 0 ? "#34C759"
+                              : i === waypoints.length - 1 ? "#E84855"
+                              : "#007AFF",
                           },
                         ]}
                       >
                         <Text style={styles.chipBadgeText}>{i + 1}</Text>
                       </View>
-                      <Text
-                        style={[styles.chipTitle, { color: colors.foreground }]}
-                        numberOfLines={1}
-                      >
+                      <Text style={[styles.chipTitle, { color: colors.foreground }]} numberOfLines={1}>
                         {wp.title}
                       </Text>
-                      {iconName && (
-                        <Feather name={iconName} size={12} color={colors.primary} />
-                      )}
-                      {atts.length > 1 && (
+                      {blockCount > 0 && (
                         <Text style={[styles.chipCount, { color: colors.primary }]}>
-                          +{atts.length - 1}
+                          {blockCount}
                         </Text>
                       )}
                       <TouchableOpacity
@@ -285,22 +258,14 @@ export default function WaypointsScreen() {
                 { backgroundColor: canFinish ? colors.primary : colors.muted },
               ]}
               onPress={() =>
-                router.push({
-                  pathname: "/(tabs)/create/share",
-                  params: { tourCode },
-                })
+                router.push({ pathname: "/(tabs)/create/share", params: { tourCode } })
               }
               disabled={!canFinish}
               activeOpacity={0.85}
             >
-              <Text
-                style={[
-                  styles.finishText,
-                  { color: canFinish ? "#fff" : colors.mutedForeground },
-                ]}
-              >
+              <Text style={[styles.finishText, { color: canFinish ? "#fff" : colors.mutedForeground }]}>
                 {canFinish
-                  ? "Share Tour"
+                  ? "Share Memory"
                   : `Add ${2 - waypoints.length} more stop${waypoints.length === 1 ? "" : "s"}`}
               </Text>
               {canFinish && <Feather name="share-2" size={18} color="#fff" />}
@@ -309,6 +274,7 @@ export default function WaypointsScreen() {
         </>
       )}
 
+      {/* Story builder panel */}
       {isPanelOpen && (
         <Animated.View
           style={[
@@ -318,79 +284,74 @@ export default function WaypointsScreen() {
               transform: [{ translateY: panelTranslate }],
               shadowColor: "#000",
               bottom: keyboardHeight,
+              maxHeight: panelMaxHeight,
               paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
             },
           ]}
         >
           <View style={styles.panelHandle} />
-          <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
 
+          {/* Fixed: title */}
+          <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
           <TextInput
             style={[
               styles.panelInput,
-              {
-                borderColor: colors.border,
-                color: colors.foreground,
-                backgroundColor: colors.background,
-              },
+              { borderColor: colors.border, color: colors.foreground, backgroundColor: colors.background },
             ]}
-            placeholder="Stop name (e.g. The Oak Tree)"
+            placeholder="Stop name (e.g. The Old Lighthouse)"
             placeholderTextColor={colors.mutedForeground}
             value={waypointTitle}
             onChangeText={setWaypointTitle}
-            returnKeyType="next"
+            returnKeyType="done"
             maxLength={60}
             autoFocus
           />
-          <TextInput
-            style={[
-              styles.panelInput,
-              styles.panelTextarea,
-              {
-                borderColor: colors.border,
-                color: colors.foreground,
-                backgroundColor: colors.background,
-              },
-            ]}
-            placeholder="Your message for this spot..."
-            placeholderTextColor={colors.mutedForeground}
-            value={waypointMessage}
-            onChangeText={setWaypointMessage}
-            multiline
-            numberOfLines={3}
-            returnKeyType="done"
-            blurOnSubmit
-            onSubmitEditing={Keyboard.dismiss}
-            maxLength={500}
-          />
 
-          <MediaAttachment
-            attachments={pendingAttachments}
-            onAdd={(objectPath, mediaType) => {
-              setPendingAttachments((prev) => [...prev, { objectPath, mediaType }]);
-            }}
-            onRemove={(index) => {
-              setPendingAttachments((prev) => prev.filter((_, i) => i !== index));
-            }}
-          />
+          {/* Scrollable: story blocks */}
+          <ScrollView
+            style={styles.panelScroll}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+          >
+            <StoryBlockEditor
+              blocks={pendingBlocks}
+              onAdd={(block) => setPendingBlocks((prev) => [...prev, block])}
+              onUpdate={(blockId, changes) =>
+                setPendingBlocks((prev) =>
+                  prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
+                )
+              }
+              onRemove={(blockId) =>
+                setPendingBlocks((prev) => prev.filter((b) => b.id !== blockId))
+              }
+              onMove={(blockId, direction) => {
+                setPendingBlocks((prev) => {
+                  const idx = prev.findIndex((b) => b.id === blockId);
+                  if (idx < 0) return prev;
+                  const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+                  if (swapIdx < 0 || swapIdx >= prev.length) return prev;
+                  const arr = [...prev];
+                  [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
+                  return arr;
+                });
+              }}
+            />
+            <View style={{ height: 8 }} />
+          </ScrollView>
 
+          {/* Fixed: actions */}
           <View style={styles.panelActions}>
             <TouchableOpacity
               style={[styles.panelCancel, { borderColor: colors.border }]}
               onPress={handleCancelPanel}
             >
-              <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
-                Cancel
-              </Text>
+              <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.panelConfirm,
-                {
-                  backgroundColor: waypointTitle.trim()
-                    ? colors.primary
-                    : colors.muted,
-                },
+                { backgroundColor: waypointTitle.trim() ? colors.primary : colors.muted },
               ]}
               onPress={handleAddWaypoint}
               disabled={!waypointTitle.trim() || addWaypoint.isPending}
@@ -401,11 +362,7 @@ export default function WaypointsScreen() {
                 <Text
                   style={[
                     styles.panelConfirmText,
-                    {
-                      color: waypointTitle.trim()
-                        ? "#fff"
-                        : colors.mutedForeground,
-                    },
+                    { color: waypointTitle.trim() ? "#fff" : colors.mutedForeground },
                   ]}
                 >
                   Add Stop
@@ -454,12 +411,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 6,
-    maxWidth: 180,
+    maxWidth: 190,
   },
   chipBadge: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -475,18 +432,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   finishText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+
+  // Panel
   addPanel: {
     position: "absolute",
     left: 0,
     right: 0,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: 20,
     paddingTop: 12,
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
     shadowOffset: { width: 0, height: -8 },
-    elevation: 12,
+    elevation: 14,
     gap: 12,
   },
   panelHandle: {
@@ -495,7 +454,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: "#D0D0D0",
     alignSelf: "center",
-    marginBottom: 2,
+    marginBottom: 4,
   },
   panelTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
   panelInput: {
@@ -506,7 +465,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
-  panelTextarea: { minHeight: 72, textAlignVertical: "top" },
+  panelScroll: { flexShrink: 1 },
   panelActions: { flexDirection: "row", gap: 10 },
   panelCancel: {
     flex: 1,

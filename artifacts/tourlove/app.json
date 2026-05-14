@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TourLove",
+    "name": "Lumora",
     "slug": "tourlove",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,8 +16,8 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "TourLove uses your location to navigate between tour stops.",
-        "NSPhotoLibraryUsageDescription": "TourLove needs access to your photos to attach them to tour stops."
+        "NSLocationWhenInUseUsageDescription": "Lumora uses your location to navigate between memory stops.",
+        "NSPhotoLibraryUsageDescription": "Lumora needs access to your photos to attach them to memory stops."
       }
     },
     "android": {

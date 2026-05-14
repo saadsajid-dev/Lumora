@@ -16,6 +16,12 @@ export const waypointsTable = pgTable("waypoints", {
   mediaUrl: text("media_url"),
   mediaType: text("media_type"),
   mediaAttachments: json("media_attachments").$type<Array<{ url: string; type: "photo" | "audio" | "video" }>>(),
+  storyBlocks: json("story_blocks").$type<Array<{
+    id: string;
+    type: "text" | "image" | "audio" | "video";
+    text?: string;
+    url?: string;
+  }>>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

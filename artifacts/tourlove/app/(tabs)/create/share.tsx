@@ -80,7 +80,7 @@ export default function ShareScreen() {
           />
           <InstructionRow
             number="2"
-            text='They open TourLove and tap "Receive a Tour"'
+            text='They open Lumora and tap "Discover a Memory"'
             colors={colors}
           />
           <InstructionRow

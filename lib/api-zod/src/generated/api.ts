@@ -54,6 +54,16 @@ export const GetTourByCodeResponse = zod.object({
           }),
         )
         .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -91,6 +101,16 @@ export const GetTourResponse = zod.object({
           }),
         )
         .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -106,7 +126,7 @@ export const AddWaypointParams = zod.object({
 
 export const AddWaypointBody = zod.object({
   title: zod.string().min(1),
-  message: zod.string(),
+  message: zod.string().optional(),
   latitude: zod.number(),
   longitude: zod.number(),
   orderIndex: zod.number(),
@@ -117,6 +137,16 @@ export const AddWaypointBody = zod.object({
       zod.object({
         url: zod.string(),
         type: zod.enum(["photo", "audio", "video"]),
+      }),
+    )
+    .optional(),
+  storyBlocks: zod
+    .array(
+      zod.object({
+        id: zod.string(),
+        type: zod.enum(["text", "image", "audio", "video"]),
+        text: zod.string().optional(),
+        url: zod.string().optional(),
       }),
     )
     .optional(),
@@ -146,6 +176,16 @@ export const UpdateWaypointBody = zod.object({
       }),
     )
     .optional(),
+  storyBlocks: zod
+    .array(
+      zod.object({
+        id: zod.string(),
+        type: zod.enum(["text", "image", "audio", "video"]),
+        text: zod.string().optional(),
+        url: zod.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export const UpdateWaypointResponse = zod.object({
@@ -163,6 +203,16 @@ export const UpdateWaypointResponse = zod.object({
       zod.object({
         url: zod.string(),
         type: zod.enum(["photo", "audio", "video"]),
+      }),
+    )
+    .optional(),
+  storyBlocks: zod
+    .array(
+      zod.object({
+        id: zod.string(),
+        type: zod.enum(["text", "image", "audio", "video"]),
+        text: zod.string().optional(),
+        url: zod.string().optional(),
       }),
     )
     .optional(),
