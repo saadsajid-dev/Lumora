@@ -52,6 +52,7 @@ type NominatimResult = {
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const STOP_ROW_HEIGHT = 52;
+const MAX_STOPS = 2; // temporary cap while unlimited-stop native rendering is stabilised
 const MAX_VISIBLE_STOPS = 3.5; // show partial 4th to hint scrollability
 
 function parsePlaceName(result: NominatimResult): { primary: string; secondary: string } {
@@ -197,6 +198,7 @@ export default function WaypointsScreen() {
 
   function handlePinSearchedPlace() {
     if (!searchedPlace) return;
+    if (waypoints.length >= MAX_STOPS) return;
     setPendingCoord({ latitude: searchedPlace.latitude, longitude: searchedPlace.longitude });
     setWaypointTitle(searchedPlace.name);
     setPendingBlocks([]);
@@ -210,6 +212,7 @@ export default function WaypointsScreen() {
 
   // ─── Map interactions ──────────────────────────────────────────────────────
   function handleMapPress(coordinate: MarkerCoord) {
+    if (waypoints.length >= MAX_STOPS) return;
     Keyboard.dismiss();
     setSearchQuery("");
     setSearchResults([]);
@@ -253,15 +256,11 @@ export default function WaypointsScreen() {
       },
       {
         onSuccess: () => {
-          console.log("[waypoints] onSuccess: START — invalidating tour query");
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
-          console.log("[waypoints] onSuccess: query invalidated, clearing state");
           setPendingCoord(null);
           setWaypointTitle("");
           setPendingBlocks([]);
-          console.log("[waypoints] onSuccess: state cleared, firing haptic");
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          console.log("[waypoints] onSuccess: DONE");
         },
       }
     );
@@ -344,12 +343,6 @@ export default function WaypointsScreen() {
         <>
           {/* ── Map + floating overlays ── */}
           <View style={styles.mapContainer}>
-            {(() => {
-              console.log(
-                `[waypoints] render — waypoints=${waypoints.length} isPanelOpen=${isPanelOpen} pendingCoord=${pendingCoord ? "set" : "null"}`
-              );
-              return null;
-            })()}
             <TourMap
               initialRegion={initialRegion}
               waypoints={waypoints}
@@ -582,8 +575,8 @@ export default function WaypointsScreen() {
               </Text>
             )}
 
-            {/* ── Add another stop ── */}
-            {waypoints.length > 0 && (
+            {/* ── Add another stop / capacity notice ── */}
+            {waypoints.length > 0 && waypoints.length < MAX_STOPS && (
               <TouchableOpacity
                 style={[styles.addStopBtn, { borderColor: colors.primary }]}
                 onPress={focusSearch}
@@ -594,6 +587,14 @@ export default function WaypointsScreen() {
                   Add another stop
                 </Text>
               </TouchableOpacity>
+            )}
+            {waypoints.length >= MAX_STOPS && (
+              <View style={[styles.maxStopsNotice, { borderColor: colors.border }]}>
+                <Feather name="info" size={14} color={colors.mutedForeground} />
+                <Text style={[styles.maxStopsText, { color: colors.mutedForeground }]}>
+                  Support for more than {MAX_STOPS} stops is coming in a future update.
+                </Text>
+              </View>
             )}
 
             {/* ── Share / publish ── */}
@@ -924,6 +925,23 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   addStopText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+
+  // Stop capacity notice
+  maxStopsNotice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+  },
+  maxStopsText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 17,
+  },
 
   // Finish / publish
   finishButton: {
