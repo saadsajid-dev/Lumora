@@ -10,10 +10,11 @@ interface MarkerCoord {
 }
 
 interface TourMapProps {
-  initialRegion: any;
+  initialRegion: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number } | null;
   waypoints: Waypoint[];
   pendingCoord: MarkerCoord | null;
   onPress: (coord: MarkerCoord) => void;
+  flyTo?: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number } | null;
 }
 
 export default function TourMap({ waypoints }: TourMapProps) {

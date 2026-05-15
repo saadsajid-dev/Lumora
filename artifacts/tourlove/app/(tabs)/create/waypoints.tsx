@@ -29,10 +29,36 @@ import StoryBlockEditor, { type StoryBlockInput } from "@/components/StoryBlockE
 
 type MarkerCoord = { latitude: number; longitude: number };
 
+type FlyToRegion = {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+};
+
+type NominatimResult = {
+  place_id: number;
+  display_name: string;
+  name: string;
+  lat: string;
+  lon: string;
+  type: string;
+};
+
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 function generateId(): string {
   return `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function parsePlaceName(result: NominatimResult): { primary: string; secondary: string } {
+  const parts = result.display_name.split(", ");
+  const primary =
+    result.name && result.name.length > 0 && result.name !== result.display_name
+      ? result.name
+      : parts[0];
+  const secondary = parts.slice(1, 3).join(", ");
+  return { primary, secondary };
 }
 
 export default function WaypointsScreen() {
@@ -49,12 +75,8 @@ export default function WaypointsScreen() {
   const addWaypoint = useAddWaypoint();
   const deleteWaypoint = useDeleteWaypoint();
 
-  const [initialRegion, setInitialRegion] = useState<{
-    latitude: number;
-    longitude: number;
-    latitudeDelta: number;
-    longitudeDelta: number;
-  } | null>(null);
+  const [initialRegion, setInitialRegion] = useState<FlyToRegion | null>(null);
+  const [flyTo, setFlyTo] = useState<FlyToRegion | null>(null);
 
   const [pendingCoord, setPendingCoord] = useState<MarkerCoord | null>(null);
   const [waypointTitle, setWaypointTitle] = useState("");
@@ -62,6 +84,18 @@ export default function WaypointsScreen() {
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  // ─── Search state ─────────────────────────────────────────────────────────
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<NominatimResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchedPlace, setSearchedPlace] = useState<{
+    name: string;
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -81,12 +115,13 @@ export default function WaypointsScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return;
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setInitialRegion({
+      const region = {
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
-      });
+      };
+      setInitialRegion(region);
     })();
   }, []);
 
@@ -99,8 +134,68 @@ export default function WaypointsScreen() {
     }).start();
   }, [isPanelOpen]);
 
+  // ─── Search logic ─────────────────────────────────────────────────────────
+  async function fetchSearchResults(q: string) {
+    if (q.trim().length < 2) { setSearchResults([]); return; }
+    setIsSearching(true);
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&addressdetails=0`;
+      const res = await fetch(url, {
+        headers: { "User-Agent": "Lumora/1.0", "Accept-Language": "en" },
+      });
+      const data: NominatimResult[] = await res.json();
+      setSearchResults(data);
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
+  function handleSearchChange(text: string) {
+    setSearchQuery(text);
+    if (searchDebounce.current) clearTimeout(searchDebounce.current);
+    if (text.trim().length < 2) { setSearchResults([]); return; }
+    searchDebounce.current = setTimeout(() => fetchSearchResults(text), 380);
+  }
+
+  function clearSearch() {
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchedPlace(null);
+    searchInputRef.current?.blur();
+  }
+
+  function handleSelectResult(result: NominatimResult) {
+    const lat = parseFloat(result.lat);
+    const lng = parseFloat(result.lon);
+    const { primary } = parsePlaceName(result);
+
+    setSearchQuery("");
+    setSearchResults([]);
+    Keyboard.dismiss();
+
+    setFlyTo({ latitude: lat, longitude: lng, latitudeDelta: 0.008, longitudeDelta: 0.008 });
+    setSearchedPlace({ name: primary, latitude: lat, longitude: lng });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }
+
+  function handlePinSearchedPlace() {
+    if (!searchedPlace) return;
+    const name = searchedPlace.name;
+    setPendingCoord({ latitude: searchedPlace.latitude, longitude: searchedPlace.longitude });
+    setWaypointTitle(name);
+    setPendingBlocks([]);
+    setSearchedPlace(null);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  }
+
+  // ─── Map interactions ────────────────────────────────────────────────────
   function handleMapPress(coordinate: MarkerCoord) {
     Keyboard.dismiss();
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchedPlace(null);
     setPendingCoord(coordinate);
     setWaypointTitle("");
     setPendingBlocks([]);
@@ -110,6 +205,7 @@ export default function WaypointsScreen() {
   function handleCancelPanel() {
     setPendingCoord(null);
     setPendingBlocks([]);
+    setWaypointTitle("");
     Keyboard.dismiss();
   }
 
@@ -183,26 +279,134 @@ export default function WaypointsScreen() {
         </View>
       ) : (
         <>
-          <View style={styles.mapHint}>
-            <Feather name="map-pin" size={14} color={colors.primary} />
-            <Text style={[styles.hintText, { color: colors.mutedForeground }]}>
-              Tap the map to pin a memory stop
-            </Text>
-          </View>
-
+          {/* ── Map + search overlay ── */}
           <View style={styles.mapContainer}>
             <TourMap
               initialRegion={initialRegion}
               waypoints={waypoints}
               pendingCoord={pendingCoord}
               onPress={handleMapPress}
+              flyTo={flyTo}
             />
+
+            {/* Search bar (floats over map) */}
+            <View style={[styles.searchOverlay, { top: insets.top > 0 ? 12 : 16 }]}>
+              {/* Input card */}
+              <View style={[styles.searchCard, { backgroundColor: colors.card, shadowColor: "#000" }]}>
+                <Feather
+                  name="search"
+                  size={17}
+                  color={searchQuery ? colors.primary : colors.mutedForeground}
+                />
+                <TextInput
+                  ref={searchInputRef}
+                  style={[styles.searchInput, { color: colors.foreground }]}
+                  placeholder="Search places, landmarks, cafes…"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={searchQuery}
+                  onChangeText={handleSearchChange}
+                  returnKeyType="search"
+                  onSubmitEditing={() => fetchSearchResults(searchQuery)}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                />
+                {isSearching ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : searchQuery.length > 0 ? (
+                  <TouchableOpacity onPress={clearSearch} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                    <Feather name="x-circle" size={17} color={colors.mutedForeground} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+
+              {/* Results dropdown */}
+              {searchResults.length > 0 && (
+                <View
+                  style={[
+                    styles.resultsCard,
+                    { backgroundColor: colors.card, shadowColor: "#000" },
+                  ]}
+                >
+                  {searchResults.map((result, idx) => {
+                    const { primary, secondary } = parsePlaceName(result);
+                    return (
+                      <TouchableOpacity
+                        key={result.place_id}
+                        style={[
+                          styles.resultRow,
+                          idx < searchResults.length - 1 && {
+                            borderBottomWidth: StyleSheet.hairlineWidth,
+                            borderBottomColor: colors.border,
+                          },
+                        ]}
+                        onPress={() => handleSelectResult(result)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.resultIcon, { backgroundColor: "#FFF0EE" }]}>
+                          <Feather name="map-pin" size={13} color={colors.primary} />
+                        </View>
+                        <View style={styles.resultTextGroup}>
+                          <Text
+                            style={[styles.resultPrimary, { color: colors.foreground }]}
+                            numberOfLines={1}
+                          >
+                            {primary}
+                          </Text>
+                          {secondary ? (
+                            <Text
+                              style={[styles.resultSecondary, { color: colors.mutedForeground }]}
+                              numberOfLines={1}
+                            >
+                              {secondary}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </View>
+
+            {/* Selected place banner (floats over bottom of map) */}
+            {searchedPlace && !isPanelOpen && (
+              <View style={[styles.selectedBanner, { backgroundColor: colors.card, shadowColor: "#000" }]}>
+                <View style={[styles.selectedIconWrap, { backgroundColor: "#FFF0EE" }]}>
+                  <Feather name="map-pin" size={16} color={colors.primary} />
+                </View>
+                <Text
+                  style={[styles.selectedName, { color: colors.foreground }]}
+                  numberOfLines={1}
+                >
+                  {searchedPlace.name}
+                </Text>
+                <TouchableOpacity
+                  style={[styles.pinHereBtn, { backgroundColor: colors.primary }]}
+                  onPress={handlePinSearchedPlace}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.pinHereText}>Pin Here</Text>
+                  <Feather name="arrow-right" size={14} color="#fff" />
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Tap hint (only when no search banner) */}
+            {!searchedPlace && (
+              <View style={styles.tapHint}>
+                <View style={[styles.tapHintPill, { backgroundColor: "rgba(0,0,0,0.52)" }]}>
+                  <Feather name="map-pin" size={12} color="rgba(255,255,255,0.85)" />
+                  <Text style={styles.tapHintText}>Tap the map to pin a stop</Text>
+                </View>
+              </View>
+            )}
           </View>
 
-          <View style={[styles.bottomPanel, { backgroundColor: colors.background, paddingBottom }]}>
+          {/* ── Bottom strip ── */}
+          <View style={[styles.bottomPanel, { backgroundColor: colors.background, paddingBottom, borderTopColor: colors.border }]}>
             {waypoints.length === 0 ? (
               <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
-                No stops yet — tap the map to pin your first memory.
+                No stops yet — search or tap the map to pin your first memory.
               </Text>
             ) : (
               <ScrollView
@@ -213,7 +417,6 @@ export default function WaypointsScreen() {
               >
                 {waypoints.map((wp, i) => {
                   const blocks = (wp.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
-                  const blockCount = blocks.length;
                   return (
                     <View
                       key={wp.id}
@@ -235,16 +438,16 @@ export default function WaypointsScreen() {
                       <Text style={[styles.chipTitle, { color: colors.foreground }]} numberOfLines={1}>
                         {wp.title}
                       </Text>
-                      {blockCount > 0 && (
+                      {blocks.length > 0 && (
                         <Text style={[styles.chipCount, { color: colors.primary }]}>
-                          {blockCount}
+                          {blocks.length}
                         </Text>
                       )}
                       <TouchableOpacity
                         onPress={() => handleDeleteWaypoint(wp)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <Feather name="x" size={16} color={colors.mutedForeground} />
+                        <Feather name="x" size={15} color={colors.mutedForeground} />
                       </TouchableOpacity>
                     </View>
                   );
@@ -255,7 +458,7 @@ export default function WaypointsScreen() {
             <TouchableOpacity
               style={[
                 styles.finishButton,
-                { backgroundColor: canFinish ? colors.primary : colors.muted },
+                { backgroundColor: canFinish ? colors.primary : colors.muted, shadowColor: colors.primary },
               ]}
               onPress={() =>
                 router.push({ pathname: "/(tabs)/create/share", params: { tourCode } })
@@ -274,7 +477,7 @@ export default function WaypointsScreen() {
         </>
       )}
 
-      {/* Story builder panel */}
+      {/* ── Story builder panel ── */}
       {isPanelOpen && (
         <Animated.View
           style={[
@@ -290,8 +493,6 @@ export default function WaypointsScreen() {
           ]}
         >
           <View style={styles.panelHandle} />
-
-          {/* Fixed: title */}
           <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
           <TextInput
             style={[
@@ -307,7 +508,6 @@ export default function WaypointsScreen() {
             autoFocus
           />
 
-          {/* Scrollable: story blocks */}
           <ScrollView
             style={styles.panelScroll}
             showsVerticalScrollIndicator={false}
@@ -340,7 +540,6 @@ export default function WaypointsScreen() {
             <View style={{ height: 8 }} />
           </ScrollView>
 
-          {/* Fixed: actions */}
           <View style={styles.panelActions}>
             <TouchableOpacity
               style={[styles.panelCancel, { borderColor: colors.border }]}
@@ -379,27 +578,140 @@ export default function WaypointsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loading: { flex: 1, alignItems: "center", justifyContent: "center" },
-  mapHint: {
+
+  // Map + overlays
+  mapContainer: { flex: 1, position: "relative" },
+
+  // Search overlay (absolute, floats over map)
+  searchOverlay: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    zIndex: 10,
+    gap: 6,
+  },
+  searchCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 10,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    paddingVertical: 0,
+  },
+  resultsCard: {
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  resultRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 10,
+  },
+  resultIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  resultTextGroup: { flex: 1, gap: 1 },
+  resultPrimary: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  resultSecondary: { fontSize: 12, fontFamily: "Inter_400Regular" },
+
+  // Selected place banner (bottom of map)
+  selectedBanner: {
+    position: "absolute",
+    bottom: 12,
+    left: 12,
+    right: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 10,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+    zIndex: 10,
+  },
+  selectedIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  selectedName: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  pinHereBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  pinHereText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#fff" },
+
+  // Tap hint pill (centered at bottom of map)
+  tapHint: {
+    position: "absolute",
+    bottom: 12,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    zIndex: 5,
+    pointerEvents: "none",
+  },
+  tapHintPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
-  hintText: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  mapContainer: { flex: 1 },
+  tapHintText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.85)",
+  },
+
+  // Bottom panel
   bottomPanel: {
     paddingHorizontal: 16,
     paddingTop: 12,
     gap: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(0,0,0,0.1)",
   },
   emptyHint: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   waypointScroll: { maxHeight: 60 },
   waypointScrollContent: { gap: 8, paddingHorizontal: 4 },
@@ -430,6 +742,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 14,
     gap: 8,
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   finishText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
 
@@ -447,6 +763,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -8 },
     elevation: 14,
     gap: 12,
+    zIndex: 20,
   },
   panelHandle: {
     width: 36,

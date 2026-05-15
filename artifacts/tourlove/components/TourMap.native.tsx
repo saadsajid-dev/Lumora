@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import MapView, { Marker, Polyline } from "react-native-maps";
+import MapView, { Marker, Polyline, type Region } from "react-native-maps";
 import type { Waypoint } from "@workspace/api-client-react";
 
 interface MarkerCoord {
@@ -9,21 +9,32 @@ interface MarkerCoord {
 }
 
 interface TourMapProps {
-  initialRegion: {
-    latitude: number;
-    longitude: number;
-    latitudeDelta: number;
-    longitudeDelta: number;
-  } | null;
+  initialRegion: Region | null;
   waypoints: Waypoint[];
   pendingCoord: MarkerCoord | null;
   onPress: (coord: MarkerCoord) => void;
+  flyTo?: Region | null;
 }
 
-export default function TourMap({ initialRegion, waypoints, pendingCoord, onPress }: TourMapProps) {
+export default function TourMap({
+  initialRegion,
+  waypoints,
+  pendingCoord,
+  onPress,
+  flyTo,
+}: TourMapProps) {
+  const mapRef = useRef<MapView>(null);
+
+  useEffect(() => {
+    if (flyTo && mapRef.current) {
+      mapRef.current.animateToRegion(flyTo, 700);
+    }
+  }, [flyTo]);
+
   return (
     <View style={styles.container}>
       <MapView
+        ref={mapRef}
         style={StyleSheet.absoluteFill}
         initialRegion={
           initialRegion ?? {
