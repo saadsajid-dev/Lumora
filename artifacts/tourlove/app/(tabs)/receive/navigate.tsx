@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Dimensions,
+  FlatList,
   Image,
   Platform,
   ScrollView,
@@ -29,6 +31,8 @@ import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
 
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
 type NavState = "navigating" | "revealed";
 
 type LocalBlock = {
@@ -37,6 +41,12 @@ type LocalBlock = {
   text?: string;
   url?: string;
 };
+
+type BlockGroup =
+  | { kind: "text"; blocks: LocalBlock[] }
+  | { kind: "imageCarousel"; blocks: LocalBlock[] }
+  | { kind: "audio"; block: LocalBlock }
+  | { kind: "video"; block: LocalBlock };
 
 function calculateBearing(
   from: { lat: number; lng: number },
@@ -93,94 +103,169 @@ function getEffectiveStoryBlocks(wp: Waypoint): LocalBlock[] {
   return result;
 }
 
-// ─── Audio player ────────────────────────────────────────────────────────────
+function groupBlocks(blocks: LocalBlock[]): BlockGroup[] {
+  const groups: BlockGroup[] = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const b = blocks[i];
+    if (b.type === "image") {
+      const imgs = [b];
+      while (i + 1 < blocks.length && blocks[i + 1].type === "image") {
+        i++;
+        imgs.push(blocks[i]);
+      }
+      groups.push({ kind: "imageCarousel", blocks: imgs });
+    } else if (b.type === "text") {
+      const texts = [b];
+      while (i + 1 < blocks.length && blocks[i + 1].type === "text") {
+        i++;
+        texts.push(blocks[i]);
+      }
+      groups.push({ kind: "text", blocks: texts });
+    } else if (b.type === "audio") {
+      groups.push({ kind: "audio", block: b });
+    } else {
+      groups.push({ kind: "video", block: b });
+    }
+    i++;
+  }
+  return groups;
+}
+
+// ─── Waveform data (deterministic decorative bars) ────────────────────────
+const WAVE_HEIGHTS = Array.from({ length: 32 }, (_, i) => {
+  const t = i / 32;
+  return 5 + Math.abs(Math.sin(t * Math.PI * 3.7 + 0.6) * 24 + Math.cos(t * Math.PI * 8.1) * 8);
+});
+
+// ─── Audio player with scrubber ───────────────────────────────────────────
 function AudioPlayer({ url }: { url: string }) {
-  const colors = useColors();
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [positionMs, setPositionMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+  const barWidth = useRef(0);
 
-  useEffect(() => {
-    return () => {
-      sound?.unloadAsync().catch(() => {});
-    };
-  }, [sound]);
+  useEffect(() => () => { sound?.unloadAsync().catch(() => {}); }, [sound]);
+
+  function fmt(ms: number) {
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
 
   async function togglePlay() {
-    if (isPlaying) {
-      await sound?.pauseAsync();
-      setIsPlaying(false);
-      return;
-    }
     try {
-      setIsLoading(true);
-      setErrorMsg(null);
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: false,
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: false,
-      });
       if (!sound) {
+        setIsLoading(true);
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
         const { sound: s } = await Audio.Sound.createAsync(
           { uri: url },
           { shouldPlay: true },
           (status) => {
-            if (!status.isLoaded) {
-              if (status.error) setErrorMsg("Playback error");
-              setIsPlaying(false);
-              return;
-            }
+            if (!status.isLoaded) { if (status.error) setErrorMsg("Playback error"); setIsPlaying(false); return; }
+            setPositionMs(status.positionMillis);
+            if (status.durationMillis) setDurationMs(status.durationMillis);
             if (status.didJustFinish) setIsPlaying(false);
           }
         );
         setSound(s);
-      } else {
-        await sound.playAsync();
+        setIsPlaying(true);
+        return;
       }
-      setIsPlaying(true);
-    } catch {
-      setErrorMsg("Could not play audio");
-    } finally {
-      setIsLoading(false);
-    }
+      if (isPlaying) { await sound.pauseAsync(); setIsPlaying(false); }
+      else { await sound.playAsync(); setIsPlaying(true); }
+    } catch { setErrorMsg("Could not play audio"); }
+    finally { setIsLoading(false); }
   }
 
+  async function handleRestart() {
+    if (!sound) return;
+    await sound.setPositionAsync(0);
+    await sound.playAsync();
+    setIsPlaying(true);
+  }
+
+  async function handleSeek(locationX: number) {
+    if (!sound || !durationMs || barWidth.current === 0) return;
+    const ratio = Math.max(0, Math.min(1, locationX / barWidth.current));
+    await sound.setPositionAsync(ratio * durationMs);
+  }
+
+  const progress = durationMs > 0 ? positionMs / durationMs : 0;
+
   return (
-    <TouchableOpacity
-      style={[styles.audioPlayer, { backgroundColor: "#FFF0EE" }]}
-      onPress={togglePlay}
-      activeOpacity={0.85}
-      disabled={isLoading}
-    >
-      {isLoading ? (
-        <ActivityIndicator size="small" color="#E84855" />
-      ) : (
-        <Feather
-          name={isPlaying ? "pause-circle" : "play-circle"}
-          size={32}
-          color={errorMsg ? "#999" : "#E84855"}
-        />
-      )}
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.audioPlayerLabel, { color: errorMsg ? "#999" : "#E84855" }]}>
-          {errorMsg ?? "Voice memory"}
-        </Text>
-        <Text style={styles.audioPlayerSub}>
-          {isPlaying ? "Playing..." : "Tap to listen"}
-        </Text>
+    <View style={styles.audioCard}>
+      {/* Waveform visualization */}
+      <View style={styles.waveformRow}>
+        {WAVE_HEIGHTS.map((h, i) => (
+          <View
+            key={i}
+            style={[
+              styles.waveBar,
+              {
+                height: h,
+                backgroundColor:
+                  i / WAVE_HEIGHTS.length < progress
+                    ? "#E84855"
+                    : "rgba(232,72,85,0.18)",
+              },
+            ]}
+          />
+        ))}
       </View>
-    </TouchableOpacity>
+
+      <Text style={styles.audioLabel}>Voice memory</Text>
+
+      {/* Scrubber track */}
+      <TouchableOpacity
+        onPress={(e) => handleSeek(e.nativeEvent.locationX)}
+        style={styles.scrubberTrack}
+        onLayout={(e) => { barWidth.current = e.nativeEvent.layout.width; }}
+        activeOpacity={1}
+      >
+        <View style={styles.scrubberBg} />
+        <View style={[styles.scrubberFill, { width: `${progress * 100}%` as `${number}%` }]} />
+        <View
+          style={[
+            styles.scrubberThumb,
+            { left: `${Math.max(0, Math.min(96, progress * 100))}%` as `${number}%` },
+          ]}
+        />
+      </TouchableOpacity>
+
+      {/* Time */}
+      <View style={styles.timeRow}>
+        <Text style={styles.timeText}>{fmt(positionMs)}</Text>
+        <Text style={styles.timeText}>{durationMs > 0 ? fmt(durationMs) : "–:––"}</Text>
+      </View>
+
+      {/* Controls */}
+      <View style={styles.audioControls}>
+        <TouchableOpacity onPress={handleRestart} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+          <Feather name="rotate-ccw" size={18} color="rgba(232,72,85,0.5)" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.playPauseBtn} onPress={togglePlay} disabled={isLoading}>
+          {isLoading
+            ? <ActivityIndicator color="#fff" size="small" />
+            : <Feather name={isPlaying ? "pause" : "play"} size={20} color="#fff" />}
+        </TouchableOpacity>
+        <View style={{ width: 42 }} />
+      </View>
+
+      {errorMsg && <Text style={styles.audioError}>{errorMsg}</Text>}
+    </View>
   );
 }
 
-// ─── Video player ─────────────────────────────────────────────────────────────
+// ─── Video player ─────────────────────────────────────────────────────────
 function VideoPlayer({ url }: { url: string }) {
   return (
-    <View style={styles.videoContainer}>
+    <View style={styles.videoWrap}>
       <Video
         source={{ uri: url }}
-        style={styles.videoPlayer}
+        style={styles.videoInner}
         useNativeControls
         resizeMode={ResizeMode.CONTAIN}
         isLooping={false}
@@ -190,51 +275,76 @@ function VideoPlayer({ url }: { url: string }) {
   );
 }
 
-// ─── Story block card ─────────────────────────────────────────────────────────
-function StoryBlockCard({ block, creatorName }: { block: LocalBlock; creatorName: string }) {
-  const colors = useColors();
-  const url = block.url ? getMediaServingUrl(block.url) : null;
+// ─── Image carousel ───────────────────────────────────────────────────────
+function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] }) {
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  if (block.type === "text") {
+  if (blocks.length === 1) {
     return (
-      <LinearGradient colors={["#FFF5F0", "#FFFAF8"]} style={styles.textCard}>
-        <Feather name="edit-3" size={22} color="#E84855" style={{ opacity: 0.4 }} />
-        <Text style={[styles.textCardContent, { color: colors.foreground }]}>
-          {block.text || "…"}
-        </Text>
-        <Text style={styles.textCardFrom}>— {creatorName}</Text>
-      </LinearGradient>
+      <Image
+        source={{ uri: urls[0] }}
+        style={[styles.carouselImage, { width: SCREEN_WIDTH }]}
+        resizeMode="cover"
+      />
     );
-  }
-
-  if (block.type === "image" && url) {
-    return (
-      <View style={styles.imageCard}>
-        <Image
-          source={{ uri: url }}
-          style={styles.imageCardPhoto}
-          resizeMode="cover"
-        />
-      </View>
-    );
-  }
-
-  if (block.type === "audio" && url) {
-    return <AudioPlayer url={url} />;
-  }
-
-  if (block.type === "video" && url) {
-    return <VideoPlayer url={url} />;
   }
 
   return (
-    <View style={[styles.emptyCard, { backgroundColor: colors.secondary }]}>
-      <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>No content</Text>
+    <View>
+      <FlatList
+        data={urls}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(_, i) => String(i)}
+        renderItem={({ item }) => (
+          <Image
+            source={{ uri: item }}
+            style={[styles.carouselImage, { width: SCREEN_WIDTH }]}
+            resizeMode="cover"
+          />
+        )}
+        onMomentumScrollEnd={(e) => {
+          setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH));
+        }}
+      />
+      <View style={styles.carouselDots}>
+        {urls.map((_, i) => (
+          <View
+            key={i}
+            style={[
+              styles.carouselDot,
+              { opacity: i === activeIdx ? 1 : 0.3, width: i === activeIdx ? 18 : 6 },
+            ]}
+          />
+        ))}
+      </View>
     </View>
   );
 }
 
-// ─── Main screen ──────────────────────────────────────────────────────────────
+// ─── Text stack ───────────────────────────────────────────────────────────
+function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName: string }) {
+  const colors = useColors();
+  return (
+    <View style={styles.textStack}>
+      <Text style={styles.textQuoteMark}>"</Text>
+      <View style={styles.textStackInner}>
+        {blocks.map((block, i) => (
+          <View key={block.id}>
+            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: colors.border }]} />}
+            <Text style={[styles.textContent, { color: colors.foreground }]}>
+              {block.text || "…"}
+            </Text>
+          </View>
+        ))}
+        <Text style={[styles.textFrom, { color: colors.mutedForeground }]}>— {creatorName}</Text>
+      </View>
+    </View>
+  );
+}
+
+// ─── Main screen ──────────────────────────────────────────────────────────
 export default function NavigateScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -242,7 +352,6 @@ export default function NavigateScreen() {
 
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");
-  const [blockIndex, setBlockIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [generatingMemoir, setGeneratingMemoir] = useState(false);
 
@@ -250,7 +359,11 @@ export default function NavigateScreen() {
   const [heading, setHeading] = useState(0);
   const [locationGranted, setLocationGranted] = useState<boolean | null>(null);
 
-  const blockFadeAnim = useRef(new Animated.Value(1)).current;
+  const revealAnim = useRef(new Animated.Value(0)).current;
+  const revealTranslateY = revealAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [32, 0],
+  });
   const posWatcher = useRef<Location.LocationSubscription | null>(null);
   const headingWatcher = useRef<Location.LocationSubscription | null>(null);
   const routeCoordsRef = useRef<Array<{ lat: number; lng: number }>>([]);
@@ -261,10 +374,7 @@ export default function NavigateScreen() {
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   useEffect(() => {
-    if (Platform.OS === "web") {
-      setLocationGranted(false);
-      return;
-    }
+    if (Platform.OS === "web") { setLocationGranted(false); return; }
     let active = true;
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -277,21 +387,17 @@ export default function NavigateScreen() {
         (loc) => {
           if (!active) return;
           const newPos = { lat: loc.coords.latitude, lng: loc.coords.longitude };
-          if (lastPosRef.current) {
-            totalDistanceRef.current += calculateDistance(lastPosRef.current, newPos);
-          }
+          if (lastPosRef.current) totalDistanceRef.current += calculateDistance(lastPosRef.current, newPos);
           lastPosRef.current = newPos;
           routeCoordsRef.current.push(newPos);
           setCurrentPos(newPos);
         }
       );
-
       headingWatcher.current = await Location.watchHeadingAsync((hdg) => {
         if (!active) return;
         setHeading(hdg.trueHeading >= 0 ? hdg.trueHeading : hdg.magHeading);
       });
     })();
-
     return () => {
       active = false;
       posWatcher.current?.remove();
@@ -341,70 +447,60 @@ export default function NavigateScreen() {
   if (isComplete) {
     return (
       <LinearGradient
-        colors={["#FFE0E4", "#FFF9F8"]}
+        colors={["#1A0508", "#3D1020", "#E84855"]}
         style={[styles.completeContainer, { paddingTop: paddingTop + 24, paddingBottom }]}
       >
         <View style={styles.completeContent}>
-          <View style={[styles.completeIconBg, { backgroundColor: "#FFF0EE" }]}>
-            <Feather name="heart" size={52} color={colors.primary} />
-          </View>
-          <Text style={[styles.completeTitle, { color: colors.foreground }]}>
+          <Text style={styles.completeHeart}>✦</Text>
+          <Text style={styles.completeTitle}>
             Journey Complete
           </Text>
-          <Text style={[styles.completeSub, { color: colors.mutedForeground }]}>
-            You've experienced all {sortedWaypoints.length} memories in{" "}
-            <Text style={{ fontFamily: "Inter_600SemiBold", color: colors.foreground }}>
-              {receivedTour.title}
-            </Text>
-            {" "}— crafted with love by{" "}
-            <Text style={{ fontFamily: "Inter_600SemiBold", color: colors.foreground }}>
-              {receivedTour.creatorName}
-            </Text>
+          <Text style={styles.completeSub}>
+            All {sortedWaypoints.length} memories of{" "}
+            <Text style={{ fontFamily: "Inter_700Bold" }}>{receivedTour.title}</Text>
+            {" "}experienced{"\n"}crafted by{" "}
+            <Text style={{ fontFamily: "Inter_700Bold" }}>{receivedTour.creatorName}</Text>
           </Text>
-          <View style={[styles.completeDivider, { backgroundColor: colors.border }]} />
-          <ScrollView style={styles.summaryScroll} showsVerticalScrollIndicator={false}>
+
+          <View style={styles.summaryCards}>
             {sortedWaypoints.map((wp, i) => {
               const blocks = getEffectiveStoryBlocks(wp);
               return (
-                <View key={wp.id} style={styles.summaryRow}>
-                  <View style={[styles.summaryDot, { backgroundColor: colors.primary }]} />
-                  <Text style={[styles.summaryTitle, { color: colors.foreground }]}>
-                    {i + 1}. {wp.title}
-                  </Text>
-                  <Text style={[styles.summaryCount, { color: colors.mutedForeground }]}>
-                    {blocks.length}
-                  </Text>
+                <View key={wp.id} style={styles.summaryCard}>
+                  <View style={[styles.summaryNum, { backgroundColor: i === 0 ? "#34C759" : i === sortedWaypoints.length - 1 ? "#E84855" : "#FF9F1C" }]}>
+                    <Text style={styles.summaryNumText}>{i + 1}</Text>
+                  </View>
+                  <Text style={styles.summaryWpTitle} numberOfLines={1}>{wp.title}</Text>
+                  <Text style={styles.summaryWpCount}>{blocks.length}</Text>
                 </View>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
         <View style={styles.completeButtons}>
           <TouchableOpacity
-            style={[styles.memoirButton, { backgroundColor: colors.primary }]}
+            style={styles.memoirButton}
             onPress={handleSaveMemoir}
             disabled={generatingMemoir}
             activeOpacity={0.85}
           >
             {generatingMemoir ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#E84855" />
             ) : (
               <>
-                <Feather name="book-open" size={18} color="#fff" />
-                <Text style={styles.memoirButtonText}>Save as Memoir</Text>
+                <Feather name="book-open" size={18} color="#E84855" />
+                <Text style={styles.memoirButtonText}>Save Memoir</Text>
               </>
             )}
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.doneButton, { borderColor: colors.border }]}
+            style={styles.doneButton}
             onPress={() => { router.dismissAll(); router.replace("/(tabs)"); }}
             activeOpacity={0.85}
           >
-            <Text style={[styles.doneText, { color: colors.mutedForeground }]}>
-              Back to Home
-            </Text>
+            <Text style={styles.doneText}>Back to Home</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -415,33 +511,20 @@ export default function NavigateScreen() {
   if (!currentWaypoint) return null;
 
   const storyBlocks = getEffectiveStoryBlocks(currentWaypoint);
-  const currentBlock = storyBlocks[blockIndex] ?? storyBlocks[0];
-  const isLastBlock = blockIndex === storyBlocks.length - 1;
   const isLastWaypoint = waypointIndex === sortedWaypoints.length - 1;
 
   const bearing = currentPos
-    ? calculateBearing(currentPos, {
-        lat: currentWaypoint.latitude,
-        lng: currentWaypoint.longitude,
-      })
+    ? calculateBearing(currentPos, { lat: currentWaypoint.latitude, lng: currentWaypoint.longitude })
     : 0;
   const distance = currentPos
-    ? calculateDistance(currentPos, {
-        lat: currentWaypoint.latitude,
-        lng: currentWaypoint.longitude,
-      })
+    ? calculateDistance(currentPos, { lat: currentWaypoint.latitude, lng: currentWaypoint.longitude })
     : null;
   const isNearby = distance !== null && distance < 50;
 
   function handleArrived() {
-    blockFadeAnim.setValue(0);
-    setBlockIndex(0);
     setNavState("revealed");
-    Animated.timing(blockFadeAnim, {
-      toValue: 1,
-      duration: 600,
-      useNativeDriver: true,
-    }).start();
+    revealAnim.setValue(0);
+    Animated.spring(revealAnim, { toValue: 1, useNativeDriver: true, tension: 70, friction: 12 }).start();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }
 
@@ -452,86 +535,53 @@ export default function NavigateScreen() {
     } else {
       setWaypointIndex((i) => i + 1);
       setNavState("navigating");
-      setBlockIndex(0);
+      revealAnim.setValue(0);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
   }
 
-  function handleBlockNext() {
-    if (isLastBlock) {
-      handleNext();
-      return;
-    }
-    Animated.timing(blockFadeAnim, {
-      toValue: 0,
-      duration: 200,
-      useNativeDriver: true,
-    }).start(() => {
-      setBlockIndex((i) => i + 1);
-      Animated.timing(blockFadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }).start();
-    });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  }
-
-  const nextLabel = isLastBlock
-    ? isLastWaypoint
-      ? "Complete Journey"
-      : "Next Stop"
-    : "Next";
-  const nextIcon: React.ComponentProps<typeof Feather>["name"] = isLastBlock
-    ? isLastWaypoint
-      ? "heart"
-      : "map-pin"
-    : "arrow-right";
+  const groups = groupBlocks(storyBlocks);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: paddingTop + 12 }]}>
+      {/* ── Header ── */}
+      <View style={[styles.header, { paddingTop: paddingTop + 10, borderBottomColor: colors.border }]}>
         <TouchableOpacity
           onPress={() => router.back()}
-          style={styles.backButton}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Feather name="x" size={22} color={colors.mutedForeground} />
+          <Feather name="x" size={20} color={colors.mutedForeground} />
         </TouchableOpacity>
+
         <View style={styles.headerCenter}>
           <Text style={[styles.headerTitle, { color: colors.foreground }]} numberOfLines={1}>
             {receivedTour.title}
           </Text>
-          <Text style={[styles.headerSub, { color: colors.mutedForeground }]}>
-            Memory {waypointIndex + 1} of {sortedWaypoints.length}
-          </Text>
-        </View>
-        <View style={styles.progressDots}>
-          {sortedWaypoints.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                {
-                  backgroundColor:
-                    i < waypointIndex
-                      ? colors.success
-                      : i === waypointIndex
-                      ? colors.primary
+          <View style={styles.progressPillsRow}>
+            {sortedWaypoints.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.progressPill,
+                  {
+                    backgroundColor:
+                      i < waypointIndex ? colors.success
+                      : i === waypointIndex ? colors.primary
                       : colors.border,
-                  width: i === waypointIndex ? 16 : 8,
-                },
-              ]}
-            />
-          ))}
+                    flex: i === waypointIndex ? 2 : 1,
+                  },
+                ]}
+              />
+            ))}
+          </View>
         </View>
+
+        <View style={{ width: 20 }} />
       </View>
 
-      {/* Body */}
-      {navState === "navigating" ? (
+      {/* ── Navigation state ── */}
+      {navState === "navigating" && (
         <View style={styles.navBody}>
-          {/* Mini map */}
           {locationGranted === true && (
             <MiniMap
               currentPos={currentPos}
@@ -540,18 +590,30 @@ export default function NavigateScreen() {
             />
           )}
 
-          <View style={styles.waypointLabel}>
-            <Text style={[styles.headingTo, { color: colors.mutedForeground }]}>Heading to</Text>
-            <Text style={[styles.waypointName, { color: colors.foreground }]} numberOfLines={2}>
+          <View style={styles.destinationBlock}>
+            <Text style={[styles.headingLabel, { color: colors.mutedForeground }]}>
+              HEADING TO
+            </Text>
+            <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
               {currentWaypoint.title}
             </Text>
+            {distance !== null && (
+              <View style={[styles.distancePill, { backgroundColor: colors.secondary }]}>
+                <Feather name="navigation" size={12} color={colors.primary} />
+                <Text style={[styles.distanceText, { color: colors.primary }]}>
+                  {distance < 1000
+                    ? `${Math.round(distance)} m away`
+                    : `${(distance / 1000).toFixed(1)} km away`}
+                </Text>
+              </View>
+            )}
           </View>
 
           {locationGranted === false ? (
             <View style={styles.locationDenied}>
-              <Feather name="map-pin" size={36} color={colors.mutedForeground} />
+              <Feather name="map-pin" size={32} color={colors.mutedForeground} />
               <Text style={[styles.locationDeniedText, { color: colors.mutedForeground }]}>
-                Location access is required to navigate. Enable it in Settings.
+                Location access is required to navigate.{"\n"}Enable it in Settings.
               </Text>
             </View>
           ) : locationGranted === null ? (
@@ -567,76 +629,91 @@ export default function NavigateScreen() {
 
           <TouchableOpacity
             style={[
-              styles.arrivedButton,
-              {
-                backgroundColor: isNearby ? colors.primary : colors.muted,
-                shadowColor: colors.primary,
-              },
+              styles.arrivedBtn,
+              { backgroundColor: isNearby ? colors.primary : colors.muted, shadowColor: colors.primary },
             ]}
             onPress={handleArrived}
             disabled={!isNearby}
             activeOpacity={0.85}
           >
-            <Feather
-              name="map-pin"
-              size={20}
-              color={isNearby ? "#fff" : colors.mutedForeground}
-            />
+            <Feather name="map-pin" size={19} color={isNearby ? "#fff" : colors.mutedForeground} />
             <Text style={[styles.arrivedText, { color: isNearby ? "#fff" : colors.mutedForeground }]}>
               {isNearby ? "I'm Here!" : "Get closer to unlock"}
             </Text>
           </TouchableOpacity>
-        </View>
-      ) : (
-        <View style={[styles.revealBody, { paddingBottom }]}>
-          {/* Stop title */}
-          <View style={styles.revealHeader}>
-            <Text style={[styles.revealStopTitle, { color: colors.foreground }]} numberOfLines={1}>
-              {currentWaypoint.title}
-            </Text>
-            {/* Block progress dots */}
-            {storyBlocks.length > 1 && (
-              <View style={styles.blockProgressRow}>
-                {storyBlocks.map((_, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.blockProgressDot,
-                      {
-                        backgroundColor: i <= blockIndex ? colors.primary : colors.border,
-                        width: i === blockIndex ? 20 : 8,
-                      },
-                    ]}
-                  />
-                ))}
-              </View>
-            )}
-          </View>
 
-          {/* Animated block card */}
-          <Animated.View style={[styles.blockCardWrapper, { opacity: blockFadeAnim }]}>
-            <StoryBlockCard block={currentBlock} creatorName={receivedTour.creatorName} />
-          </Animated.View>
-
-          {/* Next button */}
-          <TouchableOpacity
-            style={[styles.nextBlockButton, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
-            onPress={handleBlockNext}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.nextBlockText}>{nextLabel}</Text>
-            <Feather name={nextIcon} size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Footer (only in nav state) */}
-      {navState === "navigating" && (
-        <View style={[styles.footer, { paddingBottom }]}>
-          <Text style={[styles.fromText, { color: colors.mutedForeground }]}>
+          <Text style={[styles.navCredit, { color: colors.mutedForeground, paddingBottom: paddingBottom + 4 }]}>
             A memory crafted by {receivedTour.creatorName}
           </Text>
         </View>
+      )}
+
+      {/* ── Revealed state — continuous immersive scroll ── */}
+      {navState === "revealed" && (
+        <>
+          {/* Stop header */}
+          <View style={[styles.revealHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.revealMemoryNum, { color: colors.primary }]}>
+              Memory {waypointIndex + 1} of {sortedWaypoints.length}
+            </Text>
+            <Text style={[styles.revealTitle, { color: colors.foreground }]}>
+              {currentWaypoint.title}
+            </Text>
+          </View>
+
+          {/* Animated content stream */}
+          <Animated.View
+            style={[
+              styles.revealStream,
+              { opacity: revealAnim, transform: [{ translateY: revealTranslateY }] },
+            ]}
+          >
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.revealStreamContent}
+            >
+              {groups.map((group, gi) => {
+                if (group.kind === "text") {
+                  return (
+                    <TextStack
+                      key={gi}
+                      blocks={group.blocks}
+                      creatorName={receivedTour.creatorName}
+                    />
+                  );
+                }
+                if (group.kind === "imageCarousel") {
+                  const urls = group.blocks
+                    .map((b) => (b.url ? getMediaServingUrl(b.url) : ""))
+                    .filter(Boolean);
+                  return <ImageCarousel key={gi} blocks={group.blocks} urls={urls} />;
+                }
+                if (group.kind === "audio" && group.block.url) {
+                  return <AudioPlayer key={gi} url={getMediaServingUrl(group.block.url)} />;
+                }
+                if (group.kind === "video" && group.block.url) {
+                  return <VideoPlayer key={gi} url={getMediaServingUrl(group.block.url)} />;
+                }
+                return null;
+              })}
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          </Animated.View>
+
+          {/* Fixed "Next Stop" footer */}
+          <View style={[styles.revealFooter, { paddingBottom, borderTopColor: colors.border }]}>
+            <TouchableOpacity
+              style={[styles.nextStopBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+              onPress={handleNext}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.nextStopText}>
+                {isLastWaypoint ? "Complete Journey" : "Next Stop"}
+              </Text>
+              <Feather name={isLastWaypoint ? "heart" : "arrow-right"} size={19} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </>
       )}
     </View>
   );
@@ -645,50 +722,68 @@ export default function NavigateScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
+  errorText: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center" },
+  backLink: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+  loadingText: { fontSize: 15, fontFamily: "Inter_400Regular" },
+
+  // Header
   header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    gap: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 18,
+    paddingBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 12,
   },
-  backButton: { alignSelf: "flex-start" },
-  headerCenter: { gap: 2 },
-  headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
-  headerSub: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  progressDots: { flexDirection: "row", gap: 5, alignItems: "center" },
-  dot: { height: 8, borderRadius: 4 },
+  headerCenter: { flex: 1, gap: 6 },
+  headerTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  progressPillsRow: { flexDirection: "row", gap: 3, height: 4 },
+  progressPill: { height: 4, borderRadius: 2 },
 
   // Navigation state
   navBody: {
     flex: 1,
     alignItems: "center",
-    justifyContent: "center",
     paddingHorizontal: 20,
-    gap: 20,
+    paddingTop: 16,
+    gap: 18,
   },
   miniMap: {
     width: "100%",
-    borderRadius: 16,
+    height: 160,
+    borderRadius: 18,
     overflow: "hidden",
-    height: 180,
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
   },
-  waypointLabel: { alignItems: "center", gap: 4 },
-  headingTo: { fontSize: 13, fontFamily: "Inter_400Regular", textTransform: "uppercase", letterSpacing: 1 },
-  waypointName: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center" },
-  locationDenied: { alignItems: "center", gap: 12, padding: 24 },
+  destinationBlock: { alignItems: "center", gap: 6 },
+  headingLabel: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2,
+  },
+  destinationName: { fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
+  distancePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    marginTop: 2,
+  },
+  distanceText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  locationDenied: { alignItems: "center", gap: 10, padding: 20 },
   locationDeniedText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
     lineHeight: 22,
-    maxWidth: 280,
   },
-  loadingText: { fontSize: 15, fontFamily: "Inter_400Regular" },
-  arrivedButton: {
+  arrivedBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -697,154 +792,218 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     gap: 8,
     width: "100%",
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
+    elevation: 5,
   },
   arrivedText: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  navCredit: { fontSize: 12, fontFamily: "Inter_400Regular" },
 
   // Reveal state
-  revealBody: {
-    flex: 1,
+  revealHeader: {
     paddingHorizontal: 20,
-    gap: 16,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 3,
   },
-  revealHeader: { gap: 8 },
-  revealStopTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
-  blockProgressRow: { flexDirection: "row", gap: 5, alignItems: "center" },
-  blockProgressDot: { height: 8, borderRadius: 4 },
-  blockCardWrapper: {
-    flex: 1,
-    justifyContent: "center",
-  },
-
-  // Story block cards
-  textCard: {
-    borderRadius: 20,
-    padding: 28,
-    gap: 16,
-    alignItems: "center",
-    shadowColor: "#E84855",
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  textCardContent: {
-    fontSize: 20,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 30,
-    textAlign: "center",
-  },
-  textCardFrom: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
-    color: "#C98989",
-  },
-  imageCard: {
-    borderRadius: 20,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
-    backgroundColor: "#fff",
-    padding: 10,
-    paddingBottom: 32,
-  },
-  imageCardPhoto: {
-    width: "100%",
-    height: 260,
-    borderRadius: 14,
-  },
-  videoContainer: {
-    width: "100%",
-    height: 240,
-    borderRadius: 20,
-    overflow: "hidden",
-    backgroundColor: "#000",
-  },
-  videoPlayer: { width: "100%", height: "100%" },
-  audioPlayer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    borderRadius: 20,
-    padding: 20,
-  },
-  audioPlayerLabel: {
-    fontSize: 17,
+  revealMemoryNum: {
+    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
   },
-  audioPlayerSub: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    color: "#C98989",
-    marginTop: 2,
+  revealTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
+  revealStream: { flex: 1 },
+  revealStreamContent: { paddingBottom: 16 },
+  revealFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  emptyCard: {
-    height: 120,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  nextBlockButton: {
+  nextStopBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 18,
-    paddingVertical: 18,
+    paddingVertical: 16,
     gap: 8,
     shadowOpacity: 0.25,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 4,
   },
-  nextBlockText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  nextStopText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
-  footer: { alignItems: "center", paddingHorizontal: 24 },
-  fromText: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  errorText: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center" },
-  backLink: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+  // Text stack
+  textStack: {
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+    position: "relative",
+  },
+  textQuoteMark: {
+    fontSize: 72,
+    color: "#E84855",
+    opacity: 0.2,
+    fontFamily: "Inter_700Bold",
+    lineHeight: 72,
+    marginBottom: -20,
+    marginLeft: -4,
+  },
+  textStackInner: { gap: 12 },
+  textSeparator: { height: 1, marginVertical: 4 },
+  textContent: {
+    fontSize: 19,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 30,
+    letterSpacing: 0.2,
+  },
+  textFrom: { fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 8, opacity: 0.6 },
+
+  // Image carousel
+  carouselImage: { height: 300 },
+  carouselDots: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 10,
+  },
+  carouselDot: { height: 6, borderRadius: 3, backgroundColor: "#E84855" },
+
+  // Audio player
+  audioCard: {
+    marginHorizontal: 20,
+    marginVertical: 8,
+    backgroundColor: "#FFF0EE",
+    borderRadius: 20,
+    padding: 20,
+    gap: 10,
+  },
+  waveformRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    height: 40,
+  },
+  waveBar: { flex: 1, borderRadius: 2, minWidth: 2 },
+  audioLabel: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "#E84855",
+  },
+  scrubberTrack: {
+    height: 32,
+    justifyContent: "center",
+    position: "relative",
+  },
+  scrubberBg: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "rgba(232,72,85,0.15)",
+  },
+  scrubberFill: {
+    position: "absolute",
+    left: 0,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "#E84855",
+  },
+  scrubberThumb: {
+    position: "absolute",
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: "#E84855",
+    top: 9,
+    marginLeft: -7,
+    shadowColor: "#E84855",
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  timeRow: { flexDirection: "row", justifyContent: "space-between" },
+  timeText: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(232,72,85,0.6)" },
+  audioControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 28,
+    marginTop: 4,
+  },
+  playPauseBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#E84855",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#E84855",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  audioError: { fontSize: 13, color: "#E84855", textAlign: "center" },
+
+  // Video
+  videoWrap: {
+    marginHorizontal: 20,
+    marginVertical: 8,
+    height: 220,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#000",
+  },
+  videoInner: { width: "100%", height: "100%" },
 
   // Completion screen
-  completeContainer: { flex: 1, paddingHorizontal: 24 },
-  completeContent: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
+  completeContainer: { flex: 1, paddingHorizontal: 28 },
+  completeContent: { flex: 1, justifyContent: "center", gap: 20 },
+  completeHeart: { fontSize: 40, color: "#E84855", textAlign: "center" },
+  completeTitle: {
+    fontSize: 34,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+    textAlign: "center",
   },
-  completeIconBg: {
-    width: 104,
-    height: 104,
-    borderRadius: 34,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  completeTitle: { fontSize: 30, fontFamily: "Inter_700Bold" },
   completeSub: {
     fontSize: 16,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.7)",
     textAlign: "center",
-    lineHeight: 24,
-    maxWidth: 300,
+    lineHeight: 26,
   },
-  completeDivider: { height: 1, width: "80%" },
-  summaryScroll: { maxHeight: 160, width: "100%" },
-  summaryRow: {
+  summaryCards: { gap: 8, maxHeight: 200 },
+  summaryCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    paddingVertical: 5,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
-  summaryDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
-  summaryTitle: { fontSize: 15, fontFamily: "Inter_500Medium", flex: 1 },
-  summaryCount: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  completeButtons: { gap: 10, marginTop: 16 },
+  summaryNum: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  summaryNumText: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#fff" },
+  summaryWpTitle: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.9)",
+  },
+  summaryWpCount: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.4)" },
+  completeButtons: { gap: 10, marginTop: 8 },
   memoirButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -852,15 +1011,15 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 16,
     paddingVertical: 16,
-    minHeight: 52,
+    backgroundColor: "rgba(255,255,255,0.95)",
   },
-  memoirButtonText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  memoirButtonText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#E84855" },
   doneButton: {
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
   },
-  doneText: { fontSize: 16, fontFamily: "Inter_500Medium" },
+  doneText: { fontSize: 16, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.6)" },
 });

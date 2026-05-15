@@ -1,0 +1,165 @@
+The direction is now much better.
+
+The sequential storytelling and text story blocks are working well.
+
+However, the experience still feels too slide-based and isolated.
+
+I want to evolve the receiver experience and memoir system into a continuous immersive emotional scrapbook flow.
+
+IMPORTANT DESIGN DIRECTION:
+The experience should feel:
+
+* intimate
+* cinematic
+* scrapbook-like
+* emotionally guided
+* modern social storytelling
+
+NOT:
+
+* PowerPoint slides
+* isolated presentation cards
+* exported report pages
+
+CORE UX CHANGES:
+
+1. Replace the current isolated full-screen story-slide behavior with a continuous vertical immersive scroll experience.
+
+Instead of:
+
+* one media item per mostly-empty screen
+
+The stop should become:
+
+* one flowing memory stream
+* vertically scrollable
+* smooth transitions between memories
+* emotionally connected pacing
+
+2. Add smart media grouping behavior.
+
+If creator uploads consecutive images:
+
+* automatically group them into a swipeable carousel/gallery block
+
+If creator uploads multiple consecutive text blocks:
+
+* visually stack them like journal notes
+
+If creator uploads consecutive videos:
+
+* create swipeable stacked media behavior
+
+Mixed media types should remain separate story cards.
+
+3. Improve audio player UX.
+
+Current audio playback feels primitive.
+
+Add:
+
+* play/pause
+* draggable scrubber/timeline
+* elapsed time
+* restart support
+* proper playback controls
+* modern Apple Music / SoundCloud inspired interaction
+
+The user should be able to scrub backward/forward without restarting playback.
+
+4. Improve navigation emotional context.
+
+In addition to compass + distance:
+show:
+
+* real destination/place name
+* mini map preview
+* destination context
+
+Example:
+"Head to Sydney Opera House"
+
+Allow creators to optionally provide:
+
+* custom emotional location names
+
+Example:
+Real location:
+"Sydney Opera House"
+
+Custom emotional label:
+"Where it all started"
+
+Display both elegantly.
+
+5. Reduce excessive empty space throughout the experience.
+
+Current layout feels:
+
+* too sparse
+* too sterile
+* too disconnected
+
+Increase emotional density while keeping elegance and breathing room.
+
+6. Completely redesign the memoir export philosophy.
+
+The memoir should NOT feel like:
+
+* exported report
+* PDF document
+* analytics page
+
+It should feel like:
+
+* social media memory story
+* scrapbook journal
+* cinematic emotional recap
+
+7. Replace multi-page memoir layout with one continuous vertical story canvas.
+
+Target format:
+
+* 9:16 vertical
+* Instagram-story style
+* Pinterest scrapbook aesthetic
+* modern emotional collage layout
+
+8. Improve memoir visual storytelling.
+
+Current problems:
+
+* too much white space
+* disconnected content blocks
+* audio/video only represented as labels
+* photos too isolated
+
+New behavior:
+
+* grouped image collages/carousels
+* layered scrapbook composition
+* emotional typography
+* modern social storytelling layouts
+* embedded media previews
+* richer visual pacing
+
+9. Preserve all working functionality:
+
+* uploads
+* playback
+* sequential ordering
+* drag/drop ordering
+* GPS flow
+* map previews
+* sharing
+
+But refine the product into a premium emotional storytelling experience.
+
+Focus heavily on:
+
+* emotional immersion
+* memory pacing
+* intimacy
+* storytelling flow
+* modern scrapbook aesthetics
+* social sharing quality
