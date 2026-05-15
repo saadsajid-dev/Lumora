@@ -311,7 +311,7 @@ export default function WaypointsScreen() {
 
   const panelTranslate = panelAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [600, 0],
+    outputRange: [SCREEN_HEIGHT + 100, 0],
   });
 
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;

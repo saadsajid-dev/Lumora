@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, count } from "drizzle-orm";
 import { db, toursTable, waypointsTable } from "@workspace/db";
 import {
   CreateTourBody,
@@ -174,9 +174,21 @@ router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
     return;
   }
 
+  // Auto-assign orderIndex server-side to prevent client-side race conditions
+  const [countResult] = await db
+    .select({ count: count() })
+    .from(waypointsTable)
+    .where(eq(waypointsTable.tourId, params.data.id));
+  const nextOrderIndex = (countResult?.count ?? 0) + 1;
+
   const [waypoint] = await db
     .insert(waypointsTable)
-    .values({ ...parsed.data, message: parsed.data.message ?? "", tourId: params.data.id })
+    .values({
+      ...parsed.data,
+      orderIndex: nextOrderIndex,
+      message: parsed.data.message ?? "",
+      tourId: params.data.id,
+    })
     .returning();
 
   const storyBlocks = synthesizeStoryBlocks(waypoint);

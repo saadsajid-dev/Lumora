@@ -462,11 +462,14 @@ export default function NavigateScreen() {
             <Text style={{ fontFamily: "Inter_700Bold" }}>{receivedTour.creatorName}</Text>
           </Text>
 
-          <View style={styles.summaryCards}>
+          <ScrollView
+            style={styles.summaryCards}
+            showsVerticalScrollIndicator={false}
+          >
             {sortedWaypoints.map((wp, i) => {
               const blocks = getEffectiveStoryBlocks(wp);
               return (
-                <View key={wp.id} style={styles.summaryCard}>
+                <View key={wp.id} style={[styles.summaryCard, i < sortedWaypoints.length - 1 && { marginBottom: 8 }]}>
                   <View style={[styles.summaryNum, { backgroundColor: i === 0 ? "#34C759" : i === sortedWaypoints.length - 1 ? "#E84855" : "#FF9F1C" }]}>
                     <Text style={styles.summaryNumText}>{i + 1}</Text>
                   </View>
@@ -475,7 +478,7 @@ export default function NavigateScreen() {
                 </View>
               );
             })}
-          </View>
+          </ScrollView>
         </View>
 
         <View style={styles.completeButtons}>
@@ -977,7 +980,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 26,
   },
-  summaryCards: { gap: 8, maxHeight: 200 },
+  summaryCards: { maxHeight: 200 },
   summaryCard: {
     flexDirection: "row",
     alignItems: "center",
