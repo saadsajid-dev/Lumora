@@ -253,11 +253,15 @@ export default function WaypointsScreen() {
       },
       {
         onSuccess: () => {
+          console.log("[waypoints] onSuccess: START — invalidating tour query");
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
+          console.log("[waypoints] onSuccess: query invalidated, clearing state");
           setPendingCoord(null);
           setWaypointTitle("");
           setPendingBlocks([]);
+          console.log("[waypoints] onSuccess: state cleared, firing haptic");
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          console.log("[waypoints] onSuccess: DONE");
         },
       }
     );
@@ -340,6 +344,12 @@ export default function WaypointsScreen() {
         <>
           {/* ── Map + floating overlays ── */}
           <View style={styles.mapContainer}>
+            {(() => {
+              console.log(
+                `[waypoints] render — waypoints=${waypoints.length} isPanelOpen=${isPanelOpen} pendingCoord=${pendingCoord ? "set" : "null"}`
+              );
+              return null;
+            })()}
             <TourMap
               initialRegion={initialRegion}
               waypoints={waypoints}
