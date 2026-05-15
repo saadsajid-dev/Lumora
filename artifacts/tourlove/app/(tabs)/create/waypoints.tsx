@@ -95,6 +95,7 @@ export default function WaypointsScreen() {
   const panelAnim = useRef(new Animated.Value(0)).current;
   const isPanelOpen = pendingCoord !== null;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const panelTitleInputRef = useRef<TextInput>(null);
 
   // ─── Search state ──────────────────────────────────────────────────────────
   const [searchQuery, setSearchQuery] = useState("");
@@ -142,6 +143,12 @@ export default function WaypointsScreen() {
       damping: 20,
       stiffness: 150,
     }).start();
+    if (isPanelOpen) {
+      const t = setTimeout(() => panelTitleInputRef.current?.focus(), 120);
+      return () => clearTimeout(t);
+    } else {
+      panelTitleInputRef.current?.blur();
+    }
   }, [isPanelOpen]);
 
   // ─── Search logic ──────────────────────────────────────────────────────────
@@ -608,106 +615,113 @@ export default function WaypointsScreen() {
         </>
       )}
 
-      {/* ── Story builder panel ── */}
-      {isPanelOpen && (
-        <Animated.View
+      {/* ── Story builder panel ──────────────────────────────────────────────
+           IMPORTANT: This Animated.View must NEVER be conditionally mounted.
+           useNativeDriver:true holds a reference to the native node by tag.
+           If the view unmounts while the spring animation is still in-flight,
+           iOS deallocates the node and the native driver writes to freed memory
+           → EXC_BAD_ACCESS → Expo Go exits with no JS red screen.
+           We keep it always mounted and use pointerEvents to block interaction
+           when the panel is hidden off-screen.
+      ── */}
+      <Animated.View
+        style={[
+          styles.addPanel,
+          {
+            backgroundColor: colors.card,
+            transform: [{ translateY: panelTranslate }],
+            shadowColor: "#000",
+            bottom: keyboardHeight,
+            maxHeight: panelMaxHeight,
+            paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
+          },
+        ]}
+        pointerEvents={isPanelOpen ? "auto" : "none"}
+      >
+        <View style={styles.panelHandle} />
+        <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
+        <TextInput
+          ref={panelTitleInputRef}
           style={[
-            styles.addPanel,
+            styles.panelInput,
             {
-              backgroundColor: colors.card,
-              transform: [{ translateY: panelTranslate }],
-              shadowColor: "#000",
-              bottom: keyboardHeight,
-              maxHeight: panelMaxHeight,
-              paddingBottom: keyboardHeight > 0 ? 12 : paddingBottom + 8,
+              borderColor: colors.border,
+              color: colors.foreground,
+              backgroundColor: colors.background,
             },
           ]}
+          placeholder="Stop name (e.g. The Old Lighthouse)"
+          placeholderTextColor={colors.mutedForeground}
+          value={waypointTitle}
+          onChangeText={setWaypointTitle}
+          returnKeyType="done"
+          maxLength={60}
+        />
+
+        <ScrollView
+          style={styles.panelScroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
         >
-          <View style={styles.panelHandle} />
-          <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
-          <TextInput
-            style={[
-              styles.panelInput,
-              {
-                borderColor: colors.border,
-                color: colors.foreground,
-                backgroundColor: colors.background,
-              },
-            ]}
-            placeholder="Stop name (e.g. The Old Lighthouse)"
-            placeholderTextColor={colors.mutedForeground}
-            value={waypointTitle}
-            onChangeText={setWaypointTitle}
-            returnKeyType="done"
-            maxLength={60}
-            autoFocus
+          <StoryBlockEditor
+            blocks={pendingBlocks}
+            onAdd={(block) => setPendingBlocks((prev) => [...prev, block])}
+            onUpdate={(blockId, changes) =>
+              setPendingBlocks((prev) =>
+                prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
+              )
+            }
+            onRemove={(blockId) =>
+              setPendingBlocks((prev) => prev.filter((b) => b.id !== blockId))
+            }
+            onMove={(blockId, direction) => {
+              setPendingBlocks((prev) => {
+                const idx = prev.findIndex((b) => b.id === blockId);
+                if (idx < 0) return prev;
+                const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+                if (swapIdx < 0 || swapIdx >= prev.length) return prev;
+                const arr = [...prev];
+                [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
+                return arr;
+              });
+            }}
           />
+          <View style={{ height: 8 }} />
+        </ScrollView>
 
-          <ScrollView
-            style={styles.panelScroll}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            nestedScrollEnabled
+        <View style={styles.panelActions}>
+          <TouchableOpacity
+            style={[styles.panelCancel, { borderColor: colors.border }]}
+            onPress={handleCancelPanel}
           >
-            <StoryBlockEditor
-              blocks={pendingBlocks}
-              onAdd={(block) => setPendingBlocks((prev) => [...prev, block])}
-              onUpdate={(blockId, changes) =>
-                setPendingBlocks((prev) =>
-                  prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
-                )
-              }
-              onRemove={(blockId) =>
-                setPendingBlocks((prev) => prev.filter((b) => b.id !== blockId))
-              }
-              onMove={(blockId, direction) => {
-                setPendingBlocks((prev) => {
-                  const idx = prev.findIndex((b) => b.id === blockId);
-                  if (idx < 0) return prev;
-                  const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-                  if (swapIdx < 0 || swapIdx >= prev.length) return prev;
-                  const arr = [...prev];
-                  [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-                  return arr;
-                });
-              }}
-            />
-            <View style={{ height: 8 }} />
-          </ScrollView>
-
-          <View style={styles.panelActions}>
-            <TouchableOpacity
-              style={[styles.panelCancel, { borderColor: colors.border }]}
-              onPress={handleCancelPanel}
-            >
-              <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
-                Cancel
+            <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.panelConfirm,
+              { backgroundColor: waypointTitle.trim() ? colors.primary : colors.muted },
+            ]}
+            onPress={handleAddWaypoint}
+            disabled={!waypointTitle.trim() || addWaypoint.isPending}
+          >
+            {addWaypoint.isPending ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <Text
+                style={[
+                  styles.panelConfirmText,
+                  { color: waypointTitle.trim() ? "#fff" : colors.mutedForeground },
+                ]}
+              >
+                Add Stop
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.panelConfirm,
-                { backgroundColor: waypointTitle.trim() ? colors.primary : colors.muted },
-              ]}
-              onPress={handleAddWaypoint}
-              disabled={!waypointTitle.trim() || addWaypoint.isPending}
-            >
-              {addWaypoint.isPending ? (
-                <ActivityIndicator color="#fff" size="small" />
-              ) : (
-                <Text
-                  style={[
-                    styles.panelConfirmText,
-                    { color: waypointTitle.trim() ? "#fff" : colors.mutedForeground },
-                  ]}
-                >
-                  Add Stop
-                </Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      )}
+            )}
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
     </View>
   );
 }
