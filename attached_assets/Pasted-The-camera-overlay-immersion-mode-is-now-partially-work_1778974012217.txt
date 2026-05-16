@@ -1,0 +1,125 @@
+The camera overlay immersion mode is now partially working and the direction is correct, but media playback stability and interaction quality need major improvements.
+
+Current issues appear especially when stops contain larger/multiple uploads:
+- many images
+- audio files
+- videos
+- multiple story blocks
+
+The app needs stronger media handling, buffering, playback persistence, and overlay interaction support.
+
+ISSUES TO FIX:
+
+1. AUDIO PLAYER UX (MOST IMPORTANT)
+
+Current behavior:
+- audio can play
+- but user cannot scrub/slide backward until playback fully finishes
+- replaying/scrolling causes lag or broken playback
+
+Required behavior:
+- SoundCloud / Apple Music style interaction
+- fully draggable scrubber/timeline
+- rewind/forward anytime
+- instant seeking
+- replay support
+- stable pause/resume
+- current time + duration display
+- smooth playback in BOTH:
+  - normal screen
+  - camera overlay mode
+
+2. VIDEO PERFORMANCE + PLAYBACK STABILITY
+
+Current problems:
+- videos take too long to load
+- replaying causes freezing
+- seeking causes lag/stuttering
+- playback becomes unstable in camera overlay mode
+
+Required improvements:
+- preload video intelligently
+- improve buffering behavior
+- preserve playback state
+- stable seeking/scrubbing
+- smoother replay
+- better memory handling
+- optimize video rendering inside camera overlays
+- reduce stutter when scrolling through memories
+
+3. SECOND STOP MEDIA FAILURES
+
+Current behavior:
+- image/video containers render
+- actual media fails to load
+- audio throws:
+  NSURLErrorDomain error -1100
+- only text blocks work
+
+This suggests:
+- invalid media lifecycle
+- unloaded media references
+- overlay virtualization issues
+- URL/state cleanup bugs
+- async race conditions
+- media components unmounting incorrectly
+
+Please diagnose the REAL root cause.
+
+4. CAMERA OVERLAY MEMORY NAVIGATION
+
+Current behavior:
+- only “Next” exists
+- user cannot go backward to previous memory block
+
+Required behavior:
+- add BOTH:
+  - Next
+  - Back
+- support smooth bidirectional memory navigation
+- preserve current playback state when navigating
+
+5. MEDIA PERSISTENCE
+
+When switching between memory blocks:
+- media should not unnecessarily reload from scratch
+- preserve playback position where appropriate
+- avoid destroying/recreating players aggressively
+
+6. CAMERA OVERLAY PERFORMANCE
+
+The camera overlay experience must remain:
+- smooth
+- cinematic
+- immersive
+
+Even with:
+- many story blocks
+- multiple images
+- audio
+- video
+
+Optimize:
+- rendering strategy
+- media caching
+- virtualization
+- memory usage
+- overlay lifecycle
+- async loading
+
+7. IMPORTANT:
+Do NOT remove the immersive camera overlay direction.
+
+The camera-based emotional storytelling experience is the correct product direction.
+
+Instead:
+stabilize and optimize the media systems inside it.
+
+8. Focus heavily on:
+- stable media playback
+- responsive scrubbing
+- overlay smoothness
+- memory navigation quality
+- cinematic immersion
+- playback persistence
+- async/media lifecycle correctness

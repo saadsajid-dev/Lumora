@@ -5,6 +5,7 @@ import * as Haptics from "expo-haptics";
 import { Audio, Video, ResizeMode } from "expo-av";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   FlatList,
@@ -18,6 +19,7 @@ import MiniMap from "@/components/MiniMap";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 
 const { width: SW, height: SH } = Dimensions.get("window");
+const CORAL = "#E84855";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type StoryBlock = {
@@ -42,19 +44,14 @@ export interface Props {
   destinationTitle: string;
   isNearby: boolean;
   onArrived: () => void;
-
-  // Memory overlay
   isArrived: boolean;
   storyBlocks: StoryBlock[];
   onReadyForNext: () => void;
   isLastWaypoint: boolean;
   waypointIndex: number;
   totalWaypoints: number;
-
-  // Map context
   currentPos: { lat: number; lng: number } | null;
   waypointTarget: { latitude: number; longitude: number };
-
   paddingTop: number;
   paddingBottom: number;
   creatorName: string;
@@ -100,24 +97,22 @@ function groupBlocks(blocks: StoryBlock[]): BlockGroup[] {
   return result;
 }
 
-function formatTime(ms: number): string {
+function fmt(ms: number): string {
   const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
-  return `${m}:${String(s % 60).padStart(2, "0")}`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
-
+// ─── Text memory card ─────────────────────────────────────────────────────────
 function TextMemoryCard({ blocks, creatorName }: { blocks: StoryBlock[]; creatorName: string }) {
   const floatAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
+    Animated.timing(fadeAnim, { toValue: 1, duration: 550, useNativeDriver: true }).start();
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(floatAnim, { toValue: 1, duration: 2800, useNativeDriver: true }),
-        Animated.timing(floatAnim, { toValue: 0, duration: 2800, useNativeDriver: true }),
+        Animated.timing(floatAnim, { toValue: 1, duration: 3000, useNativeDriver: true }),
+        Animated.timing(floatAnim, { toValue: 0, duration: 3000, useNativeDriver: true }),
       ])
     );
     loop.start();
@@ -127,29 +122,23 @@ function TextMemoryCard({ blocks, creatorName }: { blocks: StoryBlock[]; creator
   const translateY = floatAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -8] });
 
   return (
-    <Animated.View
-      style={[styles.textCard, { opacity: fadeAnim, transform: [{ translateY }] }]}
-    >
-      <Text style={styles.textCardQuote}>"</Text>
-      <Text style={styles.textCardBody}>
-        {blocks.map((b) => b.text ?? "").join("\n\n")}
-      </Text>
-      <Text style={styles.textCardCreator}>— {creatorName}</Text>
+    <Animated.View style={[styles.textCard, { opacity: fadeAnim, transform: [{ translateY }] }]}>
+      <Text style={styles.textQuote}>"</Text>
+      <Text style={styles.textBody}>{blocks.map((b) => b.text ?? "").join("\n\n")}</Text>
+      <Text style={styles.textCreator}>— {creatorName}</Text>
     </Animated.View>
   );
 }
 
+// ─── Photo gallery ────────────────────────────────────────────────────────────
 function PhotoGallery({ blocks }: { blocks: StoryBlock[] }) {
   const [page, setPage] = useState(0);
   const fadeAnim = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, []);
 
-  const urls = blocks
-    .filter((b) => b.url)
-    .map((b) => getMediaServingUrl(b.url!));
+  const urls = blocks.filter((b) => b.url).map((b) => getMediaServingUrl(b.url!));
 
   return (
     <Animated.View style={[styles.photoCard, { opacity: fadeAnim }]}>
@@ -160,24 +149,19 @@ function PhotoGallery({ blocks }: { blocks: StoryBlock[] }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         bounces={false}
+        initialNumToRender={1}
+        maxToRenderPerBatch={2}
         onMomentumScrollEnd={(e) => {
           setPage(Math.round(e.nativeEvent.contentOffset.x / (SW - 48)));
         }}
         renderItem={({ item: url }) => (
-          <Image
-            source={{ uri: url }}
-            style={styles.photoItem}
-            resizeMode="cover"
-          />
+          <Image source={{ uri: url }} style={styles.photoItem} resizeMode="cover" />
         )}
       />
       {urls.length > 1 && (
         <View style={styles.photoDots}>
           {urls.map((_, i) => (
-            <View
-              key={i}
-              style={[styles.photoDot, i === page && styles.photoDotActive]}
-            />
+            <View key={i} style={[styles.photoDot, i === page && styles.photoDotActive]} />
           ))}
         </View>
       )}
@@ -185,81 +169,210 @@ function PhotoGallery({ blocks }: { blocks: StoryBlock[] }) {
   );
 }
 
+// ─── Audio memory card ────────────────────────────────────────────────────────
+// Uses mountedRef pattern to prevent race conditions during async Sound loading.
+// Sound is loaded eagerly on mount so seeking and scrubbing work immediately.
 function AudioMemoryCard({ url }: { url: string }) {
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(1);
+  const mountedRef = useRef(true);
+  const soundRef = useRef<Audio.Sound | null>(null);
+  const barWidthRef = useRef(0);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [positionMs, setPositionMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+
   useEffect(() => {
+    mountedRef.current = true;
+    let createdSound: Audio.Sound | null = null;
+
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-    let s: Audio.Sound | null = null;
-    Audio.setAudioModeAsync({ playsInSilentModeIOS: true }).then(() =>
-      Audio.Sound.createAsync({ uri: url }, {}, (status) => {
-        if (status.isLoaded) {
-          setPosition(status.positionMillis ?? 0);
-          setDuration(status.durationMillis ?? 1);
-          setIsPlaying(status.isPlaying);
+
+    (async () => {
+      try {
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: url },
+          { shouldPlay: false, progressUpdateIntervalMillis: 150 },
+          (status) => {
+            if (!mountedRef.current) return;
+            if (!status.isLoaded) {
+              if (status.error) setHasError(true);
+              return;
+            }
+            setPositionMs(status.positionMillis ?? 0);
+            if (status.durationMillis) setDurationMs(status.durationMillis);
+            setIsPlaying(status.isPlaying ?? false);
+            if (status.didJustFinish) {
+              setIsPlaying(false);
+              setPositionMs(0);
+            }
+          }
+        );
+        // Check if still mounted after the async gap
+        if (!mountedRef.current) {
+          await sound.unloadAsync().catch(() => {});
+          return;
         }
-      }).then(({ sound: loaded }) => {
-        s = loaded;
-        setSound(loaded);
-      })
-    );
-    return () => { s?.unloadAsync(); };
+        createdSound = sound;
+        soundRef.current = sound;
+        setIsLoading(false);
+      } catch {
+        if (mountedRef.current) { setIsLoading(false); setHasError(true); }
+      }
+    })();
+
+    return () => {
+      mountedRef.current = false;
+      soundRef.current = null;
+      // createdSound is safe to unload even if still in flight — we checked mountedRef above
+      createdSound?.unloadAsync().catch(() => {});
+    };
   }, [url]);
 
   async function togglePlay() {
-    if (!sound) return;
-    if (isPlaying) { await sound.pauseAsync(); setIsPlaying(false); }
-    else { await sound.playAsync(); setIsPlaying(true); }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const s = soundRef.current;
+    if (!s || isLoading || hasError) return;
+    try {
+      if (isPlaying) {
+        await s.pauseAsync();
+      } else {
+        if (durationMs > 0 && positionMs >= durationMs - 200) {
+          await s.setPositionAsync(0);
+        }
+        await s.playAsync();
+      }
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
   }
 
-  const pct = Math.min(position / duration, 1);
+  async function skip(deltaMs: number) {
+    const s = soundRef.current;
+    if (!s || isLoading) return;
+    try {
+      const target = Math.max(0, Math.min(positionMs + deltaMs, durationMs > 0 ? durationMs : 0));
+      await s.setPositionAsync(target);
+    } catch {}
+  }
+
+  function handleTrackPress(locationX: number) {
+    const s = soundRef.current;
+    if (!s || isLoading || durationMs === 0 || barWidthRef.current === 0) return;
+    const ratio = Math.max(0, Math.min(1, locationX / barWidthRef.current));
+    s.setPositionAsync(Math.round(ratio * durationMs)).catch(() => {});
+  }
+
+  const pct = durationMs > 0 ? Math.min(positionMs / durationMs, 1) : 0;
 
   return (
     <Animated.View style={[styles.audioCard, { opacity: fadeAnim }]}>
-      <View style={styles.audioRow}>
-        <TouchableOpacity style={styles.audioPlayBtn} onPress={togglePlay} activeOpacity={0.8}>
-          <Feather name={isPlaying ? "pause" : "play"} size={26} color="#fff" />
-        </TouchableOpacity>
-        <View style={styles.audioInfo}>
-          <Text style={styles.audioLabel}>🎙  Voice Memory</Text>
-          <View style={styles.audioProgressTrack}>
-            <Animated.View style={[styles.audioProgressFill, { width: `${pct * 100}%` }]} />
-          </View>
-          <View style={styles.audioTimeRow}>
-            <Text style={styles.audioTime}>{formatTime(position)}</Text>
-            <Text style={styles.audioTime}>{formatTime(duration)}</Text>
-          </View>
-        </View>
+      {/* Header */}
+      <View style={styles.audioHeader}>
+        <Feather name="mic" size={14} color={CORAL} />
+        <Text style={styles.audioTitle}>Voice Memory</Text>
+        {isLoading && <ActivityIndicator size="small" color={CORAL} style={{ marginLeft: 8 }} />}
       </View>
+
+      {hasError ? (
+        <Text style={styles.audioError}>Could not load audio</Text>
+      ) : (
+        <>
+          {/* Tap-to-seek scrubber */}
+          <TouchableOpacity
+            activeOpacity={1}
+            onLayout={(e) => { barWidthRef.current = e.nativeEvent.layout.width; }}
+            onPress={(e) => handleTrackPress(e.nativeEvent.locationX)}
+            style={styles.scrubberTouch}
+          >
+            <View style={styles.scrubberBg}>
+              <View style={[styles.scrubberFill, { width: `${pct * 100}%` as `${number}%` }]} />
+            </View>
+            <View
+              style={[
+                styles.scrubberThumb,
+                { left: `${Math.max(0, Math.min(96, pct * 100))}%` as `${number}%` },
+              ]}
+            />
+          </TouchableOpacity>
+
+          {/* Time row */}
+          <View style={styles.audioTimeRow}>
+            <Text style={styles.audioTime}>{fmt(positionMs)}</Text>
+            <Text style={styles.audioTime}>{durationMs > 0 ? fmt(durationMs) : "--:--"}</Text>
+          </View>
+
+          {/* Controls: skip-15 | play/pause | skip+15 */}
+          <View style={styles.audioControls}>
+            <TouchableOpacity
+              hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+              onPress={() => skip(-15000)}
+            >
+              <View style={styles.skipWrap}>
+                <Feather name="rotate-ccw" size={16} color="rgba(255,255,255,0.55)" />
+                <Text style={styles.skipNum}>15</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.audioPlayBtn, (isLoading || hasError) && { opacity: 0.4 }]}
+              onPress={togglePlay}
+              disabled={isLoading || hasError}
+              activeOpacity={0.8}
+            >
+              <Feather name={isPlaying ? "pause" : "play"} size={26} color="#fff" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+              onPress={() => skip(15000)}
+            >
+              <View style={styles.skipWrap}>
+                <Text style={styles.skipNum}>15</Text>
+                <Feather name="rotate-cw" size={16} color="rgba(255,255,255,0.55)" />
+              </View>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     </Animated.View>
   );
 }
 
+// ─── Video memory card ────────────────────────────────────────────────────────
 function VideoMemoryCard({ url }: { url: string }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [isReady, setIsReady] = useState(false);
+
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, []);
 
   return (
     <Animated.View style={[styles.videoCard, { opacity: fadeAnim }]}>
+      {!isReady && (
+        <View style={styles.videoLoader}>
+          <ActivityIndicator color={CORAL} size="large" />
+          <Text style={styles.videoLoaderText}>Loading video…</Text>
+        </View>
+      )}
       <Video
         source={{ uri: url }}
-        style={styles.videoPlayer}
+        style={[styles.videoPlayer, !isReady && StyleSheet.absoluteFill]}
         resizeMode={ResizeMode.CONTAIN}
         useNativeControls
         shouldPlay={false}
+        isLooping={false}
+        progressUpdateIntervalMillis={250}
+        onReadyForDisplay={() => setIsReady(true)}
+        onLoad={() => setIsReady(true)}
       />
     </Animated.View>
   );
 }
 
-// ─── Unlock animation ────────────────────────────────────────────────────────
+// ─── Unlock animation ─────────────────────────────────────────────────────────
 function UnlockOverlay() {
   const ring1 = useRef(new Animated.Value(0)).current;
   const ring2 = useRef(new Animated.Value(0)).current;
@@ -267,7 +380,7 @@ function UnlockOverlay() {
   const textAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const animate = (anim: Animated.Value, delay: number) =>
+    const makeRing = (anim: Animated.Value, delay: number) =>
       Animated.loop(
         Animated.sequence([
           Animated.delay(delay),
@@ -275,15 +388,15 @@ function UnlockOverlay() {
           Animated.timing(anim, { toValue: 0, duration: 0, useNativeDriver: true }),
         ])
       );
-    animate(ring1, 0).start();
-    animate(ring2, 400).start();
-    animate(ring3, 800).start();
-    Animated.timing(textAnim, { toValue: 1, duration: 700, delay: 400, useNativeDriver: true }).start();
+    makeRing(ring1, 0).start();
+    makeRing(ring2, 450).start();
+    makeRing(ring3, 900).start();
+    Animated.timing(textAnim, { toValue: 1, duration: 700, delay: 350, useNativeDriver: true }).start();
   }, []);
 
   const makeRingStyle = (anim: Animated.Value) => ({
-    opacity: anim.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.7, 0.4, 0] }),
-    transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 2.4] }) }],
+    opacity: anim.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.75, 0.35, 0] }),
+    transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 2.5] }) }],
   });
 
   return (
@@ -300,7 +413,7 @@ function UnlockOverlay() {
   );
 }
 
-// ─── Main component ──────────────────────────────────────────────────────────
+// ─── Main component ───────────────────────────────────────────────────────────
 export function CameraImmersionView({
   bearing,
   heading,
@@ -324,7 +437,7 @@ export function CameraImmersionView({
   const [phase, setPhase] = useState<CameraPhase>("navigating");
   const [groupIdx, setGroupIdx] = useState(0);
 
-  // Arrow animation
+  // Arrow animations
   const arrowRotAnim = useRef(new Animated.Value(0)).current;
   const currentRotRef = useRef(0);
   const glowAnim = useRef(new Animated.Value(0)).current;
@@ -334,7 +447,7 @@ export function CameraImmersionView({
   const relativeAngle = (bearing - heading + 360) % 360;
   const isFacing = relativeAngle <= 22 || relativeAngle >= 338;
 
-  // Transition to unlock → memories when isArrived changes
+  // Transition: isArrived flip → unlocking → memories
   useEffect(() => {
     if (isArrived && phase === "navigating") {
       setPhase("unlocking");
@@ -348,12 +461,10 @@ export function CameraImmersionView({
     }
   }, [isArrived]);
 
-  // Reset when waypoint changes
+  // Reset phase when waypointIndex changes (moving to next stop)
   useEffect(() => {
-    if (!isArrived) {
-      setPhase("navigating");
-      setGroupIdx(0);
-    }
+    setPhase("navigating");
+    setGroupIdx(0);
   }, [waypointIndex]);
 
   // Arrow spring
@@ -364,12 +475,7 @@ export function CameraImmersionView({
     if (delta < -180) delta += 360;
     const target = currentRotRef.current + delta;
     currentRotRef.current = target;
-    Animated.spring(arrowRotAnim, {
-      toValue: target,
-      useNativeDriver: true,
-      damping: 15,
-      stiffness: 80,
-    }).start();
+    Animated.spring(arrowRotAnim, { toValue: target, useNativeDriver: true, damping: 15, stiffness: 80 }).start();
   }, [relativeAngle, phase]);
 
   // Glow pulse
@@ -397,7 +503,7 @@ export function CameraImmersionView({
     return () => loop.stop();
   }, []);
 
-  // Button pulse
+  // Button pulse when nearby
   useEffect(() => {
     if (!isNearby) { btnPulseAnim.setValue(1); return; }
     const loop = Animated.loop(
@@ -425,18 +531,22 @@ export function CameraImmersionView({
     }
   }, [isLastGroup, onReadyForNext]);
 
+  const handlePrevGroup = useCallback(() => {
+    if (groupIdx > 0) {
+      setGroupIdx((i) => i - 1);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  }, [groupIdx]);
+
   if (!permission) return null;
 
   if (!permission.granted) {
     return (
       <View style={styles.permissionBox}>
-        <LinearGradient
-          colors={["rgba(10,2,5,0.96)", "rgba(30,8,16,0.98)"]}
-          style={StyleSheet.absoluteFill}
-        />
+        <LinearGradient colors={["rgba(10,2,5,0.96)", "rgba(30,8,16,0.98)"]} style={StyleSheet.absoluteFill} />
         <View style={[styles.permissionContent, { paddingTop: paddingTop + 60 }]}>
           <View style={styles.permissionIconRing}>
-            <Feather name="camera" size={36} color="#E84855" />
+            <Feather name="camera" size={36} color={CORAL} />
           </View>
           <Text style={styles.permissionTitle}>Camera Immersion</Text>
           <Text style={styles.permissionBody}>
@@ -457,24 +567,24 @@ export function CameraImmersionView({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* ── Live camera ── */}
+      {/* Live camera — always on */}
       <CameraView style={StyleSheet.absoluteFill} facing="back" />
 
-      {/* ── Common vignettes ── */}
+      {/* Vignettes */}
       <LinearGradient
         colors={["rgba(0,0,0,0.80)", "rgba(0,0,0,0.22)", "transparent"]}
         style={styles.vignetteTop}
         pointerEvents="none"
       />
       <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.60)", "rgba(0,0,0,0.92)"]}
+        colors={["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"]}
         style={styles.vignetteBottom}
         pointerEvents="none"
       />
 
-      {/* ════════════════════════════════════════════
-          PHASE: NAVIGATING
-      ════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════
+          NAVIGATING
+      ══════════════════════════════════════════ */}
       {phase === "navigating" && (
         <>
           {/* Destination label */}
@@ -483,7 +593,7 @@ export function CameraImmersionView({
             <Text style={styles.topTitle} numberOfLines={2}>{destinationTitle}</Text>
             {distance !== null && (
               <View style={styles.distPill}>
-                <Feather name="navigation" size={11} color="#E84855" />
+                <Feather name="navigation" size={11} color={CORAL} />
                 <Text style={styles.distPillText}>{formatDist(distance)}</Text>
               </View>
             )}
@@ -506,19 +616,16 @@ export function CameraImmersionView({
 
           {/* Bottom: mini map + arrived button */}
           <View style={[styles.navBottom, { paddingBottom: paddingBottom + 8 }]}>
-            {/* Mini map bottom-left */}
             <View style={styles.navMapWrap}>
               <MiniMap currentPos={currentPos} target={waypointTarget} style={styles.navMap} />
               <View style={styles.navMapOverlay} pointerEvents="none" />
             </View>
-
-            {/* Arrived button */}
             <Animated.View style={[styles.arrivedWrap, { transform: [{ scale: btnPulseAnim }] }]}>
               <TouchableOpacity
                 style={[
                   styles.arrivedBtn,
                   {
-                    backgroundColor: isNearby ? "#E84855" : "rgba(255,255,255,0.09)",
+                    backgroundColor: isNearby ? CORAL : "rgba(255,255,255,0.09)",
                     borderColor: isNearby ? "rgba(232,72,85,0.5)" : "rgba(255,255,255,0.15)",
                     shadowOpacity: isNearby ? 0.5 : 0,
                   },
@@ -535,50 +642,58 @@ export function CameraImmersionView({
             </Animated.View>
           </View>
 
-          <Text style={[styles.navCredit, { bottom: paddingBottom + 72 }]} pointerEvents="none">
+          <Text style={[styles.navCredit, { bottom: paddingBottom + 74 }]} pointerEvents="none">
             A memory by {creatorName}
           </Text>
         </>
       )}
 
-      {/* ════════════════════════════════════════════
-          PHASE: UNLOCKING
-      ════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════
+          UNLOCKING
+      ══════════════════════════════════════════ */}
       {phase === "unlocking" && <UnlockOverlay />}
 
-      {/* ════════════════════════════════════════════
-          PHASE: MEMORIES
-      ════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════
+          MEMORIES
+      ══════════════════════════════════════════ */}
       {phase === "memories" && currentGroup && (
         <>
-          {/* Top label */}
-          <View
-            style={[styles.memTopInfo, { paddingTop: paddingTop + 66 }]}
-            pointerEvents="none"
-          >
-            <Text style={styles.memEyebrow}>
-              ✦  MEMORY {waypointIndex + 1} OF {totalWaypoints}
-            </Text>
+          {/* Stop title */}
+          <View style={[styles.memTopInfo, { paddingTop: paddingTop + 66 }]} pointerEvents="none">
+            <Text style={styles.memEyebrow}>✦  MEMORY {waypointIndex + 1} OF {totalWaypoints}</Text>
             <Text style={styles.memTitle} numberOfLines={2}>{destinationTitle}</Text>
           </View>
 
-          {/* Memory card */}
+          {/* Memory card — keyed by waypointIndex+groupIdx to guarantee fresh mount */}
           <View style={styles.memCardArea}>
             {currentGroup.kind === "text" && (
-              <TextMemoryCard key={`t-${groupIdx}`} blocks={currentGroup.blocks} creatorName={creatorName} />
+              <TextMemoryCard
+                key={`t-${waypointIndex}-${groupIdx}`}
+                blocks={currentGroup.blocks}
+                creatorName={creatorName}
+              />
             )}
             {currentGroup.kind === "imageCarousel" && (
-              <PhotoGallery key={`p-${groupIdx}`} blocks={currentGroup.blocks} />
+              <PhotoGallery
+                key={`p-${waypointIndex}-${groupIdx}`}
+                blocks={currentGroup.blocks}
+              />
             )}
             {currentGroup.kind === "audio" && currentGroup.block.url && (
-              <AudioMemoryCard key={`a-${groupIdx}`} url={getMediaServingUrl(currentGroup.block.url)} />
+              <AudioMemoryCard
+                key={`a-${waypointIndex}-${groupIdx}`}
+                url={getMediaServingUrl(currentGroup.block.url)}
+              />
             )}
             {currentGroup.kind === "video" && currentGroup.block.url && (
-              <VideoMemoryCard key={`v-${groupIdx}`} url={getMediaServingUrl(currentGroup.block.url)} />
+              <VideoMemoryCard
+                key={`v-${waypointIndex}-${groupIdx}`}
+                url={getMediaServingUrl(currentGroup.block.url)}
+              />
             )}
           </View>
 
-          {/* Bottom: mini map + progress + next */}
+          {/* Bottom: mini map + back/next navigation */}
           <View style={[styles.memBottom, { paddingBottom: paddingBottom + 10 }]}>
             <View style={styles.memBottomRow}>
               {/* Mini map */}
@@ -587,7 +702,7 @@ export function CameraImmersionView({
                 <View style={styles.memMapOverlay} pointerEvents="none" />
               </View>
 
-              {/* Progress dots + next button */}
+              {/* Progress dots + back + next */}
               <View style={styles.memNav}>
                 {groups.length > 1 && (
                   <View style={styles.groupDots}>
@@ -603,22 +718,42 @@ export function CameraImmersionView({
                     ))}
                   </View>
                 )}
-                <TouchableOpacity
-                  style={[styles.nextBtn, isLastGroup && isLastWaypoint && styles.nextBtnFinal]}
-                  onPress={handleNextGroup}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.nextBtnText}>
-                    {isLastGroup
-                      ? isLastWaypoint
-                        ? "Complete Journey"
-                        : "Done Here →"
-                      : "Next →"}
-                  </Text>
-                  {isLastGroup && isLastWaypoint && (
-                    <Feather name="heart" size={14} color="#fff" style={{ marginLeft: 4 }} />
+
+                <View style={styles.memNavBtns}>
+                  {groupIdx > 0 && (
+                    <TouchableOpacity
+                      style={styles.backBtn}
+                      onPress={handlePrevGroup}
+                      activeOpacity={0.8}
+                    >
+                      <Feather name="chevron-left" size={16} color="rgba(255,255,255,0.8)" />
+                      <Text style={styles.backBtnText}>Back</Text>
+                    </TouchableOpacity>
                   )}
-                </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.nextBtn,
+                      isLastGroup && isLastWaypoint && styles.nextBtnFinal,
+                      groupIdx === 0 && styles.nextBtnFull,
+                    ]}
+                    onPress={handleNextGroup}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.nextBtnText}>
+                      {isLastGroup
+                        ? isLastWaypoint
+                          ? "Complete Journey"
+                          : "Done Here"
+                        : "Next"}
+                    </Text>
+                    {isLastGroup && isLastWaypoint ? (
+                      <Feather name="heart" size={14} color="#fff" style={{ marginLeft: 4 }} />
+                    ) : (
+                      <Feather name="chevron-right" size={14} color="#fff" style={{ marginLeft: 2 }} />
+                    )}
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>
@@ -629,8 +764,6 @@ export function CameraImmersionView({
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const CORAL = "#E84855";
-
 const styles = StyleSheet.create({
   // Permission
   permissionBox: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "flex-start" },
@@ -652,7 +785,6 @@ const styles = StyleSheet.create({
   distPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.2)", marginTop: 2 },
   distPillText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
-  // Arrow
   arrowCenter: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", zIndex: 2, marginBottom: 60 },
   pulsingRing: { position: "absolute", width: 148, height: 148, borderRadius: 74, borderWidth: 1.5, borderColor: "rgba(232,72,85,0.75)" },
   arrowGlow: { position: "absolute", width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(232,72,85,0.28)" },
@@ -664,7 +796,6 @@ const styles = StyleSheet.create({
   dirLabel: { fontSize: 13, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.72)", letterSpacing: 0.2 },
   dirLabelActive: { color: "#fff", fontFamily: "Inter_600SemiBold" },
 
-  // Nav bottom
   navBottom: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, zIndex: 4, flexDirection: "row", alignItems: "flex-end", gap: 12 },
   navMapWrap: { width: 110, height: 82, borderRadius: 14, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.22)", flexShrink: 0 },
   navMap: { flex: 1 },
@@ -672,15 +803,15 @@ const styles = StyleSheet.create({
   arrivedWrap: { flex: 1 },
   arrivedBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 18, paddingVertical: 17, gap: 8, borderWidth: 0.5, shadowColor: CORAL, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   arrivedText: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
-  navCredit: { position: "absolute", alignSelf: "center", left: 0, right: 0, textAlign: "center", fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.32)", zIndex: 4 },
+  navCredit: { position: "absolute", alignSelf: "center", left: 0, right: 0, textAlign: "center", fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.30)", zIndex: 4 },
 
   // ── UNLOCKING ──
-  unlockOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", zIndex: 5, backgroundColor: "rgba(0,0,0,0.35)" },
+  unlockOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", zIndex: 5, backgroundColor: "rgba(0,0,0,0.32)" },
   unlockRing: { position: "absolute", width: 160, height: 160, borderRadius: 80, borderWidth: 2, borderColor: CORAL },
   unlockTextWrap: { alignItems: "center", gap: 10 },
   unlockStar: { fontSize: 44, color: CORAL, textShadowColor: CORAL, textShadowRadius: 20, textShadowOffset: { width: 0, height: 0 } },
   unlockTitle: { fontSize: 28, fontFamily: "Inter_700Bold", color: "#fff", letterSpacing: -0.3, textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
-  unlockSub: { fontSize: 15, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.6)", letterSpacing: 0.3 },
+  unlockSub: { fontSize: 15, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.58)", letterSpacing: 0.3 },
 
   // ── MEMORIES ──
   memTopInfo: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingHorizontal: 28, gap: 5, zIndex: 3 },
@@ -689,33 +820,41 @@ const styles = StyleSheet.create({
 
   memCardArea: { position: "absolute", top: SH * 0.3, left: 0, right: 0, paddingHorizontal: 16, zIndex: 3 },
 
-  // Text memory card
-  textCard: { backgroundColor: "rgba(8,3,6,0.78)", borderRadius: 24, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 22, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.14)", maxHeight: SH * 0.42, overflow: "hidden" },
-  textCardQuote: { fontSize: 52, color: CORAL, opacity: 0.55, fontFamily: "Inter_700Bold", lineHeight: 52, marginBottom: -16, marginLeft: -3 },
-  textCardBody: { fontSize: 18, fontFamily: "Caveat_400Regular", color: "rgba(255,255,255,0.94)", lineHeight: 28, letterSpacing: 0.2 },
-  textCardCreator: { fontSize: 13, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.40)", marginTop: 14 },
+  // Text card
+  textCard: { backgroundColor: "rgba(8,3,6,0.80)", borderRadius: 24, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 22, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.14)", maxHeight: SH * 0.40, overflow: "hidden" },
+  textQuote: { fontSize: 52, color: CORAL, opacity: 0.55, fontFamily: "Inter_700Bold", lineHeight: 52, marginBottom: -16, marginLeft: -3 },
+  textBody: { fontSize: 19, fontFamily: "Caveat_400Regular", color: "rgba(255,255,255,0.94)", lineHeight: 30, letterSpacing: 0.2 },
+  textCreator: { fontSize: 13, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.38)", marginTop: 14 },
 
-  // Photo gallery card
+  // Photo gallery
   photoCard: { borderRadius: 20, overflow: "hidden", backgroundColor: "rgba(0,0,0,0.5)", borderWidth: 0.5, borderColor: "rgba(255,255,255,0.15)" },
-  photoItem: { width: SW - 48, height: Math.round((SW - 48) * 0.75), backgroundColor: "#111" },
+  photoItem: { width: SW - 48, height: Math.round((SW - 48) * 0.72), backgroundColor: "#111" },
   photoDots: { flexDirection: "row", justifyContent: "center", gap: 6, paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.55)" },
-  photoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.30)" },
-  photoDotActive: { backgroundColor: CORAL, width: 18 },
+  photoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.28)" },
+  photoDotActive: { backgroundColor: CORAL, width: 18, borderRadius: 4 },
 
   // Audio card
-  audioCard: { backgroundColor: "rgba(8,3,6,0.82)", borderRadius: 22, padding: 20, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.14)" },
-  audioRow: { flexDirection: "row", alignItems: "center", gap: 18 },
-  audioPlayBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: CORAL, alignItems: "center", justifyContent: "center", shadowColor: CORAL, shadowOpacity: 0.5, shadowRadius: 12, elevation: 5 },
-  audioInfo: { flex: 1, gap: 8 },
-  audioLabel: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.85)" },
-  audioProgressTrack: { height: 3, backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 2, overflow: "hidden" },
-  audioProgressFill: { height: 3, backgroundColor: CORAL, borderRadius: 2 },
-  audioTimeRow: { flexDirection: "row", justifyContent: "space-between" },
+  audioCard: { backgroundColor: "rgba(8,3,6,0.84)", borderRadius: 22, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.14)" },
+  audioHeader: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 14 },
+  audioTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.80)", flex: 1 },
+  audioError: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,80,80,0.8)", marginTop: 8 },
+  // Scrubber
+  scrubberTouch: { paddingVertical: 10, marginBottom: 2 },
+  scrubberBg: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.16)", overflow: "hidden" },
+  scrubberFill: { height: 4, borderRadius: 2, backgroundColor: CORAL },
+  scrubberThumb: { position: "absolute", top: 6, width: 14, height: 14, borderRadius: 7, backgroundColor: "#fff", marginLeft: -7, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 4, elevation: 3 },
+  audioTimeRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
   audioTime: { fontSize: 11, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.38)" },
+  audioControls: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 28 },
+  skipWrap: { flexDirection: "row", alignItems: "center", gap: 3 },
+  skipNum: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.55)" },
+  audioPlayBtn: { width: 54, height: 54, borderRadius: 27, backgroundColor: CORAL, alignItems: "center", justifyContent: "center", shadowColor: CORAL, shadowOpacity: 0.5, shadowRadius: 12, elevation: 5 },
 
   // Video card
-  videoCard: { borderRadius: 20, overflow: "hidden", backgroundColor: "#000", borderWidth: 0.5, borderColor: "rgba(255,255,255,0.12)", height: Math.round((SW - 48) * 0.6) },
+  videoCard: { borderRadius: 20, overflow: "hidden", backgroundColor: "#000", borderWidth: 0.5, borderColor: "rgba(255,255,255,0.12)", height: Math.round((SW - 48) * 0.58) },
   videoPlayer: { flex: 1 },
+  videoLoader: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 10, zIndex: 1 },
+  videoLoaderText: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.45)" },
 
   // Memories bottom
   memBottom: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, zIndex: 4 },
@@ -725,10 +864,14 @@ const styles = StyleSheet.create({
   memMapOverlay: { ...StyleSheet.absoluteFillObject, borderRadius: 12 },
   memNav: { flex: 1, gap: 8, alignItems: "flex-end" },
   groupDots: { flexDirection: "row", gap: 6, alignItems: "center" },
-  groupDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: "rgba(255,255,255,0.25)" },
+  groupDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: "rgba(255,255,255,0.22)" },
   groupDotActive: { backgroundColor: CORAL, width: 18, borderRadius: 4 },
-  groupDotDone: { backgroundColor: "rgba(255,255,255,0.55)" },
-  nextBtn: { backgroundColor: CORAL, borderRadius: 16, paddingHorizontal: 22, paddingVertical: 14, flexDirection: "row", alignItems: "center", shadowColor: CORAL, shadowOpacity: 0.45, shadowRadius: 12, elevation: 5 },
+  groupDotDone: { backgroundColor: "rgba(255,255,255,0.52)" },
+  memNavBtns: { flexDirection: "row", gap: 8, alignItems: "center" },
+  backBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.18)" },
+  backBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.80)" },
+  nextBtn: { flexDirection: "row", alignItems: "center", backgroundColor: CORAL, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, shadowColor: CORAL, shadowOpacity: 0.4, shadowRadius: 10, elevation: 5 },
+  nextBtnFull: { paddingHorizontal: 24 },
   nextBtnFinal: { backgroundColor: "#2D6E4E" },
-  nextBtnText: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff", letterSpacing: -0.2 },
+  nextBtnText: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#fff", letterSpacing: -0.1 },
 });

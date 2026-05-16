@@ -145,15 +145,48 @@ const WAVE_HEIGHTS = Array.from({ length: 32 }, (_, i) => {
 
 // ─── Audio player with scrubber ───────────────────────────────────────────
 function AudioPlayer({ url }: { url: string }) {
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const mountedRef = useRef(true);
+  const soundRef = useRef<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const barWidth = useRef(0);
 
-  useEffect(() => () => { sound?.unloadAsync().catch(() => {}); }, [sound]);
+  // Eager load on mount so scrubbing/seeking works before first play
+  useEffect(() => {
+    mountedRef.current = true;
+    let createdSound: Audio.Sound | null = null;
+    (async () => {
+      try {
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: url },
+          { shouldPlay: false, progressUpdateIntervalMillis: 200 },
+          (status) => {
+            if (!mountedRef.current) return;
+            if (!status.isLoaded) { if (status.error) setErrorMsg("Playback error"); setIsPlaying(false); return; }
+            setPositionMs(status.positionMillis ?? 0);
+            if (status.durationMillis) setDurationMs(status.durationMillis);
+            setIsPlaying(status.isPlaying ?? false);
+            if (status.didJustFinish) { setIsPlaying(false); }
+          }
+        );
+        if (!mountedRef.current) { await sound.unloadAsync().catch(() => {}); return; }
+        createdSound = sound;
+        soundRef.current = sound;
+        setIsLoading(false);
+      } catch {
+        if (mountedRef.current) { setIsLoading(false); setErrorMsg("Could not load audio"); }
+      }
+    })();
+    return () => {
+      mountedRef.current = false;
+      soundRef.current = null;
+      createdSound?.unloadAsync().catch(() => {});
+    };
+  }, [url]);
 
   function fmt(ms: number) {
     const s = Math.floor(ms / 1000);
@@ -161,41 +194,30 @@ function AudioPlayer({ url }: { url: string }) {
   }
 
   async function togglePlay() {
+    const s = soundRef.current;
+    if (!s || isLoading) return;
     try {
-      if (!sound) {
-        setIsLoading(true);
-        await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
-        const { sound: s } = await Audio.Sound.createAsync(
-          { uri: url },
-          { shouldPlay: true },
-          (status) => {
-            if (!status.isLoaded) { if (status.error) setErrorMsg("Playback error"); setIsPlaying(false); return; }
-            setPositionMs(status.positionMillis);
-            if (status.durationMillis) setDurationMs(status.durationMillis);
-            if (status.didJustFinish) setIsPlaying(false);
-          }
-        );
-        setSound(s);
-        setIsPlaying(true);
-        return;
+      if (isPlaying) {
+        await s.pauseAsync();
+      } else {
+        if (durationMs > 0 && positionMs >= durationMs - 200) await s.setPositionAsync(0);
+        await s.playAsync();
       }
-      if (isPlaying) { await sound.pauseAsync(); setIsPlaying(false); }
-      else { await sound.playAsync(); setIsPlaying(true); }
     } catch { setErrorMsg("Could not play audio"); }
-    finally { setIsLoading(false); }
   }
 
   async function handleRestart() {
-    if (!sound) return;
-    await sound.setPositionAsync(0);
-    await sound.playAsync();
-    setIsPlaying(true);
+    const s = soundRef.current;
+    if (!s) return;
+    await s.setPositionAsync(0).catch(() => {});
+    await s.playAsync().catch(() => {});
   }
 
   async function handleSeek(locationX: number) {
-    if (!sound || !durationMs || barWidth.current === 0) return;
+    const s = soundRef.current;
+    if (!s || !durationMs || barWidth.current === 0) return;
     const ratio = Math.max(0, Math.min(1, locationX / barWidth.current));
-    await sound.setPositionAsync(ratio * durationMs);
+    await s.setPositionAsync(ratio * durationMs).catch(() => {});
   }
 
   const progress = durationMs > 0 ? positionMs / durationMs : 0;
