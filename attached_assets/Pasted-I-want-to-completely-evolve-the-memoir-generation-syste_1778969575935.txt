@@ -1,0 +1,115 @@
+I want to completely evolve the memoir generation system into a handcrafted emotional scrapbook aesthetic inspired by real travel journals and memory collages.
+
+IMPORTANT:
+The memoir should NO LONGER feel like:
+- a PDF report
+- a document
+- structured app export
+- rigid blocks with large whitespace
+
+Instead, it should feel:
+- handmade
+- emotional
+- personal
+- scrapbook-like
+- Pinterest/Instagram aesthetic
+- visually dense and expressive
+
+DESIGN DIRECTION:
+
+Use the attached scrapbook reference image as inspiration for:
+- composition style
+- emotional feeling
+- collage density
+- layout philosophy
+- handwritten scrapbook vibe
+
+Do NOT literally copy the image.
+Use it as aesthetic direction.
+
+CORE SCRAPBOOK FEATURES:
+
+1. Replace rigid layouts with scrapbook-style composition:
+- overlapping photos
+- tilted images
+- collage clusters
+- layered elements
+- visual storytelling flow
+
+2. Add handcrafted visual elements:
+- arrows
+- dotted path lines
+- tape/sticker effects
+- doodles
+- soft paper textures
+- scrapbook decorations
+- emotional labels
+
+3. Group consecutive photos intelligently:
+- polaroid stacks
+- swipe collage sections
+- mini grids
+- layered photo arrangements
+
+4. Text blocks should feel handwritten/journal-like:
+- emotional notes
+- memory captions
+- diary-style snippets
+- scrapbook annotations
+
+5. Replace the current document-style memoir with:
+- one continuous vertical story canvas
+- optimized for phone sharing
+- Instagram story aesthetic
+- Pinterest collage aesthetic
+
+6. PRIORITIZE IMAGE EXPORTS FIRST.
+
+The memoir should primarily be generated as:
+- high-quality PNG
+- optionally JPEG
+
+because the experience is now more like:
+- a social story graphic
+- emotional scrapbook poster
+- cinematic memory collage
+
+NOT a traditional document.
+
+7. Add export options for the user:
+- Save as Image (primary/default)
+- Save as PDF (optional secondary export)
+
+The image export should be:
+- high resolution
+- vertically optimized
+- social-media friendly
+- easy to share on Instagram/TikTok/Pinterest
+
+8. Add subtle imperfections for realism:
+- tiny rotations
+- uneven spacing
+- overlapping layers
+- organic positioning
+
+9. Preserve:
+- route flow
+- stop order
+- emotional sequencing
+- memory chronology
+
+10. Add visual journey flow between memories:
+- arrows
+- paths
+- directional storytelling lines
+- visual progression
+
+11. Focus heavily on:
+- emotional warmth
+- handcrafted feel
+- intimacy
+- social sharing appeal
+- cinematic scrapbook storytelling
+
+The memoir should feel like:
+someone personally crafted a beautiful memory journal by hand.
