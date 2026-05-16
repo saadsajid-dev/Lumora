@@ -364,6 +364,174 @@ export function useGetTour<
 }
 
 /**
+ * @summary Lock a tour when a receiver begins the journey
+ */
+export const getLockTourUrl = (id: number) => {
+  return `/api/tours/${id}/lock`;
+};
+
+export const lockTour = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Tour> => {
+  return customFetch<Tour>(getLockTourUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLockTourMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lockTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof lockTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["lockTour"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof lockTour>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return lockTour(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LockTourMutationResult = NonNullable<
+  Awaited<ReturnType<typeof lockTour>>
+>;
+
+export type LockTourMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Lock a tour when a receiver begins the journey
+ */
+export const useLockTour = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lockTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof lockTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getLockTourMutationOptions(options));
+};
+
+/**
+ * @summary Increment edit count after creator saves changes
+ */
+export const getIncrementTourEditUrl = (id: number) => {
+  return `/api/tours/${id}/increment-edit`;
+};
+
+export const incrementTourEdit = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Tour> => {
+  return customFetch<Tour>(getIncrementTourEditUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getIncrementTourEditMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof incrementTourEdit>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof incrementTourEdit>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["incrementTourEdit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof incrementTourEdit>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return incrementTourEdit(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IncrementTourEditMutationResult = NonNullable<
+  Awaited<ReturnType<typeof incrementTourEdit>>
+>;
+
+export type IncrementTourEditMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Increment edit count after creator saves changes
+ */
+export const useIncrementTourEdit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof incrementTourEdit>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof incrementTourEdit>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getIncrementTourEditMutationOptions(options));
+};
+
+/**
  * @summary Add a waypoint to a tour
  */
 export const getAddWaypointUrl = (id: number) => {

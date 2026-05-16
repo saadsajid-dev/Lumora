@@ -79,6 +79,8 @@ export interface Tour {
   creatorName: string;
   waypoints: Waypoint[];
   createdAt: string;
+  editCount: number;
+  isLocked: boolean;
 }
 
 export interface TourInput {

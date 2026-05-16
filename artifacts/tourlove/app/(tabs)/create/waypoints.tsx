@@ -23,6 +23,7 @@ import {
   useAddWaypoint,
   useDeleteWaypoint,
   useUpdateWaypoint,
+  useIncrementTourEdit,
   getGetTourQueryKey,
 } from "@workspace/api-client-react";
 import type { Waypoint } from "@workspace/api-client-react";
@@ -75,8 +76,10 @@ function stopColor(index: number, total: number): string {
 export default function WaypointsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { tourId, tourCode } = useLocalSearchParams<{ tourId: string; tourCode: string }>();
+  const { tourId, tourCode, isEditMode: isEditModeParam } =
+    useLocalSearchParams<{ tourId: string; tourCode: string; isEditMode?: string }>();
   const id = parseInt(tourId ?? "0", 10);
+  const isEditMode = isEditModeParam === "true";
   const queryClient = useQueryClient();
 
   const { data: tour, isLoading } = useGetTour(id, {
@@ -86,6 +89,7 @@ export default function WaypointsScreen() {
   const addWaypoint = useAddWaypoint();
   const deleteWaypoint = useDeleteWaypoint();
   const updateWaypoint = useUpdateWaypoint();
+  const incrementEdit = useIncrementTourEdit();
 
   const [initialRegion, setInitialRegion] = useState<FlyToRegion | null>(null);
   const [flyTo, setFlyTo] = useState<FlyToRegion | null>(null);
@@ -318,6 +322,32 @@ export default function WaypointsScreen() {
   const waypoints = tour?.waypoints ?? [];
   // Minimum 1 stop required to publish — no maximum
   const canFinish = waypoints.length >= 1;
+
+  // ─── Edit mode ─────────────────────────────────────────────────────────────
+  const EDIT_LIMIT = 3;
+  const editsUsed = tour?.editCount ?? 0;
+  const editsRemaining = EDIT_LIMIT - editsUsed;
+  const isEditLocked = !!(tour?.isLocked || editsRemaining <= 0);
+
+  function handleSaveChanges() {
+    if (!id) return;
+    incrementEdit.mutate(
+      { id },
+      {
+        onSuccess: () => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          router.dismissAll();
+          router.replace("/(tabs)");
+        },
+        onError: () => {
+          Alert.alert(
+            "Unable to Save",
+            "This memory may have been experienced or has reached its edit limit. No changes were recorded."
+          );
+        },
+      }
+    );
+  }
 
   const panelTranslate = panelAnim.interpolate({
     inputRange: [0, 1],
@@ -597,31 +627,120 @@ export default function WaypointsScreen() {
               </View>
             )}
 
-            {/* ── Share / publish ── */}
-            <TouchableOpacity
-              style={[
-                styles.finishButton,
-                {
-                  backgroundColor: canFinish ? colors.primary : colors.muted,
-                  shadowColor: colors.primary,
-                },
-              ]}
-              onPress={() =>
-                router.push({ pathname: "/(tabs)/create/share", params: { tourCode } })
-              }
-              disabled={!canFinish}
-              activeOpacity={0.85}
-            >
-              <Text
+            {/* ── Edit mode: edits remaining / locked notice ── */}
+            {isEditMode && (
+              <View
                 style={[
-                  styles.finishText,
-                  { color: canFinish ? "#fff" : colors.mutedForeground },
+                  styles.editsRemainingRow,
+                  {
+                    backgroundColor: isEditLocked
+                      ? "rgba(0,0,0,0.05)"
+                      : "rgba(232,72,85,0.07)",
+                    borderColor: isEditLocked
+                      ? colors.border
+                      : "rgba(232,72,85,0.2)",
+                  },
                 ]}
               >
-                {canFinish ? "Share Memory" : "Add a stop to continue"}
-              </Text>
-              {canFinish && <Feather name="share-2" size={18} color="#fff" />}
-            </TouchableOpacity>
+                <Feather
+                  name={isEditLocked ? "lock" : "edit-2"}
+                  size={13}
+                  color={isEditLocked ? colors.mutedForeground : colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.editsRemainingText,
+                    {
+                      color: isEditLocked
+                        ? colors.mutedForeground
+                        : colors.primary,
+                    },
+                  ]}
+                >
+                  {isEditLocked
+                    ? tour?.isLocked
+                      ? "This memory has been experienced — no more changes"
+                      : "Edit limit reached"
+                    : editsRemaining === 1
+                    ? "1 edit remaining after saving"
+                    : `${editsRemaining} edits remaining after saving`}
+                </Text>
+              </View>
+            )}
+
+            {/* ── Save Changes (edit mode) / Share Memory (create mode) ── */}
+            {isEditMode ? (
+              <TouchableOpacity
+                style={[
+                  styles.finishButton,
+                  {
+                    backgroundColor:
+                      canFinish && !isEditLocked
+                        ? colors.primary
+                        : colors.muted,
+                    shadowColor: colors.primary,
+                  },
+                ]}
+                onPress={handleSaveChanges}
+                disabled={!canFinish || isEditLocked || incrementEdit.isPending}
+                activeOpacity={0.85}
+              >
+                {incrementEdit.isPending ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <>
+                    <Text
+                      style={[
+                        styles.finishText,
+                        {
+                          color:
+                            canFinish && !isEditLocked
+                              ? "#fff"
+                              : colors.mutedForeground,
+                        },
+                      ]}
+                    >
+                      {isEditLocked
+                        ? "Editing Unavailable"
+                        : canFinish
+                        ? "Save Changes"
+                        : "Add a stop to continue"}
+                    </Text>
+                    {canFinish && !isEditLocked && (
+                      <Feather name="check" size={18} color="#fff" />
+                    )}
+                  </>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={[
+                  styles.finishButton,
+                  {
+                    backgroundColor: canFinish ? colors.primary : colors.muted,
+                    shadowColor: colors.primary,
+                  },
+                ]}
+                onPress={() =>
+                  router.push({
+                    pathname: "/(tabs)/create/share",
+                    params: { tourCode },
+                  })
+                }
+                disabled={!canFinish}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.finishText,
+                    { color: canFinish ? "#fff" : colors.mutedForeground },
+                  ]}
+                >
+                  {canFinish ? "Share Memory" : "Add a stop to continue"}
+                </Text>
+                {canFinish && <Feather name="share-2" size={18} color="#fff" />}
+              </TouchableOpacity>
+            )}
           </View>
         </>
       )}
@@ -925,6 +1044,23 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   addStopText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+
+  // Edit mode status row
+  editsRemainingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 11,
+  },
+  editsRemainingText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 16,
+  },
 
   // Stop capacity notice
   maxStopsNotice: {

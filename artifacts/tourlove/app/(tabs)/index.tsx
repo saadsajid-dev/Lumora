@@ -40,7 +40,7 @@ export default function HomeScreen() {
       <View style={styles.cards}>
         <TouchableOpacity
           style={[styles.card, { backgroundColor: colors.card }]}
-          onPress={() => router.push("/(tabs)/create")}
+          onPress={() => router.push("/(tabs)/create/choose")}
           activeOpacity={0.85}
         >
           <View style={[styles.cardIcon, { backgroundColor: "#FFF0EE" }]}>

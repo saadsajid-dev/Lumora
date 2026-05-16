@@ -14,6 +14,8 @@ import {
 
 const router: IRouter = Router();
 
+const EDIT_LIMIT = 3;
+
 function generateCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
@@ -88,6 +90,8 @@ async function getTourWithWaypoints(tourId: number) {
   return { ...tour, waypoints: enriched };
 }
 
+// ─── Tours ────────────────────────────────────────────────────────────────────
+
 router.post("/tours", async (req, res): Promise<void> => {
   const parsed = CreateTourBody.safeParse(req.body);
   if (!parsed.success) {
@@ -152,6 +156,78 @@ router.get("/tours/:id", async (req, res): Promise<void> => {
   res.json(result);
 });
 
+// ─── Lock / edit-count ────────────────────────────────────────────────────────
+
+router.post("/tours/:id/lock", async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (!tour.isLocked) {
+    await db
+      .update(toursTable)
+      .set({ isLocked: true })
+      .where(eq(toursTable.id, params.data.id));
+  }
+
+  const result = await getTourWithWaypoints(params.data.id);
+  res.json(result);
+});
+
+router.post("/tours/:id/increment-edit", async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (tour.isLocked) {
+    res.status(423).json({
+      error: "This memory has already been experienced and can no longer be changed.",
+    });
+    return;
+  }
+
+  if (tour.editCount >= EDIT_LIMIT) {
+    res.status(423).json({
+      error: "This memory has reached its edit limit and can no longer be changed.",
+    });
+    return;
+  }
+
+  await db
+    .update(toursTable)
+    .set({ editCount: tour.editCount + 1 })
+    .where(eq(toursTable.id, params.data.id));
+
+  const result = await getTourWithWaypoints(params.data.id);
+  res.json(result);
+});
+
+// ─── Waypoints ────────────────────────────────────────────────────────────────
+
 router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
   const params = AddWaypointParams.safeParse(req.params);
   if (!params.success) {
@@ -171,6 +247,18 @@ router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
     .where(eq(toursTable.id, params.data.id));
   if (!tour) {
     res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+  if (tour.isLocked) {
+    res.status(423).json({
+      error: "This memory has already been experienced and can no longer be changed.",
+    });
+    return;
+  }
+  if (tour.editCount >= EDIT_LIMIT) {
+    res.status(423).json({
+      error: "This memory has reached its edit limit and can no longer be changed.",
+    });
     return;
   }
 
@@ -208,6 +296,27 @@ router.patch("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void>
     return;
   }
 
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+  if (tour.isLocked) {
+    res.status(423).json({
+      error: "This memory has already been experienced and can no longer be changed.",
+    });
+    return;
+  }
+  if (tour.editCount >= EDIT_LIMIT) {
+    res.status(423).json({
+      error: "This memory has reached its edit limit and can no longer be changed.",
+    });
+    return;
+  }
+
   const [waypoint] = await db
     .update(waypointsTable)
     .set(parsed.data)
@@ -226,6 +335,27 @@ router.delete("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void
   const params = DeleteWaypointParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+  if (tour.isLocked) {
+    res.status(423).json({
+      error: "This memory has already been experienced and can no longer be changed.",
+    });
+    return;
+  }
+  if (tour.editCount >= EDIT_LIMIT) {
+    res.status(423).json({
+      error: "This memory has reached its edit limit and can no longer be changed.",
+    });
     return;
   }
 

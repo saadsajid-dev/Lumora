@@ -12,9 +12,11 @@ export default function CreateLayout() {
         headerShadowVisible: false,
       }}
     >
-      <Stack.Screen name="index" options={{ title: "New Tour" }} />
+      <Stack.Screen name="choose" options={{ title: "Create a Memory" }} />
+      <Stack.Screen name="index" options={{ title: "New Memory" }} />
+      <Stack.Screen name="edit-entry" options={{ title: "Edit a Memory" }} />
       <Stack.Screen name="waypoints" options={{ title: "Add Stops" }} />
-      <Stack.Screen name="share" options={{ title: "Share Your Tour", headerLeft: () => null }} />
+      <Stack.Screen name="share" options={{ title: "Share Your Memory", headerLeft: () => null }} />
     </Stack>
   );
 }

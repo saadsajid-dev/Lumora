@@ -14,4 +14,6 @@ export interface Tour {
   creatorName: string;
   waypoints: Waypoint[];
   createdAt: Date;
+  editCount: number;
+  isLocked: boolean;
 }

@@ -22,6 +22,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Audio, Video, ResizeMode } from "expo-av";
+import { useLockTour } from "@workspace/api-client-react";
 import type { Waypoint } from "@workspace/api-client-react";
 
 import { CompassArrow } from "@/components/CompassArrow";
@@ -349,6 +350,16 @@ export default function NavigateScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { receivedTour } = useTour();
+
+  const lockTour = useLockTour();
+  const hasLockedRef = useRef(false);
+
+  useEffect(() => {
+    if (receivedTour?.id && !hasLockedRef.current) {
+      hasLockedRef.current = true;
+      lockTour.mutate({ id: receivedTour.id });
+    }
+  }, [receivedTour]);
 
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");

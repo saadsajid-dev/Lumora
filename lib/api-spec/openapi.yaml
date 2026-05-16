@@ -93,6 +93,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/lock:
+    post:
+      operationId: lockTour
+      tags: [tours]
+      summary: Lock a tour when a receiver begins the journey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tour locked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/increment-edit:
+    post:
+      operationId: incrementTourEdit
+      tags: [tours]
+      summary: Increment edit count after creator saves changes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Edit incremented
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "423":
+          description: Tour is locked or edit limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /tours/{id}/waypoints:
     post:
       operationId: addWaypoint
@@ -280,7 +334,7 @@ components:
           type: string
     Tour:
       type: object
-      required: [id, code, title, creatorName, waypoints, createdAt]
+      required: [id, code, title, creatorName, waypoints, createdAt, editCount, isLocked]
       properties:
         id:
           type: integer
@@ -297,6 +351,10 @@ components:
         createdAt:
           type: string
           format: date-time
+        editCount:
+          type: integer
+        isLocked:
+          type: boolean
     TourInput:
       type: object
       required: [title, creatorName]

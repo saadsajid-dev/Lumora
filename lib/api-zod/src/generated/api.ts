@@ -68,6 +68,8 @@ export const GetTourByCodeResponse = zod.object({
     }),
   ),
   createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
 });
 
 /**
@@ -115,6 +117,106 @@ export const GetTourResponse = zod.object({
     }),
   ),
   createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
+});
+
+/**
+ * @summary Lock a tour when a receiver begins the journey
+ */
+export const LockTourParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LockTourResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  creatorName: zod.string(),
+  waypoints: zod.array(
+    zod.object({
+      id: zod.number(),
+      tourId: zod.number(),
+      orderIndex: zod.number(),
+      title: zod.string(),
+      message: zod.string(),
+      latitude: zod.number(),
+      longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
+});
+
+/**
+ * @summary Increment edit count after creator saves changes
+ */
+export const IncrementTourEditParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const IncrementTourEditResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  creatorName: zod.string(),
+  waypoints: zod.array(
+    zod.object({
+      id: zod.number(),
+      tourId: zod.number(),
+      orderIndex: zod.number(),
+      title: zod.string(),
+      message: zod.string(),
+      latitude: zod.number(),
+      longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
 });
 
 /**
