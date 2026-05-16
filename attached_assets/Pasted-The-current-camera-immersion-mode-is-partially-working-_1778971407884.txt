@@ -1,0 +1,111 @@
+The current camera immersion mode is partially working, but the experience still breaks immersion.
+
+Current behavior:
+- user navigates in camera mode
+- reaches the stop
+- presses “I’m Here”
+- app exits camera mode
+- memories open in standard UI screens
+
+This is NOT the intended experience anymore.
+
+NEW GOAL:
+The receiver should remain inside the live camera view while experiencing the memories.
+
+The memories should be aesthetically overlaid ON TOP of the real-world camera feed.
+
+The experience should feel like:
+- looking at the real place
+- while memories from that place appear layered into reality
+
+IMPORTANT:
+Do NOT switch back to normal fullscreen app screens after unlock.
+
+Keep the camera active continuously.
+
+NEW EXPERIENCE FLOW:
+
+1. Receiver navigates using:
+- camera feed
+- compass arrow
+- mini map
+- destination label
+- distance guidance
+
+2. When receiver reaches the stop:
+- subtle unlock animation
+- soft haptic
+- “Memory unlocked” moment
+
+WITHOUT exiting camera mode.
+
+3. Memories then appear as immersive overlays on top of the camera feed.
+
+Examples:
+- floating text cards
+- swipeable photo galleries
+- audio player overlays
+- video cards
+- scrapbook-style layered memories
+
+4. The real-world camera feed must remain visible behind the memories.
+
+The app should feel:
+- cinematic
+- magical
+- emotionally immersive
+- spatially connected
+- elegant and soft
+
+NOT:
+- switching between unrelated screens
+
+5. Keep the mini map visible in camera mode as well.
+
+The receiver still needs:
+- orientation
+- exact location reference
+- map context
+
+The arrow alone is not enough.
+
+6. Improve camera overlay UI structure.
+
+Suggested structure:
+- top: memory title + location label
+- corner: mini map preview
+- center: live camera
+- bottom: swipeable memory/story overlays
+
+7. Consecutive photos should become:
+- horizontal swipe galleries
+- scrapbook-style grouped memories
+
+8. Audio should use:
+- compact floating audio player
+- draggable timeline/scrubber
+- modern interaction
+
+9. Text memories should feel:
+- emotional
+- handwritten
+- floating journal cards
+- softly animated
+
+10. Keep the implementation lightweight.
+
+Do NOT implement full advanced AR yet.
+Do NOT migrate to Unity.
+
+Continue using:
+- expo-camera
+- overlays
+- device orientation
+- lightweight directional UI
+
+Focus on:
+- emotional immersion
+- continuity
+- real-world connection
+- cinematic storytelling
+- scrapbook atmosphere

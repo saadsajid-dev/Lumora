@@ -603,7 +603,6 @@ export default function NavigateScreen() {
   if (!currentWaypoint) return null;
 
   const storyBlocks = getEffectiveStoryBlocks(currentWaypoint);
-  const firstTextHint = storyBlocks.find((b) => b.type === "text")?.text ?? null;
   const isLastWaypoint = waypointIndex === sortedWaypoints.length - 1;
 
   const bearing = currentPos
@@ -635,11 +634,11 @@ export default function NavigateScreen() {
 
   const groups = groupBlocks(storyBlocks);
 
-  const cameraActive = isCameraMode && navState === "navigating" && locationGranted === true;
+  const cameraActive = isCameraMode && locationGranted === true;
 
   return (
     <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : colors.background }]}>
-      {/* ── Camera immersion (renders beneath header) ── */}
+      {/* ── Camera immersion — handles both nav AND memory phases ── */}
       {cameraActive && (
         <CameraImmersionView
           bearing={bearing}
@@ -648,7 +647,14 @@ export default function NavigateScreen() {
           destinationTitle={currentWaypoint.title}
           isNearby={isNearby}
           onArrived={handleArrived}
-          firstTextHint={firstTextHint}
+          isArrived={navState === "revealed"}
+          storyBlocks={storyBlocks as Array<{ id: string; type: "text" | "image" | "audio" | "video"; text?: string; url?: string }>}
+          onReadyForNext={handleNext}
+          isLastWaypoint={isLastWaypoint}
+          waypointIndex={waypointIndex}
+          totalWaypoints={sortedWaypoints.length}
+          currentPos={currentPos}
+          waypointTarget={{ latitude: currentWaypoint.latitude, longitude: currentWaypoint.longitude }}
           paddingTop={paddingTop}
           paddingBottom={paddingBottom}
           creatorName={receivedTour.creatorName}
@@ -703,8 +709,8 @@ export default function NavigateScreen() {
           </View>
         </View>
 
-        {/* Camera / Map toggle */}
-        {navState === "navigating" && locationGranted === true ? (
+        {/* Camera / Map toggle — visible whenever location is granted */}
+        {locationGranted === true ? (
           <TouchableOpacity
             style={[
               styles.viewToggle,
@@ -808,8 +814,8 @@ export default function NavigateScreen() {
         </View>
       )}
 
-      {/* ── Revealed state — continuous immersive scroll ── */}
-      {navState === "revealed" && (
+      {/* ── Revealed state — standard scroll (suppressed when camera handles it) ── */}
+      {navState === "revealed" && !cameraActive && (
         <>
           {/* Stop header */}
           <View style={[styles.revealHeader, { borderBottomColor: colors.border }]}>
