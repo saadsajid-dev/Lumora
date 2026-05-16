@@ -122,6 +122,60 @@ export const GetTourResponse = zod.object({
 });
 
 /**
+ * @summary Update tour title and creator name
+ */
+export const UpdateTourParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTourBody = zod.object({
+  title: zod.string().min(1).optional(),
+  creatorName: zod.string().min(1).optional(),
+});
+
+export const UpdateTourResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  creatorName: zod.string(),
+  waypoints: zod.array(
+    zod.object({
+      id: zod.number(),
+      tourId: zod.number(),
+      orderIndex: zod.number(),
+      title: zod.string(),
+      message: zod.string(),
+      latitude: zod.number(),
+      longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
+});
+
+/**
  * @summary Lock a tour when a receiver begins the journey
  */
 export const LockTourParams = zod.object({

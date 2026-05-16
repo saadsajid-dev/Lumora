@@ -15,6 +15,7 @@ export * from "./storyBlock";
 export * from "./storyBlockType";
 export * from "./tour";
 export * from "./tourInput";
+export * from "./tourUpdate";
 export * from "./uploadUrlRequest";
 export * from "./uploadUrlResponse";
 export * from "./waypoint";

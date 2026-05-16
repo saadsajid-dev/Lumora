@@ -90,6 +90,13 @@ export interface TourInput {
   creatorName: string;
 }
 
+export interface TourUpdate {
+  /** @minLength 1 */
+  title?: string;
+  /** @minLength 1 */
+  creatorName?: string;
+}
+
 export type WaypointInputMediaType =
   (typeof WaypointInputMediaType)[keyof typeof WaypointInputMediaType];
 

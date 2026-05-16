@@ -5,6 +5,8 @@ import {
   CreateTourBody,
   GetTourByCodeParams,
   GetTourParams,
+  UpdateTourParams,
+  UpdateTourBody,
   AddWaypointParams,
   AddWaypointBody,
   UpdateWaypointParams,
@@ -153,6 +155,57 @@ router.get("/tours/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  res.json(result);
+});
+
+router.patch("/tours/:id", async (req, res): Promise<void> => {
+  const params = UpdateTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const body = UpdateTourBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+
+  const { title, creatorName } = body.data;
+  if (!title && !creatorName) {
+    res.status(400).json({ error: "At least one field must be provided" });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (tour.isLocked) {
+    res.status(423).json({
+      error: "This memory has already been experienced and can no longer be changed.",
+    });
+    return;
+  }
+
+  if (tour.editCount >= EDIT_LIMIT) {
+    res.status(423).json({ error: "Edit limit reached for this memory." });
+    return;
+  }
+
+  const updates: Partial<{ title: string; creatorName: string }> = {};
+  if (title) updates.title = title;
+  if (creatorName) updates.creatorName = creatorName;
+
+  await db.update(toursTable).set(updates).where(eq(toursTable.id, params.data.id));
+
+  const result = await getTourWithWaypoints(params.data.id);
   res.json(result);
 });
 

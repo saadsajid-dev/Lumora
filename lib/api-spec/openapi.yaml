@@ -93,6 +93,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateTour
+      tags: [tours]
+      summary: Update tour title and creator name
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TourUpdate"
+      responses:
+        "200":
+          description: Tour updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "423":
+          description: Tour is locked or edit limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /tours/{id}/lock:
     post:
       operationId: lockTour
@@ -358,6 +393,15 @@ components:
     TourInput:
       type: object
       required: [title, creatorName]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        creatorName:
+          type: string
+          minLength: 1
+    TourUpdate:
+      type: object
       properties:
         title:
           type: string

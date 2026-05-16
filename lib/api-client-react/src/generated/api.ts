@@ -22,6 +22,7 @@ import type {
   HealthStatus,
   Tour,
   TourInput,
+  TourUpdate,
   UploadUrlRequest,
   UploadUrlResponse,
   Waypoint,
@@ -362,6 +363,93 @@ export function useGetTour<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update tour title and creator name
+ */
+export const getUpdateTourUrl = (id: number) => {
+  return `/api/tours/${id}`;
+};
+
+export const updateTour = async (
+  id: number,
+  tourUpdate: TourUpdate,
+  options?: RequestInit,
+): Promise<Tour> => {
+  return customFetch<Tour>(getUpdateTourUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(tourUpdate),
+  });
+};
+
+export const getUpdateTourMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTour>>,
+    TError,
+    { id: number; data: BodyType<TourUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTour>>,
+  TError,
+  { id: number; data: BodyType<TourUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateTour"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTour>>,
+    { id: number; data: BodyType<TourUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateTour(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTourMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTour>>
+>;
+export type UpdateTourMutationBody = BodyType<TourUpdate>;
+export type UpdateTourMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update tour title and creator name
+ */
+export const useUpdateTour = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTour>>,
+    TError,
+    { id: number; data: BodyType<TourUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTour>>,
+  TError,
+  { id: number; data: BodyType<TourUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateTourMutationOptions(options));
+};
 
 /**
  * @summary Lock a tour when a receiver begins the journey

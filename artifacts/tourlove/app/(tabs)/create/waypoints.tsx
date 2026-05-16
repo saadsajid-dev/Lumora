@@ -23,6 +23,7 @@ import {
   useAddWaypoint,
   useDeleteWaypoint,
   useUpdateWaypoint,
+  useUpdateTour,
   useIncrementTourEdit,
   getGetTourQueryKey,
 } from "@workspace/api-client-react";
@@ -31,7 +32,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
-import StoryBlockEditor, { type StoryBlockInput } from "@/components/StoryBlockEditor";
+import StoryBlockEditor, { type StoryBlockInput, type StoryBlockType } from "@/components/StoryBlockEditor";
 
 type MarkerCoord = { latitude: number; longitude: number };
 
@@ -90,6 +91,7 @@ export default function WaypointsScreen() {
   const deleteWaypoint = useDeleteWaypoint();
   const updateWaypoint = useUpdateWaypoint();
   const incrementEdit = useIncrementTourEdit();
+  const updateTour = useUpdateTour();
 
   const [initialRegion, setInitialRegion] = useState<FlyToRegion | null>(null);
   const [flyTo, setFlyTo] = useState<FlyToRegion | null>(null);
@@ -97,8 +99,21 @@ export default function WaypointsScreen() {
   const [pendingCoord, setPendingCoord] = useState<MarkerCoord | null>(null);
   const [waypointTitle, setWaypointTitle] = useState("");
   const [pendingBlocks, setPendingBlocks] = useState<StoryBlockInput[]>([]);
+
+  // ── Edit existing stop state ──────────────────────────────────────────────
+  const [editingWaypoint, setEditingWaypoint] = useState<Waypoint | null>(null);
+  const [editWaypointTitle, setEditWaypointTitle] = useState("");
+  const [editWaypointBlocks, setEditWaypointBlocks] = useState<StoryBlockInput[]>([]);
+
+  // ── Memory info editing state ─────────────────────────────────────────────
+  const [isMemoryInfoEditing, setIsMemoryInfoEditing] = useState(false);
+  const [editTourTitle, setEditTourTitle] = useState("");
+  const [editCreatorName, setEditCreatorName] = useState("");
+
   const panelAnim = useRef(new Animated.Value(0)).current;
-  const isPanelOpen = pendingCoord !== null;
+  const isPanelOpen = pendingCoord !== null || editingWaypoint !== null;
+  const isEditStopMode = editingWaypoint !== null;
+  const currentPanelTitle = isEditStopMode ? editWaypointTitle : waypointTitle;
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const panelTitleInputRef = useRef<TextInput>(null);
 
@@ -148,7 +163,7 @@ export default function WaypointsScreen() {
       damping: 20,
       stiffness: 150,
     }).start();
-    if (isPanelOpen) {
+    if (isPanelOpen && !isEditStopMode) {
       const t = setTimeout(() => panelTitleInputRef.current?.focus(), 120);
       return () => clearTimeout(t);
     } else {
@@ -231,6 +246,9 @@ export default function WaypointsScreen() {
     setPendingCoord(null);
     setPendingBlocks([]);
     setWaypointTitle("");
+    setEditingWaypoint(null);
+    setEditWaypointTitle("");
+    setEditWaypointBlocks([]);
     Keyboard.dismiss();
   }
 
@@ -313,6 +331,77 @@ export default function WaypointsScreen() {
                 queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) }),
             }
           );
+        },
+      }
+    );
+  }
+
+  // ─── Edit stop handlers ────────────────────────────────────────────────────
+  function handleOpenEditStop(wp: Waypoint) {
+    const existing = (wp.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
+    setEditingWaypoint(wp);
+    setEditWaypointTitle(wp.title);
+    setEditWaypointBlocks(
+      existing.map((b) => ({
+        id: b.id,
+        type: b.type as StoryBlockType,
+        text: b.text,
+        url: b.url,
+      }))
+    );
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }
+
+  function handleSaveEditStop() {
+    if (!editingWaypoint || !editWaypointTitle.trim()) return;
+    updateWaypoint.mutate(
+      {
+        id,
+        waypointId: editingWaypoint.id,
+        data: {
+          title: editWaypointTitle.trim(),
+          storyBlocks: editWaypointBlocks.map((b) => ({
+            id: b.id,
+            type: b.type,
+            ...(b.text !== undefined ? { text: b.text } : {}),
+            ...(b.url !== undefined ? { url: b.url } : {}),
+          })),
+        },
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
+          setEditingWaypoint(null);
+          setEditWaypointTitle("");
+          setEditWaypointBlocks([]);
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        },
+        onError: () => {
+          Alert.alert("Save failed", "Could not save changes to this stop. Please try again.");
+        },
+      }
+    );
+  }
+
+  // ─── Memory info handlers ──────────────────────────────────────────────────
+  function handleOpenMemoryInfo() {
+    setEditTourTitle(tour?.title ?? "");
+    setEditCreatorName(tour?.creatorName ?? "");
+    setIsMemoryInfoEditing(true);
+  }
+
+  function handleSaveMemoryInfo() {
+    if (!editTourTitle.trim()) return;
+    updateTour.mutate(
+      { id, data: { title: editTourTitle.trim(), ...(editCreatorName.trim() ? { creatorName: editCreatorName.trim() } : {}) } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
+          setIsMemoryInfoEditing(false);
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        },
+        onError: () => {
+          Alert.alert("Save failed", "Could not update memory info. Please try again.");
         },
       }
     );
@@ -501,6 +590,91 @@ export default function WaypointsScreen() {
               },
             ]}
           >
+            {/* ── Memory info (edit mode) ── */}
+            {isEditMode && !isPanelOpen && (
+              <View style={[styles.memoryInfoSection, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                {isMemoryInfoEditing ? (
+                  <View style={styles.memoryInfoEditForm}>
+                    <TextInput
+                      style={[
+                        styles.memoryInfoInput,
+                        { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
+                      ]}
+                      value={editTourTitle}
+                      onChangeText={setEditTourTitle}
+                      placeholder="Memory title"
+                      placeholderTextColor={colors.mutedForeground}
+                      maxLength={60}
+                    />
+                    <TextInput
+                      style={[
+                        styles.memoryInfoInput,
+                        { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
+                      ]}
+                      value={editCreatorName}
+                      onChangeText={setEditCreatorName}
+                      placeholder="Your name"
+                      placeholderTextColor={colors.mutedForeground}
+                      maxLength={40}
+                    />
+                    <View style={styles.memoryInfoSaveRow}>
+                      <TouchableOpacity
+                        style={[styles.memoryInfoCancelBtn, { borderColor: colors.border }]}
+                        onPress={() => setIsMemoryInfoEditing(false)}
+                      >
+                        <Text style={[styles.memoryInfoCancelText, { color: colors.mutedForeground }]}>
+                          Cancel
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.memoryInfoSaveBtn,
+                          { backgroundColor: editTourTitle.trim() ? colors.primary : colors.muted },
+                        ]}
+                        onPress={handleSaveMemoryInfo}
+                        disabled={!editTourTitle.trim() || updateTour.isPending}
+                      >
+                        {updateTour.isPending ? (
+                          <ActivityIndicator color="#fff" size="small" />
+                        ) : (
+                          <Text
+                            style={[
+                              styles.memoryInfoSaveBtnText,
+                              { color: editTourTitle.trim() ? "#fff" : colors.mutedForeground },
+                            ]}
+                          >
+                            Save
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.memoryInfoRow}
+                    onPress={handleOpenMemoryInfo}
+                    activeOpacity={0.75}
+                    disabled={isEditLocked}
+                  >
+                    <View style={styles.memoryInfoText}>
+                      <Text
+                        style={[styles.memoryInfoTitle, { color: colors.foreground }]}
+                        numberOfLines={1}
+                      >
+                        {tour?.title}
+                      </Text>
+                      <Text style={[styles.memoryInfoSub, { color: colors.mutedForeground }]}>
+                        by {tour?.creatorName}
+                      </Text>
+                    </View>
+                    {!isEditLocked && (
+                      <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+                    )}
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+
             {/* ── Stop list header ── */}
             {waypoints.length > 0 && (
               <View style={styles.stopsHeader}>
@@ -540,27 +714,38 @@ export default function WaypointsScreen() {
                         !isLast && { marginBottom: 6 },
                       ]}
                     >
-                      {/* Number badge */}
-                      <View style={[styles.stopBadge, { backgroundColor: color }]}>
-                        <Text style={styles.stopBadgeText}>{i + 1}</Text>
-                      </View>
-
-                      {/* Title + block count */}
-                      <View style={styles.stopInfo}>
-                        <Text
-                          style={[styles.stopTitle, { color: colors.foreground }]}
-                          numberOfLines={1}
-                        >
-                          {wp.title}
-                        </Text>
-                        {blocks.length > 0 && (
-                          <Text style={[styles.stopBlockCount, { color: colors.mutedForeground }]}>
-                            {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
+                      {/* Left: tappable to open stop editor */}
+                      <TouchableOpacity
+                        style={styles.stopRowLeft}
+                        onPress={() => handleOpenEditStop(wp)}
+                        activeOpacity={0.7}
+                        disabled={isEditMode && isEditLocked}
+                      >
+                        <View style={[styles.stopBadge, { backgroundColor: color }]}>
+                          <Text style={styles.stopBadgeText}>{i + 1}</Text>
+                        </View>
+                        <View style={styles.stopInfo}>
+                          <Text
+                            style={[styles.stopTitle, { color: colors.foreground }]}
+                            numberOfLines={1}
+                          >
+                            {wp.title}
                           </Text>
-                        )}
-                      </View>
+                          {blocks.length > 0 && (
+                            <Text style={[styles.stopBlockCount, { color: colors.mutedForeground }]}>
+                              {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
+                            </Text>
+                          )}
+                        </View>
+                        <Feather
+                          name="chevron-right"
+                          size={14}
+                          color={colors.mutedForeground}
+                          style={{ marginRight: 2 }}
+                        />
+                      </TouchableOpacity>
 
-                      {/* Reorder + delete */}
+                      {/* Right: reorder + delete */}
                       <View style={styles.stopActions}>
                         <TouchableOpacity
                           style={[
@@ -769,7 +954,9 @@ export default function WaypointsScreen() {
         pointerEvents={isPanelOpen ? "auto" : "none"}
       >
         <View style={styles.panelHandle} />
-        <Text style={[styles.panelTitle, { color: colors.foreground }]}>New Stop</Text>
+        <Text style={[styles.panelTitle, { color: colors.foreground }]}>
+          {isEditStopMode ? "Edit Stop" : "New Stop"}
+        </Text>
         <TextInput
           ref={panelTitleInputRef}
           style={[
@@ -782,8 +969,8 @@ export default function WaypointsScreen() {
           ]}
           placeholder="Stop name (e.g. The Old Lighthouse)"
           placeholderTextColor={colors.mutedForeground}
-          value={waypointTitle}
-          onChangeText={setWaypointTitle}
+          value={currentPanelTitle}
+          onChangeText={isEditStopMode ? setEditWaypointTitle : setWaypointTitle}
           returnKeyType="done"
           maxLength={60}
         />
@@ -795,18 +982,30 @@ export default function WaypointsScreen() {
           nestedScrollEnabled
         >
           <StoryBlockEditor
-            blocks={pendingBlocks}
-            onAdd={(block) => setPendingBlocks((prev) => [...prev, block])}
-            onUpdate={(blockId, changes) =>
-              setPendingBlocks((prev) =>
-                prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
-              )
-            }
-            onRemove={(blockId) =>
-              setPendingBlocks((prev) => prev.filter((b) => b.id !== blockId))
-            }
+            blocks={isEditStopMode ? editWaypointBlocks : pendingBlocks}
+            onAdd={(block) => {
+              if (isEditStopMode) setEditWaypointBlocks((prev) => [...prev, block]);
+              else setPendingBlocks((prev) => [...prev, block]);
+            }}
+            onUpdate={(blockId, changes) => {
+              if (isEditStopMode) {
+                setEditWaypointBlocks((prev) =>
+                  prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
+                );
+              } else {
+                setPendingBlocks((prev) =>
+                  prev.map((b) => (b.id === blockId ? { ...b, ...changes } : b))
+                );
+              }
+            }}
+            onRemove={(blockId) => {
+              if (isEditStopMode)
+                setEditWaypointBlocks((prev) => prev.filter((b) => b.id !== blockId));
+              else setPendingBlocks((prev) => prev.filter((b) => b.id !== blockId));
+            }}
             onMove={(blockId, direction) => {
-              setPendingBlocks((prev) => {
+              const setter = isEditStopMode ? setEditWaypointBlocks : setPendingBlocks;
+              setter((prev) => {
                 const idx = prev.findIndex((b) => b.id === blockId);
                 if (idx < 0) return prev;
                 const swapIdx = direction === "up" ? idx - 1 : idx + 1;
@@ -832,21 +1031,24 @@ export default function WaypointsScreen() {
           <TouchableOpacity
             style={[
               styles.panelConfirm,
-              { backgroundColor: waypointTitle.trim() ? colors.primary : colors.muted },
+              { backgroundColor: currentPanelTitle.trim() ? colors.primary : colors.muted },
             ]}
-            onPress={handleAddWaypoint}
-            disabled={!waypointTitle.trim() || addWaypoint.isPending}
+            onPress={isEditStopMode ? handleSaveEditStop : handleAddWaypoint}
+            disabled={
+              !currentPanelTitle.trim() ||
+              (isEditStopMode ? updateWaypoint.isPending : addWaypoint.isPending)
+            }
           >
-            {addWaypoint.isPending ? (
+            {(isEditStopMode ? updateWaypoint.isPending : addWaypoint.isPending) ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
               <Text
                 style={[
                   styles.panelConfirmText,
-                  { color: waypointTitle.trim() ? "#fff" : colors.mutedForeground },
+                  { color: currentPanelTitle.trim() ? "#fff" : colors.mutedForeground },
                 ]}
               >
-                Add Stop
+                {isEditStopMode ? "Save Stop" : "Add Stop"}
               </Text>
             )}
           </TouchableOpacity>
@@ -1146,4 +1348,80 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
   },
   panelConfirmText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+
+  // Stop row left tappable area
+  stopRowLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingRight: 4,
+  },
+
+  // Memory info section (edit mode)
+  memoryInfoSection: {
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginBottom: 10,
+    overflow: "hidden",
+  },
+  memoryInfoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 10,
+  },
+  memoryInfoText: { flex: 1 },
+  memoryInfoTitle: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+    lineHeight: 18,
+  },
+  memoryInfoSub: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 16,
+    marginTop: 1,
+  },
+  memoryInfoEditForm: {
+    padding: 12,
+    gap: 8,
+  },
+  memoryInfoInput: {
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+  },
+  memoryInfoSaveRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 2,
+  },
+  memoryInfoCancelBtn: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    borderWidth: 1.5,
+    paddingVertical: 10,
+  },
+  memoryInfoCancelText: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+  },
+  memoryInfoSaveBtn: {
+    flex: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  memoryInfoSaveBtnText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
 });
