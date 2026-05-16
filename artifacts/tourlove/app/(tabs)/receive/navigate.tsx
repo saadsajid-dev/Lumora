@@ -13,6 +13,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -20,6 +21,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { captureRef } from "react-native-view-shot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Audio, Video, ResizeMode } from "expo-av";
 import { useLockTour } from "@workspace/api-client-react";
@@ -32,6 +34,7 @@ import { useTour } from "@/context/TourContext";
 import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
+import { ScrapbookMemoir } from "@/components/ScrapbookMemoir";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -366,6 +369,8 @@ export default function NavigateScreen() {
   const [navState, setNavState] = useState<NavState>("navigating");
   const [isComplete, setIsComplete] = useState(false);
   const [generatingMemoir, setGeneratingMemoir] = useState(false);
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const scrapbookRef = useRef<View>(null);
 
   const [currentPos, setCurrentPos] = useState<{ lat: number; lng: number } | null>(null);
   const [heading, setHeading] = useState(0);
@@ -457,12 +462,68 @@ export default function NavigateScreen() {
     }
   }
 
+  async function handleSaveImage() {
+    setGeneratingImage(true);
+    // Allow scrapbook to fully render + load network images
+    await new Promise((r) => setTimeout(r, 3200));
+    try {
+      const uri = await captureRef(scrapbookRef, {
+        format: "png",
+        quality: 0.92,
+        result: "tmpfile",
+      });
+      await Sharing.shareAsync(uri, {
+        mimeType: "image/png",
+        dialogTitle: `${receivedTour!.title} — Scrapbook`,
+        UTI: "public.png",
+      });
+    } catch {
+      Alert.alert("Error", "Could not create your scrapbook image. Please try again.");
+    } finally {
+      setGeneratingImage(false);
+    }
+  }
+
   if (isComplete) {
     return (
       <LinearGradient
         colors={["#1A0508", "#3D1020", "#E84855"]}
         style={[styles.completeContainer, { paddingTop: paddingTop + 24, paddingBottom }]}
       >
+        {/* ── Image-capture modal with hidden scrapbook ── */}
+        <Modal
+          visible={generatingImage}
+          transparent={false}
+          animationType="fade"
+          statusBarTranslucent
+        >
+          <View style={{ flex: 1, backgroundColor: "#0D0D0D" }}>
+            {/* ScrapbookMemoir renders at near-zero opacity for capture */}
+            <ScrollView
+              style={{ flex: 1, opacity: 0.02 }}
+              bounces={false}
+              scrollEnabled={false}
+            >
+              <ScrapbookMemoir
+                ref={scrapbookRef}
+                tour={receivedTour}
+                waypoints={sortedWaypoints}
+                totalDistanceMeters={totalDistanceRef.current}
+              />
+            </ScrollView>
+            {/* Loading overlay on top */}
+            <View style={styles.captureOverlay}>
+              <View style={styles.capturePill}>
+                <ActivityIndicator color="#E84855" size="large" />
+                <Text style={styles.captureTitle}>Crafting your scrapbook…</Text>
+                <Text style={styles.captureSub}>
+                  Gathering memories &amp; photos
+                </Text>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
         <View style={styles.completeContent}>
           <Text style={styles.completeHeart}>✦</Text>
           <Text style={styles.completeTitle}>
@@ -495,18 +556,33 @@ export default function NavigateScreen() {
         </View>
 
         <View style={styles.completeButtons}>
+          {/* Primary: Save as Image */}
+          <TouchableOpacity
+            style={styles.imageButton}
+            onPress={handleSaveImage}
+            disabled={generatingImage || generatingMemoir}
+            activeOpacity={0.85}
+          >
+            <Feather name="image" size={18} color="#1A0508" />
+            <Text style={styles.imageButtonText}>Share as Image</Text>
+            <View style={styles.imageButtonBadge}>
+              <Text style={styles.imageButtonBadgeText}>★</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Secondary: Save as PDF */}
           <TouchableOpacity
             style={styles.memoirButton}
             onPress={handleSaveMemoir}
-            disabled={generatingMemoir}
+            disabled={generatingMemoir || generatingImage}
             activeOpacity={0.85}
           >
             {generatingMemoir ? (
-              <ActivityIndicator color="#E84855" />
+              <ActivityIndicator color="#E84855" size="small" />
             ) : (
               <>
-                <Feather name="book-open" size={18} color="#E84855" />
-                <Text style={styles.memoirButtonText}>Save Memoir</Text>
+                <Feather name="file-text" size={16} color="#E84855" />
+                <Text style={styles.memoirButtonText}>Save as PDF</Text>
               </>
             )}
           </TouchableOpacity>
@@ -1104,22 +1180,93 @@ const styles = StyleSheet.create({
   },
   summaryWpCount: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.4)" },
   completeButtons: { gap: 10, marginTop: 8 },
+  // Primary export button — "Share as Image"
+  imageButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    borderRadius: 18,
+    paddingVertical: 18,
+    backgroundColor: "#FFFDF5",
+    shadowColor: "#FF9F1C",
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+    position: "relative",
+  },
+  imageButtonText: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#1A0508",
+    letterSpacing: -0.3,
+  },
+  imageButtonBadge: {
+    position: "absolute",
+    top: -6,
+    right: 14,
+    backgroundColor: "#FF9F1C",
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  imageButtonBadgeText: {
+    fontSize: 10,
+    color: "#fff",
+    fontFamily: "Inter_700Bold",
+  },
+
+  // Secondary export button — "Save as PDF"
   memoirButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: 16,
-    paddingVertical: 16,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    paddingVertical: 15,
+    backgroundColor: "rgba(255,255,255,0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.20)",
   },
-  memoirButtonText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#E84855" },
+  memoirButtonText: { fontSize: 16, fontFamily: "Inter_500Medium", color: "#E84855" },
+
   doneButton: {
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
+    borderColor: "rgba(255,255,255,0.12)",
   },
-  doneText: { fontSize: 16, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.6)" },
+  doneText: { fontSize: 15, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.45)" },
+
+  // Capture loading modal
+  captureOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#0D0D0D",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  capturePill: {
+    backgroundColor: "#1A1A1A",
+    borderRadius: 24,
+    paddingHorizontal: 40,
+    paddingVertical: 36,
+    alignItems: "center",
+    gap: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
+  },
+  captureTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 17,
+    color: "#fff",
+    textAlign: "center",
+  },
+  captureSub: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    color: "rgba(255,255,255,0.38)",
+    textAlign: "center",
+  },
 });
