@@ -17,14 +17,16 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Lumora uses your location to navigate between memory stops.",
-        "NSPhotoLibraryUsageDescription": "Lumora needs access to your photos to attach them to memory stops."
+        "NSPhotoLibraryUsageDescription": "Lumora needs access to your photos to attach them to memory stops.",
+        "NSCameraUsageDescription": "Lumora uses the camera to show your memories in the world around you."
       }
     },
     "android": {
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "READ_EXTERNAL_STORAGE"
+        "READ_EXTERNAL_STORAGE",
+        "CAMERA"
       ]
     },
     "web": {

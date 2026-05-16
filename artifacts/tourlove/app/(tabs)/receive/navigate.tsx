@@ -26,6 +26,7 @@ import { useLockTour } from "@workspace/api-client-react";
 import type { Waypoint } from "@workspace/api-client-react";
 
 import { CompassArrow } from "@/components/CompassArrow";
+import { CameraImmersionView } from "@/components/CameraImmersionView";
 import MiniMap from "@/components/MiniMap";
 import { useTour } from "@/context/TourContext";
 import { useColors } from "@/hooks/useColors";
@@ -369,6 +370,7 @@ export default function NavigateScreen() {
   const [currentPos, setCurrentPos] = useState<{ lat: number; lng: number } | null>(null);
   const [heading, setHeading] = useState(0);
   const [locationGranted, setLocationGranted] = useState<boolean | null>(null);
+  const [isCameraMode, setIsCameraMode] = useState(false);
 
   const revealAnim = useRef(new Animated.Value(0)).current;
   const revealTranslateY = revealAnim.interpolate({
@@ -525,6 +527,7 @@ export default function NavigateScreen() {
   if (!currentWaypoint) return null;
 
   const storyBlocks = getEffectiveStoryBlocks(currentWaypoint);
+  const firstTextHint = storyBlocks.find((b) => b.type === "text")?.text ?? null;
   const isLastWaypoint = waypointIndex === sortedWaypoints.length - 1;
 
   const bearing = currentPos
@@ -556,19 +559,53 @@ export default function NavigateScreen() {
 
   const groups = groupBlocks(storyBlocks);
 
+  const cameraActive = isCameraMode && navState === "navigating" && locationGranted === true;
+
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : colors.background }]}>
+      {/* ── Camera immersion (renders beneath header) ── */}
+      {cameraActive && (
+        <CameraImmersionView
+          bearing={bearing}
+          heading={heading}
+          distance={distance}
+          destinationTitle={currentWaypoint.title}
+          isNearby={isNearby}
+          onArrived={handleArrived}
+          firstTextHint={firstTextHint}
+          paddingTop={paddingTop}
+          paddingBottom={paddingBottom}
+          creatorName={receivedTour.creatorName}
+        />
+      )}
+
       {/* ── Header ── */}
-      <View style={[styles.header, { paddingTop: paddingTop + 10, borderBottomColor: colors.border }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: paddingTop + 10,
+            borderBottomColor: cameraActive ? "transparent" : colors.border,
+            backgroundColor: cameraActive ? "transparent" : colors.background,
+          },
+        ]}
+      >
         <TouchableOpacity
           onPress={() => router.back()}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Feather name="x" size={20} color={colors.mutedForeground} />
+          <Feather
+            name="x"
+            size={20}
+            color={cameraActive ? "rgba(255,255,255,0.8)" : colors.mutedForeground}
+          />
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]} numberOfLines={1}>
+          <Text
+            style={[styles.headerTitle, { color: cameraActive ? "#fff" : colors.foreground }]}
+            numberOfLines={1}
+          >
             {receivedTour.title}
           </Text>
           <View style={styles.progressPillsRow}>
@@ -581,7 +618,7 @@ export default function NavigateScreen() {
                     backgroundColor:
                       i < waypointIndex ? colors.success
                       : i === waypointIndex ? colors.primary
-                      : colors.border,
+                      : cameraActive ? "rgba(255,255,255,0.28)" : colors.border,
                     flex: i === waypointIndex ? 2 : 1,
                   },
                 ]}
@@ -590,11 +627,44 @@ export default function NavigateScreen() {
           </View>
         </View>
 
-        <View style={{ width: 20 }} />
+        {/* Camera / Map toggle */}
+        {navState === "navigating" && locationGranted === true ? (
+          <TouchableOpacity
+            style={[
+              styles.viewToggle,
+              {
+                backgroundColor: cameraActive
+                  ? "rgba(255,255,255,0.16)"
+                  : colors.secondary,
+                borderColor: cameraActive
+                  ? "rgba(255,255,255,0.22)"
+                  : colors.border,
+              },
+            ]}
+            onPress={() => setIsCameraMode((v) => !v)}
+            activeOpacity={0.75}
+          >
+            <Feather
+              name={isCameraMode ? "map" : "camera"}
+              size={13}
+              color={cameraActive ? "#fff" : colors.foreground}
+            />
+            <Text
+              style={[
+                styles.viewToggleText,
+                { color: cameraActive ? "#fff" : colors.foreground },
+              ]}
+            >
+              {isCameraMode ? "Map" : "Camera"}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 20 }} />
+        )}
       </View>
 
-      {/* ── Navigation state ── */}
-      {navState === "navigating" && (
+      {/* ── Navigation state — standard map view ── */}
+      {navState === "navigating" && !isCameraMode && (
         <View style={styles.navBody}>
           {locationGranted === true && (
             <MiniMap
@@ -813,6 +883,22 @@ const styles = StyleSheet.create({
   },
   arrivedText: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   navCredit: { fontSize: 12, fontFamily: "Inter_400Regular" },
+
+  // Camera / Map toggle pill
+  viewToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 20,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderWidth: 0.5,
+  },
+  viewToggleText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.2,
+  },
 
   // Reveal state
   revealHeader: {

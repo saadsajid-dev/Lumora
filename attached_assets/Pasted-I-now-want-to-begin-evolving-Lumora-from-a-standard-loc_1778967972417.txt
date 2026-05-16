@@ -1,0 +1,90 @@
+I now want to begin evolving Lumora from a standard location-based storytelling app into an immersive camera-assisted emotional memory experience.
+
+IMPORTANT:
+I do NOT want full advanced ARKit/Unity-style spatial AR yet.
+
+I want a lightweight “camera immersion mode” built inside the existing React Native/Expo app.
+
+The goal:
+When the receiver reaches a stop and opens the experience, they should be able to switch into a live camera view where the memories feel connected to the real world around them.
+
+PHASE 1 REQUIREMENTS — LIGHTWEIGHT AR / CAMERA IMMERSION:
+
+1. Add a “Camera Immersion Mode” for receivers.
+
+When activated:
+- open the live device camera
+- preserve the existing emotional storytelling flow
+- overlay directional UI and memories on top of the camera feed
+
+2. Add directional guidance overlays.
+
+Using:
+- GPS
+- compass heading
+- device orientation
+
+show:
+- floating directional arrows
+- “look this way” indicators
+- subtle animated prompts guiding the user toward the memory location
+
+3. Add lightweight floating memory overlays.
+
+Examples:
+- floating text cards
+- floating memory hints
+- softly animated prompts
+- image previews
+- emotional labels
+
+The goal is NOT precise AR anchoring yet.
+The goal is emotional immersion and real-world connection.
+
+4. Preserve current navigation functionality:
+- map preview
+- distance
+- stop detection
+- memory sequencing
+
+But enhance it with camera-based immersion.
+
+5. The experience should feel:
+- cinematic
+- magical
+- emotionally guided
+- soft and elegant
+- not overly technical
+
+6. IMPORTANT:
+Do NOT migrate the app to Unity.
+Do NOT rebuild the app architecture.
+
+This should extend the current React Native/Expo architecture.
+
+7. Technical direction:
+Use lightweight mobile sensor/camera approaches first:
+- expo-camera
+- compass/device heading
+- motion/orientation sensors
+- screen-space overlays
+
+Do NOT attempt full world-anchored AR yet.
+
+8. Add a toggle:
+- Standard View
+- Camera Immersion View
+
+so users can switch between them.
+
+9. Preserve performance and stability.
+Avoid heavy native AR frameworks for now.
+
+10. Focus heavily on:
+- immersion
+- emotional atmosphere
+- cinematic transitions
+- elegant overlays
+- magical feeling
+
+rather than technically perfect AR positioning.
