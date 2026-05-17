@@ -744,6 +744,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StoryBlock"
+        locationRef:
+          type: string
+          description: Optional real-world place name shown subtly below the emotional stop title
         createdAt:
           type: string
           format: date-time
@@ -775,6 +778,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StoryBlock"
+        locationRef:
+          type: string
+          description: Optional real-world place name shown subtly below the emotional stop title
     WaypointUpdate:
       type: object
       properties:
@@ -802,6 +808,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StoryBlock"
+        locationRef:
+          type: string
+          description: Optional real-world place name shown subtly below the emotional stop title
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]

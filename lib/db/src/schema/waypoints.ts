@@ -22,6 +22,8 @@ export const waypointsTable = pgTable("waypoints", {
     text?: string;
     url?: string;
   }>>(),
+  /** Optional real-world place name (e.g. "Sydney Opera House") shown subtly below the emotional stop title. */
+  locationRef: text("location_ref"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

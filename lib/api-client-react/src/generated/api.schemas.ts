@@ -113,6 +113,8 @@ export interface Waypoint {
   mediaType?: WaypointMediaType;
   mediaAttachments?: MediaAttachmentItem[];
   storyBlocks?: StoryBlock[];
+  /** Optional real-world place name shown subtly below the emotional stop title */
+  locationRef?: string;
   createdAt: string;
 }
 
@@ -172,6 +174,8 @@ export interface WaypointInput {
   mediaType?: WaypointInputMediaType;
   mediaAttachments?: MediaAttachmentItem[];
   storyBlocks?: StoryBlock[];
+  /** Optional real-world place name shown subtly below the emotional stop title */
+  locationRef?: string;
 }
 
 export type WaypointUpdateMediaType =
@@ -194,6 +198,8 @@ export interface WaypointUpdate {
   mediaType?: WaypointUpdateMediaType;
   mediaAttachments?: MediaAttachmentItem[];
   storyBlocks?: StoryBlock[];
+  /** Optional real-world place name shown subtly below the emotional stop title */
+  locationRef?: string;
 }
 
 export interface UploadUrlRequest {

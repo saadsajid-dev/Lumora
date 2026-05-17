@@ -21,5 +21,7 @@ export interface Waypoint {
   mediaType?: WaypointMediaType;
   mediaAttachments?: MediaAttachmentItem[];
   storyBlocks?: StoryBlock[];
+  /** Optional real-world place name shown subtly below the emotional stop title */
+  locationRef?: string;
   createdAt: Date;
 }

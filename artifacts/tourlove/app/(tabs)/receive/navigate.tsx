@@ -866,6 +866,11 @@ export default function NavigateScreen() {
             <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
               {currentWaypoint.title}
             </Text>
+            {currentWaypoint.locationRef ? (
+              <Text style={[styles.locationRefLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
+                {currentWaypoint.locationRef}
+              </Text>
+            ) : null}
             {distance !== null && (
               <View style={[styles.distancePill, { backgroundColor: colors.secondary }]}>
                 <Feather name="navigation" size={12} color={colors.primary} />
@@ -928,6 +933,11 @@ export default function NavigateScreen() {
             <Text style={[styles.revealTitle, { color: colors.foreground }]}>
               {currentWaypoint.title}
             </Text>
+            {currentWaypoint.locationRef ? (
+              <Text style={[styles.revealLocationRef, { color: colors.mutedForeground }]} numberOfLines={1}>
+                {currentWaypoint.locationRef}
+              </Text>
+            ) : null}
           </View>
 
           {/* Animated content stream */}
@@ -1035,6 +1045,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   destinationName: { fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
+  locationRefLabel: { fontSize: 12, fontFamily: "Inter_400Regular", letterSpacing: 0.3, textAlign: "center" },
   distancePill: {
     flexDirection: "row",
     alignItems: "center",
@@ -1099,6 +1110,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   revealTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
+  revealLocationRef: { fontSize: 12, fontFamily: "Inter_400Regular", letterSpacing: 0.3, opacity: 0.75 },
   revealStream: { flex: 1 },
   revealStreamContent: { paddingBottom: 16 },
   revealFooter: {

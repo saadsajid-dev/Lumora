@@ -183,6 +183,12 @@ export const GetTourByCodeResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -242,6 +248,12 @@ export const GetTourResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -315,6 +327,12 @@ export const UpdateTourResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -374,6 +392,12 @@ export const LockTourResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -433,6 +457,12 @@ export const PublishTourResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -492,6 +522,12 @@ export const IncrementTourEditResponse = zod.object({
           }),
         )
         .optional(),
+      locationRef: zod
+        .string()
+        .optional()
+        .describe(
+          "Optional real-world place name shown subtly below the emotional stop title",
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -534,6 +570,12 @@ export const AddWaypointBody = zod.object({
       }),
     )
     .optional(),
+  locationRef: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional real-world place name shown subtly below the emotional stop title",
+    ),
 });
 
 /**
@@ -570,6 +612,12 @@ export const UpdateWaypointBody = zod.object({
       }),
     )
     .optional(),
+  locationRef: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional real-world place name shown subtly below the emotional stop title",
+    ),
 });
 
 export const UpdateWaypointResponse = zod.object({
@@ -600,6 +648,12 @@ export const UpdateWaypointResponse = zod.object({
       }),
     )
     .optional(),
+  locationRef: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional real-world place name shown subtly below the emotional stop title",
+    ),
   createdAt: zod.coerce.date(),
 });
 

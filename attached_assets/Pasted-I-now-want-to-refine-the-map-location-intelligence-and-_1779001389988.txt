@@ -1,0 +1,205 @@
+I now want to refine the map/location intelligence and real-world orientation experience throughout Lumora.
+
+The emotional storytelling direction is working well now, but the geographical/navigation layer still needs to feel more intelligent, immersive, and emotionally guided.
+
+IMPORTANT:
+Lumora should feel like:
+- a cinematic journey through meaningful real-world places
+
+NOT:
+- manually placing pins on a generic map
+
+────────────────────
+1. CURRENT LOCATION-AWARE MAP DEFAULT
+────────────────────
+
+Current issue:
+The map initially opens centered around the United States.
+
+This breaks immersion immediately.
+
+NEW REQUIREMENTS:
+
+When the map opens:
+- automatically center on the creator’s current real-world location
+- use device location intelligently
+- behave similarly to Apple Maps / Google Maps
+
+The map should feel:
+- location-aware
+- personalized
+- geographically intelligent
+- natural
+
+NOT:
+- generic/global by default
+
+IMPORTANT:
+Add a “Locate Me” button/icon similar to Apple Maps or Google Maps.
+
+Requirements:
+- instantly recenters the map on the user’s current location
+- smoothly animates to current position
+- remains accessible during map interaction
+- elegant floating UI design
+- subtle and premium styling
+
+This should work even if:
+- the map drifts elsewhere
+- user searches another area
+- map accidentally opens elsewhere
+
+────────────────────
+2. SMART LOCATION SEARCH
+────────────────────
+
+Current search works, but should become smarter and geographically contextual.
+
+Requirements:
+- prioritize nearby locations
+- bias autocomplete toward user region/current location
+- intelligently surface nearby landmarks/places first
+- support:
+  - cafes
+  - parks
+  - landmarks
+  - addresses
+  - public spaces
+  - custom searched places
+
+The experience should feel:
+- modern
+- intuitive
+- premium
+- map-native
+
+similar to:
+- Apple Maps
+- Google Maps
+
+────────────────────
+3. GEOGRAPHICAL REFERENCE NAMES
+────────────────────
+
+Current emotional stop naming works very well.
+
+BUT:
+receivers still need subtle real-world orientation help.
+
+NEW FEATURE:
+
+Each stop should support:
+1. Emotional Stop Name
+2. Optional Geographical Reference Name
+
+Example:
+
+Emotional:
+“Where it all started”
+
+Reference:
+“Sydney Opera House”
+
+OR
+
+Emotional:
+“Our favorite sunset”
+
+Reference:
+“Mrs Macquarie’s Chair”
+
+Requirements:
+- geographical reference is optional
+- displayed subtly
+- supports orientation confidence
+- does NOT overpower emotional naming
+
+The emotional title remains primary.
+
+────────────────────
+4. ARRIVAL CONFIDENCE + LOCATION CONTEXT
+────────────────────
+
+Improve receiver confidence while navigating.
+
+Current issue:
+Arrow guidance alone is not enough.
+
+Enhance navigation with:
+- subtle place labels
+- mini map context
+- nearby location awareness
+- elegant arrival hints
+
+Examples:
+“Head toward Sydney Opera House”
+“You’re close to Mrs Macquarie’s Chair”
+
+The experience should feel:
+- emotionally guided
+- cinematic
+- confident
+- spatially reassuring
+
+NOT:
+- strict GPS navigation
+
+────────────────────
+5. CAMERA IMMERSION LOCATION CONTEXT
+────────────────────
+
+In camera immersion mode:
+preserve:
+- mini map
+- destination label
+- orientation context
+
+The camera experience should still help users understand:
+WHERE they are heading.
+
+The overlays should feel:
+- cinematic
+- soft
+- immersive
+- spatially connected
+
+────────────────────
+6. UX DIRECTION
+────────────────────
+
+Location systems should feel:
+- emotionally aware
+- subtle
+- elegant
+- premium
+- cinematic
+
+NOT:
+- enterprise maps UI
+- technical GPS interface
+
+Use:
+- soft labels
+- elegant typography
+- contextual hints
+- emotional map presentation
+
+────────────────────
+7. Preserve all existing functionality:
+────────────────────
+
+- soundtrack system
+- preview mode
+- scrapbook generation
+- camera immersion
+- overlays
+- media systems
+- editing
+- sharing
+- authentication
+
+Focus heavily on:
+- orientation confidence
+- emotional geography
+- real-world immersion
+- cinematic navigation quality

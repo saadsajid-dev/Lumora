@@ -20,4 +20,6 @@ export interface WaypointUpdate {
   mediaType?: WaypointUpdateMediaType;
   mediaAttachments?: MediaAttachmentItem[];
   storyBlocks?: StoryBlock[];
+  /** Optional real-world place name shown subtly below the emotional stop title */
+  locationRef?: string;
 }

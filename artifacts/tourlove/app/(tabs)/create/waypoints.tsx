@@ -118,12 +118,16 @@ export default function WaypointsScreen() {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const panelTitleInputRef = useRef<TextInput>(null);
 
-  // ─── Search state ──────────────────────────────────────────────────────────
+  // ─── Location + search state ───────────────────────────────────────────────
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [pendingLocationRef, setPendingLocationRef] = useState("");
+  const [editWaypointLocationRef, setEditWaypointLocationRef] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<NominatimResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchedPlace, setSearchedPlace] = useState<{
     name: string;
+    locationRef: string;
     latitude: number;
     longitude: number;
   } | null>(null);
@@ -148,12 +152,15 @@ export default function WaypointsScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return;
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setInitialRegion({
+      const region = {
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
-      });
+      };
+      setInitialRegion(region);
+      setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
+      setFlyTo(region);
     })();
   }, []);
 
@@ -177,7 +184,10 @@ export default function WaypointsScreen() {
     if (q.trim().length < 2) { setSearchResults([]); return; }
     setIsSearching(true);
     try {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&addressdetails=0`;
+      const bias = userLocation
+        ? `&viewbox=${userLocation.longitude - 0.5},${userLocation.latitude + 0.5},${userLocation.longitude + 0.5},${userLocation.latitude - 0.5}&bounded=0`
+        : "";
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&addressdetails=0${bias}`;
       const res = await fetch(url, {
         headers: { "User-Agent": "Lumora/1.0", "Accept-Language": "en" },
       });
@@ -212,7 +222,7 @@ export default function WaypointsScreen() {
     setSearchResults([]);
     Keyboard.dismiss();
     setFlyTo({ latitude: lat, longitude: lng, latitudeDelta: 0.008, longitudeDelta: 0.008 });
-    setSearchedPlace({ name: primary, latitude: lat, longitude: lng });
+    setSearchedPlace({ name: primary, locationRef: primary, latitude: lat, longitude: lng });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
@@ -221,9 +231,30 @@ export default function WaypointsScreen() {
     if (waypoints.length >= MAX_STOPS) return;
     setPendingCoord({ latitude: searchedPlace.latitude, longitude: searchedPlace.longitude });
     setWaypointTitle(searchedPlace.name);
+    setPendingLocationRef(searchedPlace.locationRef);
     setPendingBlocks([]);
     setSearchedPlace(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  }
+
+  async function handleLocateMe() {
+    if (Platform.OS === "web") return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const region = {
+        latitude: loc.coords.latitude,
+        longitude: loc.coords.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      };
+      setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
+      setFlyTo({ ...region });
+    } catch {
+      if (userLocation) {
+        setFlyTo({ latitude: userLocation.latitude, longitude: userLocation.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 });
+      }
+    }
   }
 
   function focusSearch() {
@@ -239,6 +270,7 @@ export default function WaypointsScreen() {
     setSearchedPlace(null);
     setPendingCoord(coordinate);
     setWaypointTitle("");
+    setPendingLocationRef("");
     setPendingBlocks([]);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
@@ -247,8 +279,10 @@ export default function WaypointsScreen() {
     setPendingCoord(null);
     setPendingBlocks([]);
     setWaypointTitle("");
+    setPendingLocationRef("");
     setEditingWaypoint(null);
     setEditWaypointTitle("");
+    setEditWaypointLocationRef("");
     setEditWaypointBlocks([]);
     Keyboard.dismiss();
   }
@@ -265,6 +299,7 @@ export default function WaypointsScreen() {
           latitude: pendingCoord.latitude,
           longitude: pendingCoord.longitude,
           orderIndex,
+          ...(pendingLocationRef.trim() ? { locationRef: pendingLocationRef.trim() } : {}),
           ...(pendingBlocks.length > 0
             ? {
                 storyBlocks: pendingBlocks.map((b) => ({
@@ -282,6 +317,7 @@ export default function WaypointsScreen() {
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
           setPendingCoord(null);
           setWaypointTitle("");
+          setPendingLocationRef("");
           setPendingBlocks([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
@@ -342,6 +378,7 @@ export default function WaypointsScreen() {
     const existing = (wp.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
     setEditingWaypoint(wp);
     setEditWaypointTitle(wp.title);
+    setEditWaypointLocationRef(wp.locationRef ?? "");
     setEditWaypointBlocks(
       existing.map((b) => ({
         id: b.id,
@@ -361,6 +398,7 @@ export default function WaypointsScreen() {
         waypointId: editingWaypoint.id,
         data: {
           title: editWaypointTitle.trim(),
+          locationRef: editWaypointLocationRef.trim() || undefined,
           storyBlocks: editWaypointBlocks.map((b) => ({
             id: b.id,
             type: b.type,
@@ -374,6 +412,7 @@ export default function WaypointsScreen() {
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
           setEditingWaypoint(null);
           setEditWaypointTitle("");
+          setEditWaypointLocationRef("");
           setEditWaypointBlocks([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
@@ -546,6 +585,17 @@ export default function WaypointsScreen() {
                 </View>
               )}
             </View>
+
+            {/* Locate Me button */}
+            {Platform.OS !== "web" && (
+              <TouchableOpacity
+                style={[styles.locateMeBtn, { backgroundColor: colors.card, shadowColor: "#000" }]}
+                onPress={handleLocateMe}
+                activeOpacity={0.8}
+              >
+                <Feather name="navigation" size={18} color={colors.primary} />
+              </TouchableOpacity>
+            )}
 
             {/* Selected place banner */}
             {searchedPlace && !isPanelOpen && (
@@ -733,11 +783,15 @@ export default function WaypointsScreen() {
                           >
                             {wp.title}
                           </Text>
-                          {blocks.length > 0 && (
+                          {wp.locationRef ? (
+                            <Text style={[styles.stopLocationRef, { color: colors.mutedForeground }]} numberOfLines={1}>
+                              {wp.locationRef}
+                            </Text>
+                          ) : blocks.length > 0 ? (
                             <Text style={[styles.stopBlockCount, { color: colors.mutedForeground }]}>
                               {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
                             </Text>
-                          )}
+                          ) : null}
                         </View>
                         <Feather
                           name="chevron-right"
@@ -980,12 +1034,28 @@ export default function WaypointsScreen() {
               backgroundColor: colors.background,
             },
           ]}
-          placeholder="Stop name (e.g. The Old Lighthouse)"
+          placeholder="Emotional name (e.g. Where it all started)"
           placeholderTextColor={colors.mutedForeground}
           value={currentPanelTitle}
           onChangeText={isEditStopMode ? setEditWaypointTitle : setWaypointTitle}
-          returnKeyType="done"
+          returnKeyType="next"
           maxLength={60}
+        />
+        <TextInput
+          style={[
+            styles.panelLocationRefInput,
+            {
+              borderColor: colors.border,
+              color: colors.mutedForeground,
+              backgroundColor: colors.background,
+            },
+          ]}
+          placeholder="Place reference (e.g. Sydney Opera House)"
+          placeholderTextColor={colors.border}
+          value={isEditStopMode ? editWaypointLocationRef : pendingLocationRef}
+          onChangeText={isEditStopMode ? setEditWaypointLocationRef : setPendingLocationRef}
+          returnKeyType="done"
+          maxLength={80}
         />
 
         <ScrollView
@@ -1131,6 +1201,23 @@ const styles = StyleSheet.create({
   resultPrimary: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   resultSecondary: { fontSize: 12, fontFamily: "Inter_400Regular" },
 
+  // Locate Me button
+  locateMeBtn: {
+    position: "absolute",
+    bottom: 80,
+    right: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+    zIndex: 10,
+  },
+
   // Selected place banner
   selectedBanner: {
     position: "absolute",
@@ -1231,6 +1318,7 @@ const styles = StyleSheet.create({
   stopInfo: { flex: 1, gap: 1, overflow: "hidden" },
   stopTitle: { fontSize: 14, fontFamily: "Inter_500Medium" },
   stopBlockCount: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  stopLocationRef: { fontSize: 11, fontFamily: "Inter_400Regular", letterSpacing: 0.1 },
   stopActions: {
     flexDirection: "row",
     alignItems: "center",
@@ -1341,6 +1429,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
+  },
+  panelLocationRefInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    marginTop: 6,
+    opacity: 0.85,
   },
   panelScroll: { flexShrink: 1 },
   panelActions: { flexDirection: "row", gap: 10 },

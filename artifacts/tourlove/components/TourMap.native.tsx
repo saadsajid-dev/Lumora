@@ -72,10 +72,10 @@ export default function TourMap({
         style={StyleSheet.absoluteFill}
         initialRegion={
           initialRegion ?? {
-            latitude: 37.7749,
-            longitude: -122.4194,
-            latitudeDelta: 0.05,
-            longitudeDelta: 0.05,
+            latitude: 20,
+            longitude: 0,
+            latitudeDelta: 120,
+            longitudeDelta: 120,
           }
         }
         showsUserLocation
