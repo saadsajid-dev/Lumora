@@ -213,6 +213,13 @@ function AudioPlayer({ url }: { url: string }) {
     await s.playAsync().catch(() => {});
   }
 
+  async function skip(deltaMs: number) {
+    const s = soundRef.current;
+    if (!s || isLoading) return;
+    const target = Math.max(0, Math.min(positionMs + deltaMs, durationMs > 0 ? durationMs : positionMs));
+    await s.setPositionAsync(target).catch(() => {});
+  }
+
   async function handleSeek(locationX: number) {
     const s = soundRef.current;
     if (!s || !durationMs || barWidth.current === 0) return;
@@ -270,15 +277,23 @@ function AudioPlayer({ url }: { url: string }) {
 
       {/* Controls */}
       <View style={styles.audioControls}>
-        <TouchableOpacity onPress={handleRestart} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Feather name="rotate-ccw" size={18} color="rgba(232,72,85,0.5)" />
+        <TouchableOpacity onPress={() => skip(-15000)} hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}>
+          <View style={styles.skipWrap}>
+            <Feather name="rotate-ccw" size={15} color="rgba(232,72,85,0.65)" />
+            <Text style={styles.skipLabel}>15</Text>
+          </View>
         </TouchableOpacity>
         <TouchableOpacity style={styles.playPauseBtn} onPress={togglePlay} disabled={isLoading}>
           {isLoading
             ? <ActivityIndicator color="#fff" size="small" />
             : <Feather name={isPlaying ? "pause" : "play"} size={20} color="#fff" />}
         </TouchableOpacity>
-        <View style={{ width: 42 }} />
+        <TouchableOpacity onPress={() => skip(15000)} hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}>
+          <View style={styles.skipWrap}>
+            <Text style={styles.skipLabel}>15</Text>
+            <Feather name="rotate-cw" size={15} color="rgba(232,72,85,0.65)" />
+          </View>
+        </TouchableOpacity>
       </View>
 
       {errorMsg && <Text style={styles.audioError}>{errorMsg}</Text>}
@@ -486,18 +501,18 @@ export default function NavigateScreen() {
 
   async function handleSaveImage() {
     setGeneratingImage(true);
-    // Allow scrapbook to fully render + load network images
-    await new Promise((r) => setTimeout(r, 3200));
+    // Give extra time for network images (polaroids) to fully decode — especially with many stops
+    await new Promise((r) => setTimeout(r, 5500));
     try {
       const uri = await captureRef(scrapbookRef, {
-        format: "png",
-        quality: 0.92,
+        format: "jpg",
+        quality: 0.82,
         result: "tmpfile",
       });
       await Sharing.shareAsync(uri, {
-        mimeType: "image/png",
+        mimeType: "image/jpeg",
         dialogTitle: `${receivedTour!.title} — Scrapbook`,
-        UTI: "public.png",
+        UTI: "public.jpeg",
       });
     } catch {
       Alert.alert("Error", "Could not create your scrapbook image. Please try again.");
@@ -1151,6 +1166,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
   },
+  skipWrap: { flexDirection: "row", alignItems: "center", gap: 3 },
+  skipLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "rgba(232,72,85,0.65)" },
   audioError: { fontSize: 13, color: "#E84855", textAlign: "center" },
 
   // Video

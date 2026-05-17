@@ -657,14 +657,14 @@ export function CameraImmersionView({
           MEMORIES
       ══════════════════════════════════════════ */}
       {phase === "memories" && currentGroup && (
-        <>
+        <View style={[StyleSheet.absoluteFill, styles.memContainer]}>
           {/* Stop title */}
           <View style={[styles.memTopInfo, { paddingTop: paddingTop + 66 }]} pointerEvents="none">
             <Text style={styles.memEyebrow}>✦  MEMORY {waypointIndex + 1} OF {totalWaypoints}</Text>
             <Text style={styles.memTitle} numberOfLines={2}>{destinationTitle}</Text>
           </View>
 
-          {/* Memory card — keyed by waypointIndex+groupIdx to guarantee fresh mount */}
+          {/* Memory card — fills flex space, anchored to bottom of flex column */}
           <View style={styles.memCardArea}>
             {currentGroup.kind === "text" && (
               <TextMemoryCard
@@ -681,13 +681,13 @@ export function CameraImmersionView({
             )}
             {currentGroup.kind === "audio" && currentGroup.block.url && (
               <AudioMemoryCard
-                key={`a-${waypointIndex}-${groupIdx}`}
+                key={`a-${waypointIndex}`}
                 url={getMediaServingUrl(currentGroup.block.url)}
               />
             )}
             {currentGroup.kind === "video" && currentGroup.block.url && (
               <VideoMemoryCard
-                key={`v-${waypointIndex}-${groupIdx}`}
+                key={`v-${waypointIndex}`}
                 url={getMediaServingUrl(currentGroup.block.url)}
               />
             )}
@@ -757,7 +757,7 @@ export function CameraImmersionView({
               </View>
             </View>
           </View>
-        </>
+        </View>
       )}
     </View>
   );
@@ -814,11 +814,12 @@ const styles = StyleSheet.create({
   unlockSub: { fontSize: 15, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.58)", letterSpacing: 0.3 },
 
   // ── MEMORIES ──
-  memTopInfo: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingHorizontal: 28, gap: 5, zIndex: 3 },
+  memContainer: { flexDirection: "column", zIndex: 3 },
+  memTopInfo: { alignItems: "center", paddingHorizontal: 28, gap: 5 },
   memEyebrow: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: CORAL, letterSpacing: 2.5 },
   memTitle: { fontSize: 24, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center", letterSpacing: -0.2, textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
 
-  memCardArea: { position: "absolute", top: SH * 0.3, left: 0, right: 0, paddingHorizontal: 16, zIndex: 3 },
+  memCardArea: { flex: 1, justifyContent: "flex-end", paddingHorizontal: 16, paddingBottom: 12 },
 
   // Text card
   textCard: { backgroundColor: "rgba(8,3,6,0.80)", borderRadius: 24, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 22, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.14)", maxHeight: SH * 0.40, overflow: "hidden" },
@@ -857,7 +858,7 @@ const styles = StyleSheet.create({
   videoLoaderText: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.45)" },
 
   // Memories bottom
-  memBottom: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, zIndex: 4 },
+  memBottom: { paddingHorizontal: 16 },
   memBottomRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   memMapWrap: { width: 100, height: 76, borderRadius: 14, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.25)", flexShrink: 0 },
   memMap: { flex: 1 },

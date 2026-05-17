@@ -1,0 +1,145 @@
+The app direction is now correct, but the media system needs major stabilization and optimization for larger real-world usage.
+
+I tested with:
+- first stop: 98.5 MB video
+- second stop: 11.8 MB video
+
+RESULTS:
+- small video works smoothly
+- large video becomes unstable:
+  - slow loading
+  - playback stutter
+  - audio/video desync
+  - seeking lag
+  - freezes during replay
+  - buffering problems
+
+This confirms the app currently handles lightweight media but is not yet optimized for larger uploads.
+
+PRIORITY FIXES:
+
+1. LARGE VIDEO OPTIMIZATION (HIGHEST PRIORITY)
+
+The app needs better support for large uploaded videos.
+
+Required improvements:
+- smarter buffering
+- video preloading
+- adaptive loading strategy
+- playback caching
+- smoother seeking
+- preserve sync between audio/video
+- avoid restarting playback engine unnecessarily
+- optimize video rendering inside overlays
+- improve replay handling
+- reduce memory spikes
+
+Please investigate:
+- whether the current video player reloads entire files during seek/replay
+- whether videos are being unnecessarily remounted
+- whether overlay transitions recreate the player
+- whether video buffering strategy is incorrect
+
+2. MEDIA PLAYER STABILITY
+
+Current issue:
+Large media causes:
+- lag
+- freezes
+- desync
+- UI instability
+
+Please optimize:
+- async media lifecycle
+- playback persistence
+- component mounting/unmounting
+- caching strategy
+- memory usage
+- overlay rendering performance
+
+3. SCRAPBOOK IMAGE GENERATION FAILURE
+
+Current behavior:
+- PDF generation still works
+- scrapbook IMAGE generation fails with:
+  "Could not create your scrapbook image"
+
+This likely means:
+- canvas/render memory limit
+- image composition overflow
+- export size issue
+- too many large assets
+- rendering timeout
+
+Please:
+- diagnose the actual failure point
+- optimize image composition rendering
+- support scrapbook generation even with many uploads
+- reduce memory spikes during image export
+- use progressive/lazy asset composition if needed
+
+IMPORTANT:
+The scrapbook image export is now one of the core emotional features of Lumora.
+It must remain stable even for larger memories.
+
+4. AUDIO PLAYER UX
+
+Audio is now working well.
+
+IMPORTANT:
+The audio player in camera overlay mode feels MUCH better than the one in standard view.
+
+Please:
+- reuse/adapt the camera overlay audio UI for standard view as well
+- unify the audio experience across the app
+- preserve:
+  - draggable scrubber
+  - smooth seeking
+  - modern interaction feel
+
+5. CAMERA OVERLAY LAYOUT BREAKING AFTER ERROR
+
+Current behavior:
+After scrapbook image generation failed and the experience restarted:
+- memory/media overlay positions broke
+- overlays shifted far above the visible screen
+- only partial content became visible
+- navigation buttons stayed correctly positioned
+
+This suggests:
+- corrupted overlay layout state
+- broken transform/translate values
+- stale animation state
+- invalid overlay offset restoration
+- failed cleanup/reset after exception
+
+Please:
+- properly reset overlay layout state after failures/restarts
+- prevent stale transforms from persisting
+- ensure overlay positioning recalculates safely after errors
+
+6. IMPORTANT PRODUCT DIRECTION
+
+Do NOT simplify the experience.
+
+The current direction is correct:
+- immersive camera storytelling
+- scrapbook memoirs
+- layered emotional memories
+- cinematic overlays
+
+The app now needs:
+- optimization
+- stabilization
+- media scalability
+- rendering robustness
+
+rather than architectural redesign.
+
+Focus heavily on:
+- large media stability
+- playback smoothness
+- export reliability
+- overlay resilience
+- immersive performance
+- polished emotional UX
