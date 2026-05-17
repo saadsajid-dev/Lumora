@@ -425,10 +425,19 @@ export default function NavigateScreen() {
     }
   }, [receivedTour]);
 
-  // Load / unload the background soundtrack
+  // Load / unload the background soundtrack.
+  // Built-in tracks store a full https:// URL; uploaded files store an objectPath (/objects/...).
   useEffect(() => {
-    const url = receivedTour?.soundtrackUrl;
-    if (url) setSoundtrackUrl(getMediaServingUrl(url));
+    const raw = receivedTour?.soundtrackUrl;
+    if (raw) {
+      const playUrl = (raw.startsWith("http://") || raw.startsWith("https://"))
+        ? raw
+        : getMediaServingUrl(raw);
+      console.log(`[navigate] soundtrack url resolved: "${playUrl.slice(0, 80)}..."`);
+      setSoundtrackUrl(playUrl);
+    } else {
+      setSoundtrackUrl(null);
+    }
     return () => { setSoundtrackUrl(null); };
   }, [receivedTour?.soundtrackUrl]);
 
