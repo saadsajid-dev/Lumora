@@ -738,6 +738,7 @@ export default function NavigateScreen() {
           heading={heading}
           distance={distance}
           destinationTitle={currentWaypoint.title}
+          locationRef={currentWaypoint.locationRef ?? undefined}
           isNearby={isNearby}
           onArrived={handleArrived}
           isArrived={navState === "revealed"}
@@ -863,14 +864,20 @@ export default function NavigateScreen() {
             <Text style={[styles.headingLabel, { color: colors.mutedForeground }]}>
               HEADING TO
             </Text>
-            <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
-              {currentWaypoint.title}
-            </Text>
             {currentWaypoint.locationRef ? (
-              <Text style={[styles.locationRefLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
-                {currentWaypoint.locationRef}
+              <>
+                <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
+                  {currentWaypoint.locationRef}
+                </Text>
+                <Text style={[styles.locationRefLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
+                  {currentWaypoint.title}
+                </Text>
+              </>
+            ) : (
+              <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
+                {currentWaypoint.title}
               </Text>
-            ) : null}
+            )}
             {distance !== null && (
               <View style={[styles.distancePill, { backgroundColor: colors.secondary }]}>
                 <Feather name="navigation" size={12} color={colors.primary} />

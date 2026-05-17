@@ -1,0 +1,182 @@
+The map/location direction is improving well, but the navigation experience still lacks enough real-world orientation confidence and interaction quality.
+
+Current issues:
+
+1. The creator-defined geographical reference name is NOT appearing in camera immersion mode.
+2. The map snippet is static/non-interactive.
+3. The navigation hierarchy between emotional name vs geographical reference feels reversed.
+4. The map preview is too zoomed out and lacks nearby contextual clarity.
+
+IMPORTANT:
+The navigation experience should help the receiver feel:
+- emotionally guided
+- spatially confident
+- naturally oriented
+
+NOT:
+- confused about where exactly to go.
+
+────────────────────
+1. FIX GEOGRAPHICAL REFERENCE VISIBILITY IN CAMERA VIEW
+────────────────────
+
+Current behavior:
+The creator-defined geographical reference name only appears in standard navigation view.
+
+It does NOT appear in camera immersion mode.
+
+This is incorrect.
+
+The geographical reference should appear consistently in:
+- standard navigation
+- camera immersion navigation
+- preview mode
+
+The receiver should always understand:
+WHERE they are heading.
+
+────────────────────
+2. REVERSE THE NAVIGATION LABEL HIERARCHY
+────────────────────
+
+Current behavior:
+“Heading to” displays the emotional stop name.
+
+Example:
+Heading to
+First stop
+Home
+
+This feels reversed.
+
+NEW STRUCTURE:
+
+Heading to
+Home
+First stop
+
+Where:
+- “Home” = geographical reference (“Where” field)
+- “First stop” = emotional memory title
+
+RATIONALE:
+The geographical reference should guide orientation first.
+The emotional title should support emotional storytelling second.
+
+IMPORTANT:
+Do NOT rename the emotional stop field as “Emotional Name”.
+
+Instead:
+use something elegant/simple like:
+- Name
+- Memory Name
+- Stop Name
+
+The geographical field should explicitly be:
+- “Where”
+
+────────────────────
+3. MAKE THE MAP INTERACTIVE
+────────────────────
+
+Current map behavior:
+- static image/snippet
+- cannot zoom
+- cannot pan
+- lacks exploration capability
+
+NEW REQUIREMENTS:
+
+The map in BOTH:
+- standard navigation view
+- camera immersion navigation view
+
+should become:
+- interactive
+- pannable
+- zoomable
+- dynamically rendered
+
+The receiver should be able to:
+- pinch zoom
+- move the map
+- inspect nearby streets/landmarks
+- orient themselves confidently
+
+This should behave more like:
+- Apple Maps mini-view
+- Google Maps embedded navigation card
+
+NOT:
+- a screenshot/snippet
+
+────────────────────
+4. IMPROVE MAP ZOOM + LOCATION CONTEXT
+────────────────────
+
+Current issue:
+The map is too zoomed out.
+
+Requirements:
+- automatically zoom closer to the actual stop
+- show nearby street/place labels
+- improve immediate spatial understanding
+- make the destination feel clearer
+
+The map should help users immediately understand:
+“Ah, THAT exact place.”
+
+────────────────────
+5. PRESERVE CINEMATIC IMMERSION
+────────────────────
+
+Even though the map becomes interactive:
+preserve:
+- elegant UI
+- cinematic softness
+- emotional visual identity
+- premium layout
+
+The map should still feel:
+- emotionally integrated
+- aesthetically calm
+- immersive
+
+NOT:
+- cluttered navigation software
+
+────────────────────
+6. CAMERA IMMERSION CONSISTENCY
+────────────────────
+
+Camera immersion mode should preserve:
+- geographical reference name
+- emotional stop name
+- interactive map
+- destination context
+- navigation confidence
+
+The camera view should feel:
+- spatially intelligent
+- immersive
+- emotionally guided
+
+────────────────────
+7. Preserve all existing systems:
+────────────────────
+
+- soundtrack
+- overlays
+- scrapbook generation
+- preview mode
+- authentication
+- editing
+- memory libraries
+- navigation flow
+
+Focus heavily on:
+- orientation confidence
+- real-world clarity
+- navigation immersion
+- emotional geography
+- cinematic location guidance

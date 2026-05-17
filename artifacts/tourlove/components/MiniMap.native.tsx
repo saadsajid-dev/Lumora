@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
-import MapView, { Circle, Marker } from "react-native-maps";
+import MapView, { Marker } from "react-native-maps";
 
 interface Props {
   currentPos: { lat: number; lng: number } | null;
@@ -9,53 +9,39 @@ interface Props {
 }
 
 export default function MiniMap({ currentPos, target, style }: Props) {
-  const latDelta = currentPos
-    ? Math.abs(currentPos.lat - target.latitude) * 2.8 + 0.004
-    : 0.006;
-  const lngDelta = currentPos
-    ? Math.abs(currentPos.lng - target.longitude) * 2.8 + 0.004
-    : 0.006;
+  const CLOSE_DELTA = 0.005;
 
-  const centerLat = currentPos
-    ? (currentPos.lat + target.latitude) / 2
-    : target.latitude;
-  const centerLng = currentPos
-    ? (currentPos.lng + target.longitude) / 2
-    : target.longitude;
+  const distLat = currentPos ? Math.abs(currentPos.lat - target.latitude) : 0;
+  const distLng = currentPos ? Math.abs(currentPos.lng - target.longitude) : 0;
+  const spanLat = Math.max(distLat * 1.6 + CLOSE_DELTA, CLOSE_DELTA);
+  const spanLng = Math.max(distLng * 1.6 + CLOSE_DELTA, CLOSE_DELTA);
 
   return (
     <View style={[styles.wrapper, style]}>
       <MapView
         style={styles.map}
         region={{
-          latitude: centerLat,
-          longitude: centerLng,
-          latitudeDelta: latDelta,
-          longitudeDelta: lngDelta,
+          latitude: target.latitude,
+          longitude: target.longitude,
+          latitudeDelta: spanLat,
+          longitudeDelta: spanLng,
         }}
-        scrollEnabled={false}
-        zoomEnabled={false}
+        scrollEnabled
+        zoomEnabled
         rotateEnabled={false}
         pitchEnabled={false}
-        showsUserLocation={false}
-        showsPointsOfInterest={false}
-        showsBuildings={false}
+        showsUserLocation
+        showsMyLocationButton={false}
+        showsPointsOfInterest
+        showsBuildings
         showsCompass={false}
         showsScale={false}
         showsTraffic={false}
       >
-        {currentPos && (
-          <Circle
-            center={{ latitude: currentPos.lat, longitude: currentPos.lng }}
-            radius={18}
-            fillColor="rgba(0, 122, 255, 0.35)"
-            strokeColor="#007AFF"
-            strokeWidth={2}
-          />
-        )}
         <Marker
           coordinate={{ latitude: target.latitude, longitude: target.longitude }}
           pinColor="#E84855"
+          tracksViewChanges={false}
         />
       </MapView>
     </View>

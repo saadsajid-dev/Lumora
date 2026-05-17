@@ -1034,7 +1034,7 @@ export default function WaypointsScreen() {
               backgroundColor: colors.background,
             },
           ]}
-          placeholder="Emotional name (e.g. Where it all started)"
+          placeholder="Name (e.g. Where it all started)"
           placeholderTextColor={colors.mutedForeground}
           value={currentPanelTitle}
           onChangeText={isEditStopMode ? setEditWaypointTitle : setWaypointTitle}
@@ -1050,7 +1050,7 @@ export default function WaypointsScreen() {
               backgroundColor: colors.background,
             },
           ]}
-          placeholder="Place reference (e.g. Sydney Opera House)"
+          placeholder="Where (e.g. Sydney Opera House)"
           placeholderTextColor={colors.border}
           value={isEditStopMode ? editWaypointLocationRef : pendingLocationRef}
           onChangeText={isEditStopMode ? setEditWaypointLocationRef : setPendingLocationRef}

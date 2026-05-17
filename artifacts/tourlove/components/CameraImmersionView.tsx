@@ -44,6 +44,7 @@ export interface Props {
   heading: number;
   distance: number | null;
   destinationTitle: string;
+  locationRef?: string;
   isNearby: boolean;
   onArrived: () => void;
   isArrived: boolean;
@@ -441,6 +442,7 @@ export function CameraImmersionView({
   heading,
   distance,
   destinationTitle,
+  locationRef,
   isNearby,
   onArrived,
   isArrived,
@@ -612,7 +614,14 @@ export function CameraImmersionView({
           {/* Destination label */}
           <View style={[styles.topCard, { paddingTop: paddingTop + 70 }]} pointerEvents="none">
             <Text style={styles.topEyebrow}>HEADING TO</Text>
-            <Text style={styles.topTitle} numberOfLines={2}>{destinationTitle}</Text>
+            {locationRef ? (
+              <>
+                <Text style={styles.topTitle} numberOfLines={2}>{locationRef}</Text>
+                <Text style={styles.topSubtitle} numberOfLines={1}>{destinationTitle}</Text>
+              </>
+            ) : (
+              <Text style={styles.topTitle} numberOfLines={2}>{destinationTitle}</Text>
+            )}
             {distance !== null && (
               <View style={styles.distPill}>
                 <Feather name="navigation" size={11} color={CORAL} />
@@ -684,6 +693,9 @@ export function CameraImmersionView({
           <View style={[styles.memTopInfo, { paddingTop: paddingTop + 66 }]} pointerEvents="none">
             <Text style={styles.memEyebrow}>✦  MEMORY {waypointIndex + 1} OF {totalWaypoints}</Text>
             <Text style={styles.memTitle} numberOfLines={2}>{destinationTitle}</Text>
+            {locationRef ? (
+              <Text style={styles.memLocationRef} numberOfLines={1}>{locationRef}</Text>
+            ) : null}
           </View>
 
           {/* Memory card — fills flex space, anchored to bottom of flex column */}
@@ -804,6 +816,7 @@ const styles = StyleSheet.create({
   topCard: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingHorizontal: 28, gap: 6, zIndex: 2 },
   topEyebrow: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.50)", letterSpacing: 2.5 },
   topTitle: { fontSize: 26, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center", textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10, letterSpacing: -0.2 },
+  topSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.60)", textAlign: "center", letterSpacing: 0.2, marginTop: 2 },
   distPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.2)", marginTop: 2 },
   distPillText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
@@ -840,6 +853,7 @@ const styles = StyleSheet.create({
   memTopInfo: { alignItems: "center", paddingHorizontal: 28, gap: 5 },
   memEyebrow: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: CORAL, letterSpacing: 2.5 },
   memTitle: { fontSize: 24, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center", letterSpacing: -0.2, textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
+  memLocationRef: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.55)", textAlign: "center", letterSpacing: 0.3, marginTop: 3 },
 
   memCardArea: { flex: 1, justifyContent: "flex-end", paddingHorizontal: 16, paddingBottom: 12 },
 
