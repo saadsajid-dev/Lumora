@@ -6,11 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./authResponse";
 export * from "./errorEnvelope";
 export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./libraryTour";
+export * from "./loginBody";
 export * from "./mediaAttachmentItem";
 export * from "./mediaAttachmentItemType";
+export * from "./receivedJourney";
+export * from "./receivedJourneyTour";
+export * from "./recordReceivedJourneyBody";
+export * from "./registerBody";
 export * from "./storyBlock";
 export * from "./storyBlockType";
 export * from "./tour";
@@ -18,6 +25,7 @@ export * from "./tourInput";
 export * from "./tourUpdate";
 export * from "./uploadUrlRequest";
 export * from "./uploadUrlResponse";
+export * from "./user";
 export * from "./waypoint";
 export * from "./waypointInput";
 export * from "./waypointInputMediaType";

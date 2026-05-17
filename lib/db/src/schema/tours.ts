@@ -7,6 +7,8 @@ export const toursTable = pgTable("tours", {
   code: text("code").notNull().unique(),
   title: text("title").notNull(),
   creatorName: text("creator_name").notNull(),
+  /** Nullable — allows anonymous (legacy) tours without a logged-in creator. */
+  creatorUserId: integer("creator_user_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   editCount: integer("edit_count").notNull().default(0),
   isLocked: boolean("is_locked").notNull().default(false),

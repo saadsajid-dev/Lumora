@@ -5,6 +5,48 @@
  * TourLove API
  * OpenAPI spec version: 0.1.0
  */
+export interface User {
+  id: number;
+  email: string;
+  displayName: string;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface LibraryTour {
+  id: number;
+  code: string;
+  title: string;
+  creatorName: string;
+  soundtrackUrl?: string | null;
+  createdAt: string;
+  editCount: number;
+  isLocked: boolean;
+  waypointCount: number;
+}
+
+export type ReceivedJourneyTour = {
+  id: number;
+  code: string;
+  title: string;
+  creatorName: string;
+  soundtrackUrl?: string | null;
+  createdAt: string;
+};
+
+export interface ReceivedJourney {
+  id: number;
+  tourId: number;
+  receivedAt: string;
+  completedAt?: string | null;
+  isCompleted: boolean;
+  tour: ReceivedJourneyTour;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -157,3 +199,20 @@ export interface UploadUrlResponse {
   objectPath: string;
   metadata?: UploadUrlRequest;
 }
+
+export type RegisterBody = {
+  email: string;
+  /** @minLength 8 */
+  password: string;
+  /** @minLength 1 */
+  displayName: string;
+};
+
+export type LoginBody = {
+  email: string;
+  password: string;
+};
+
+export type RecordReceivedJourneyBody = {
+  isCompleted?: boolean;
+};

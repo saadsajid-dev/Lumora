@@ -10,11 +10,159 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: library
+    description: User memory library
   - name: tours
     description: Tour operations
   - name: storage
     description: Object storage upload and serving endpoints
 paths:
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                displayName:
+                  type: string
+                  minLength: 1
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Sign in to an existing account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /library/created:
+    get:
+      operationId: getLibraryCreated
+      tags: [library]
+      summary: Get memories created by the current user
+      responses:
+        "200":
+          description: Created memories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LibraryTour"
+  /library/received:
+    get:
+      operationId: getLibraryReceived
+      tags: [library]
+      summary: Get journeys received by the current user
+      responses:
+        "200":
+          description: Received journeys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReceivedJourney"
+  /library/received/{tourId}:
+    post:
+      operationId: recordReceivedJourney
+      tags: [library]
+      summary: Record or update a received journey
+      parameters:
+        - name: tourId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isCompleted:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceivedJourney"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceivedJourney"
   /healthz:
     get:
       operationId: healthCheck
@@ -347,6 +495,86 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
 components:
   schemas:
+    User:
+      type: object
+      required: [id, email, displayName, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+    LibraryTour:
+      type: object
+      required: [id, code, title, creatorName, createdAt, editCount, isLocked, waypointCount]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        creatorName:
+          type: string
+        soundtrackUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        editCount:
+          type: integer
+        isLocked:
+          type: boolean
+        waypointCount:
+          type: integer
+    ReceivedJourney:
+      type: object
+      required: [id, tourId, receivedAt, isCompleted, tour]
+      properties:
+        id:
+          type: integer
+        tourId:
+          type: integer
+        receivedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        isCompleted:
+          type: boolean
+        tour:
+          type: object
+          required: [id, code, title, creatorName, createdAt]
+          properties:
+            id:
+              type: integer
+            code:
+              type: string
+            title:
+              type: string
+            creatorName:
+              type: string
+            soundtrackUrl:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
     HealthStatus:
       type: object
       properties:

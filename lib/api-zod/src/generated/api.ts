@@ -8,6 +8,112 @@
 import * as zod from "zod";
 
 /**
+ * @summary Create a new account
+ */
+export const registerBodyPasswordMin = 8;
+
+export const RegisterBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string().min(registerBodyPasswordMin),
+  displayName: zod.string().min(1),
+});
+
+/**
+ * @summary Sign in to an existing account
+ */
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  token: zod.string(),
+  user: zod.object({
+    id: zod.number(),
+    email: zod.string(),
+    displayName: zod.string(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
+ * @summary Get current user profile
+ */
+export const GetMeResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  displayName: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get memories created by the current user
+ */
+export const GetLibraryCreatedResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
+  waypointCount: zod.number(),
+});
+export const GetLibraryCreatedResponse = zod.array(
+  GetLibraryCreatedResponseItem,
+);
+
+/**
+ * @summary Get journeys received by the current user
+ */
+export const GetLibraryReceivedResponseItem = zod.object({
+  id: zod.number(),
+  tourId: zod.number(),
+  receivedAt: zod.coerce.date(),
+  completedAt: zod.coerce.date().nullish(),
+  isCompleted: zod.boolean(),
+  tour: zod.object({
+    id: zod.number(),
+    code: zod.string(),
+    title: zod.string(),
+    creatorName: zod.string(),
+    soundtrackUrl: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+export const GetLibraryReceivedResponse = zod.array(
+  GetLibraryReceivedResponseItem,
+);
+
+/**
+ * @summary Record or update a received journey
+ */
+export const RecordReceivedJourneyParams = zod.object({
+  tourId: zod.coerce.number(),
+});
+
+export const RecordReceivedJourneyBody = zod.object({
+  isCompleted: zod.boolean().optional(),
+});
+
+export const RecordReceivedJourneyResponse = zod.object({
+  id: zod.number(),
+  tourId: zod.number(),
+  receivedAt: zod.coerce.date(),
+  completedAt: zod.coerce.date().nullish(),
+  isCompleted: zod.boolean(),
+  tour: zod.object({
+    id: zod.number(),
+    code: zod.string(),
+    title: zod.string(),
+    creatorName: zod.string(),
+    soundtrackUrl: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

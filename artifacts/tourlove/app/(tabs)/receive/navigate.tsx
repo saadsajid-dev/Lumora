@@ -24,8 +24,9 @@ import {
 import { captureRef } from "react-native-view-shot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Audio, Video, ResizeMode } from "expo-av";
-import { useLockTour } from "@workspace/api-client-react";
+import { useLockTour, useRecordReceivedJourney } from "@workspace/api-client-react";
 import type { Waypoint } from "@workspace/api-client-react";
+import { useAuth } from "@/context/AuthContext";
 
 import { CompassArrow } from "@/components/CompassArrow";
 import { CameraImmersionView } from "@/components/CameraImmersionView";
@@ -415,7 +416,10 @@ export default function NavigateScreen() {
   const { receivedTour } = useTour();
 
   const lockTour = useLockTour();
+  const recordReceived = useRecordReceivedJourney();
   const hasLockedRef = useRef(false);
+  const hasRecordedRef = useRef(false);
+  const { token } = useAuth();
   const { setSoundtrackUrl } = useSoundtrack();
 
   useEffect(() => {
@@ -423,7 +427,12 @@ export default function NavigateScreen() {
       hasLockedRef.current = true;
       lockTour.mutate({ id: receivedTour.id });
     }
-  }, [receivedTour]);
+    // Record that this user received/started the journey (only when authenticated)
+    if (receivedTour?.id && token && !hasRecordedRef.current) {
+      hasRecordedRef.current = true;
+      recordReceived.mutate({ tourId: receivedTour.id, data: { isCompleted: false } });
+    }
+  }, [receivedTour, token]);
 
   // Load / unload the background soundtrack.
   // Built-in tracks store a full https:// URL; uploaded files store an objectPath (/objects/...).
@@ -700,6 +709,10 @@ export default function NavigateScreen() {
     if (isLastWaypoint) {
       setIsComplete(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // Mark the journey as completed in the library
+      if (receivedTour?.id && token) {
+        recordReceived.mutate({ tourId: receivedTour.id, data: { isCompleted: true } });
+      }
     } else {
       setWaypointIndex((i) => i + 1);
       setNavState("navigating");

@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, asc, count } from "drizzle-orm";
+import { optionalAuth } from "../middleware/requireAuth";
 import { db, toursTable, waypointsTable } from "@workspace/db";
 import {
   CreateTourBody,
@@ -94,7 +95,7 @@ async function getTourWithWaypoints(tourId: number) {
 
 // ─── Tours ────────────────────────────────────────────────────────────────────
 
-router.post("/tours", async (req, res): Promise<void> => {
+router.post("/tours", optionalAuth, async (req, res): Promise<void> => {
   const parsed = CreateTourBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -115,7 +116,7 @@ router.post("/tours", async (req, res): Promise<void> => {
 
   const [tour] = await db
     .insert(toursTable)
-    .values({ ...parsed.data, code })
+    .values({ ...parsed.data, code, creatorUserId: req.user?.id ?? null })
     .returning();
 
   res.status(201).json({ ...tour, waypoints: [] });

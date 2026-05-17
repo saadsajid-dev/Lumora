@@ -1,0 +1,163 @@
+Lumora now needs a full user account and memory library system.
+
+IMPORTANT:
+The current landing flow and emotional identity should be preserved.
+
+Current landing page:
+- Create a Memory
+- Discover a Memory
+
+I like this direction.
+
+NEW FLOW REQUIREMENTS:
+
+1. Before reaching the current landing page:
+show an authentication screen.
+
+Users should be able to:
+- Create Account
+- Log In
+- Continue returning sessions
+
+2. Authentication should feel:
+- elegant
+- emotional
+- minimal
+- premium
+- modern
+
+NOT:
+- corporate
+- enterprise dashboard-like
+
+3. Add full account support.
+
+Users should have:
+- account creation
+- login
+- logout
+- persistent sessions
+- account identity tied to memories
+
+4. After login:
+users reach the current Lumora landing experience.
+
+Preserve:
+- Create a Memory
+- Discover a Memory
+
+But evolve the flow to include the user’s memory library naturally.
+
+5. MEMORY LIBRARY SYSTEM
+
+Users should have access to:
+- memories/tours they CREATED
+- memories/tours they RECEIVED or EXPERIENCED
+
+I do NOT want a boring file-manager/dashboard feeling.
+
+I want Replit to thoughtfully design a modern emotional memory-library experience that fits Lumora’s aesthetic and storytelling direction.
+
+Use your best UX judgment for:
+- layout
+- grouping
+- navigation structure
+- visual hierarchy
+
+6. CREATED MEMORIES
+
+For created memories:
+show:
+- title
+- cover image
+- soundtrack if applicable
+- stop count
+- created date
+- edit status
+- whether memory has been experienced yet
+- edits remaining
+
+Allow:
+- continue editing
+- share code access
+- regenerate scrapbook
+- preview memory
+
+7. RECEIVED / EXPERIENCED MEMORIES
+
+For memories experienced by the user:
+show:
+- memory title
+- creator name if available
+- cover image
+- completion status
+- completed date
+- scrapbook access
+- replay experience if allowed
+
+These should feel:
+- sentimental
+- collectible
+- emotionally meaningful
+
+NOT:
+- transactional
+- database rows
+
+8. Preserve current emotional identity.
+
+The app should still feel:
+- cinematic
+- intimate
+- memory-focused
+- immersive
+- scrapbook-inspired
+
+NOT:
+- social media feed
+- productivity app
+- admin panel
+
+9. TECHNICAL REQUIREMENTS
+
+Add:
+- proper user model
+- authentication backend
+- secure session handling
+- ownership relationships
+- received-memory tracking
+- memory library queries
+
+Ensure:
+- creators only edit their own memories
+- received memories persist in the receiver’s account
+- replay/history tracking works properly
+
+10. IMPORTANT UX DIRECTION
+
+The memory library should feel like:
+- a collection of emotional journeys
+- a personal scrapbook archive
+- cinematic memory shelves
+
+NOT:
+- plain cards in a CRUD dashboard
+
+Use:
+- elegant layouts
+- immersive thumbnails
+- emotional spacing
+- premium transitions
+- modern storytelling UI
+
+11. Preserve all existing functionality:
+- camera immersion
+- soundtrack system
+- scrapbook generation
+- media uploads
+- memory editing
+- navigation
+- memoir exports
+- sharing codes
+
+This is an evolution of the app into a complete emotional memory platform.
