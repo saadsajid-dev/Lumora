@@ -1,0 +1,98 @@
+The soundtrack system architecture is now working, but two critical creator-facing features are missing/broken:
+
+1. Uploading custom MP3 soundtrack files fails.
+2. There are no built-in ambient soundtrack choices yet.
+
+Please fix both properly.
+
+PART 1 — FIX CUSTOM MP3/AUDIO UPLOAD FAILURE
+
+Currently:
+- selecting/uploading MP3 soundtrack files fails
+- soundtrack does not get attached correctly
+
+Please diagnose the REAL root cause.
+
+Investigate:
+- file picker MIME types
+- uploadMedia handling for audio files
+- soundtrack upload API flow
+- object storage metadata
+- contentType handling
+- audio file size restrictions
+- MP3 compatibility
+- upload endpoint validation
+- soundtrack database field persistence
+- playback URL generation
+
+Add logging for:
+- picked file metadata
+- MIME type
+- file extension
+- upload request body
+- upload response
+- stored soundtrack URL
+- playback load errors
+
+Ensure support for:
+- .mp3
+- .m4a
+- .aac
+- .wav
+
+IMPORTANT:
+The soundtrack upload should work reliably exactly like media uploads already work.
+
+PART 2 — BUILT-IN AMBIENT SOUNDTRACK LIBRARY
+
+Add built-in soundtrack choices for creators.
+
+The creator should be able to either:
+1. Upload custom soundtrack
+OR
+2. Choose from built-in emotional ambient tracks
+
+Create a small built-in soundtrack library UI with categories like:
+- Emotional Piano
+- Nostalgic Guitar
+- Soft Cinematic
+- Rain Ambience
+- Sunset Drive
+- Dreamy Ambient
+- Soft Lo-Fi
+- Warm Memory
+
+Requirements:
+- visually elegant soundtrack selector
+- preview/play button
+- selectable soundtrack cards
+- modern emotional UI
+- preserve uploaded custom soundtrack option
+
+IMPORTANT:
+Use lightweight placeholder/sample ambient tracks for now if needed.
+The system architecture matters more than final soundtrack assets at this stage.
+
+PART 3 — UX IMPROVEMENTS
+
+1. Show currently selected soundtrack clearly.
+2. Allow soundtrack replacement/removal.
+3. Preserve soundtrack while editing memories.
+4. Preserve soundtrack in memoir exports metadata if applicable.
+
+PART 4 — IMMERSION QUALITY
+
+The soundtrack system should feel:
+- cinematic
+- emotional
+- subtle
+- premium
+- atmospheric
+
+NOT:
+- noisy
+- cluttered
+- overly technical
+
+The soundtrack selection process should feel like:
+choosing the emotional tone of the memory experience.
