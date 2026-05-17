@@ -1,13 +1,19 @@
 /**
- * Welcome — cinematic entry screen.
- * Shows the Lumora identity and lets users choose to sign in or create an account.
+ * Welcome — Lumora's permanent cinematic landing.
+ *
+ * Every time the app opens (unauthenticated), this poem plays.
+ * Three lines build meaning as they appear. When the user taps "Begin",
+ * the poem remains as atmosphere and the auth options rise to meet them.
+ *
+ * This is the emotional doorway into Lumora.
  */
-import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Dimensions,
   Platform,
   StyleSheet,
   Text,
@@ -16,136 +22,400 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function WelcomeScreen() {
-  const insets = useSafeAreaInsets();
-  const fadeAnim   = useRef(new Animated.Value(0)).current;
-  const slideAnim  = useRef(new Animated.Value(24)).current;
+const { width: SW } = Dimensions.get("window");
+const CORAL = "#E84855";
+
+// ─── Poem line (fades in + slides up, stays visible) ─────────────────────────
+
+function PoemLine({
+  text,
+  delay,
+  style,
+}: {
+  text: string;
+  delay: number;
+  style?: object;
+}) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const transY  = useRef(new Animated.Value(10)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim,  { toValue: 1, duration: 900, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 900, useNativeDriver: true }),
-    ]).start();
+    const t = setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(opacity, { toValue: 1, duration: 950, useNativeDriver: true }),
+        Animated.timing(transY,  { toValue: 0, duration: 950, useNativeDriver: true }),
+      ]).start();
+    }, delay);
+    return () => clearTimeout(t);
   }, []);
 
-  const pt = Platform.OS === "web" ? 80 : insets.top + 40;
-  const pb = Platform.OS === "web" ? 48 : insets.bottom + 32;
-
   return (
-    <LinearGradient
-      colors={["#0D0307", "#1C0812", "#2A1220"]}
-      style={[styles.gradient, { paddingTop: pt, paddingBottom: pb }]}
+    <Animated.Text
+      style={[
+        styles.poemLine,
+        style,
+        { opacity, transform: [{ translateY: transY }] },
+      ]}
     >
-      <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-        {/* Logo mark */}
-        <View style={styles.logoWrap}>
-          <View style={styles.logoMark}>
-            <Feather name="map-pin" size={30} color="#fff" />
-          </View>
-        </View>
-
-        {/* Brand */}
-        <Text style={styles.brand}>Lumora</Text>
-        <Text style={styles.tagline}>
-          Pin memories.{"\n"}Share the journey.{"\n"}Let them find you in the world.
-        </Text>
-
-        {/* Decorative line */}
-        <View style={styles.lineWrap}>
-          <View style={styles.line} />
-          <Text style={styles.lineText}>your story, placed in the world</Text>
-          <View style={styles.line} />
-        </View>
-
-        {/* CTAs */}
-        <View style={styles.ctas}>
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            onPress={() => router.push("/(auth)/register")}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.primaryBtnText}>Begin your journey</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.secondaryBtn}
-            onPress={() => router.push("/(auth)/login")}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.secondaryBtnText}>Sign in</Text>
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
-
-      {/* Bottom poetry */}
-      <Animated.Text style={[styles.poetry, { opacity: fadeAnim }]}>
-        Moments worth revisiting · Places that hold meaning
-      </Animated.Text>
-    </LinearGradient>
+      {text}
+    </Animated.Text>
   );
 }
 
+// ─── Screen ───────────────────────────────────────────────────────────────────
+
+export default function WelcomeScreen() {
+  const insets = useSafeAreaInsets();
+
+  // Phase: "poem" → "auth" after Begin is tapped
+  const [phase, setPhase] = useState<"poem" | "auth">("poem");
+
+  // Top brand
+  const sparkleFade = useRef(new Animated.Value(0)).current;
+  const eyebrowFade = useRef(new Animated.Value(0)).current;
+  const sparkleGlow = useRef(new Animated.Value(0.6)).current;
+
+  // CTA transitions
+  const beginFade = useRef(new Animated.Value(0)).current;
+  const authFade  = useRef(new Animated.Value(0)).current;
+  const authSlide = useRef(new Animated.Value(18)).current;
+  const skipFade  = useRef(new Animated.Value(0)).current;
+
+  // ── Entry animations ───────────────────────────────────────────────────────
+
+  useEffect(() => {
+    // Sparkle in
+    setTimeout(() => {
+      Animated.timing(sparkleFade, { toValue: 1, duration: 800, useNativeDriver: true }).start();
+    }, 300);
+
+    // Eyebrow
+    setTimeout(() => {
+      Animated.timing(eyebrowFade, { toValue: 1, duration: 700, useNativeDriver: true }).start();
+    }, 900);
+
+    // Sparkle glow loop
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(sparkleGlow, { toValue: 1,    duration: 1500, useNativeDriver: true }),
+        Animated.timing(sparkleGlow, { toValue: 0.55, duration: 1500, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+
+    // Begin button
+    setTimeout(() => {
+      Animated.timing(beginFade, { toValue: 1, duration: 700, useNativeDriver: true }).start();
+    }, 7800);
+
+    // Skip button
+    setTimeout(() => {
+      Animated.timing(skipFade, { toValue: 1, duration: 600, useNativeDriver: true }).start();
+    }, 2400);
+
+    return () => loop.stop();
+  }, []);
+
+  // ── Phase transition ───────────────────────────────────────────────────────
+
+  const revealAuth = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Animated.timing(beginFade, { toValue: 0, duration: 320, useNativeDriver: true }).start(() => {
+      setPhase("auth");
+      Animated.parallel([
+        Animated.timing(authFade,  { toValue: 1, duration: 480, useNativeDriver: true }),
+        Animated.spring(authSlide, { toValue: 0, tension: 90, friction: 12, useNativeDriver: true }),
+      ]).start();
+    });
+  }, []);
+
+  const handleSkip = useCallback(() => {
+    // Skip poem — reveal auth immediately
+    Animated.timing(beginFade, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => {
+      setPhase("auth");
+      Animated.parallel([
+        Animated.timing(authFade,  { toValue: 1, duration: 360, useNativeDriver: true }),
+        Animated.timing(authSlide, { toValue: 0, duration: 360, useNativeDriver: true }),
+      ]).start();
+    });
+  }, []);
+
+  const pt = Platform.OS === "web" ? 60 : insets.top + 12;
+  const pb = Platform.OS === "web" ? 48 : insets.bottom + 36;
+
+  return (
+    <View style={styles.root}>
+      <LinearGradient
+        colors={["#04020A", "#0E0618", "#160824", "#08031A"]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Ambient glow */}
+      <View style={styles.radialGlow} pointerEvents="none" />
+
+      {/* Skip button (poem phase only) */}
+      {phase === "poem" && (
+        <Animated.View style={[styles.skipWrap, { paddingTop: pt, opacity: skipFade }]}>
+          <TouchableOpacity
+            style={styles.skipBtn}
+            onPress={handleSkip}
+            hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+            activeOpacity={0.65}
+          >
+            <Text style={styles.skipText}>Skip</Text>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
+
+      {/* Main layout */}
+      <View style={[styles.layout, { paddingTop: pt + 32, paddingBottom: pb }]}>
+
+        {/* Brand mark */}
+        <View style={styles.brand}>
+          <Animated.Text
+            style={[
+              styles.sparkle,
+              { opacity: Animated.multiply(sparkleFade, sparkleGlow) },
+            ]}
+          >
+            ✦
+          </Animated.Text>
+          <Animated.Text style={[styles.eyebrow, { opacity: eyebrowFade }]}>
+            LUMORA
+          </Animated.Text>
+        </View>
+
+        {/* Poem */}
+        <View style={styles.poem}>
+          <PoemLine
+            text="Some places stay with you longer than the people in them."
+            delay={1500}
+            style={styles.line1}
+          />
+          <PoemLine
+            text="Lumora lets you leave a journey through those places — stops, stories, real moments — for someone you love to discover."
+            delay={3900}
+            style={styles.line2}
+          />
+          <PoemLine
+            text="Your first memory is waiting to be made."
+            delay={6300}
+            style={styles.line3}
+          />
+        </View>
+
+        {/* CTA area */}
+        <View style={styles.ctaArea}>
+          {/* Phase 1: Begin */}
+          {phase === "poem" && (
+            <Animated.View style={[styles.beginWrap, { opacity: beginFade }]}>
+              <TouchableOpacity
+                style={styles.beginBtn}
+                onPress={revealAuth}
+                activeOpacity={0.88}
+              >
+                <Text style={styles.beginText}>Begin</Text>
+              </TouchableOpacity>
+              <Text style={styles.beginHint}>✦ your story begins here</Text>
+            </Animated.View>
+          )}
+
+          {/* Phase 2: Auth options */}
+          {phase === "auth" && (
+            <Animated.View
+              style={[
+                styles.authWrap,
+                {
+                  opacity: authFade,
+                  transform: [{ translateY: authSlide }],
+                },
+              ]}
+            >
+              <TouchableOpacity
+                style={styles.registerBtn}
+                onPress={() => router.push("/(auth)/register")}
+                activeOpacity={0.88}
+              >
+                <Text style={styles.registerText}>Create an account</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.loginBtn}
+                onPress={() => router.push("/(auth)/login")}
+                activeOpacity={0.88}
+              >
+                <Text style={styles.loginText}>I already have an account</Text>
+              </TouchableOpacity>
+              <Text style={styles.authHint}>
+                Your memories stay private. Always.
+              </Text>
+            </Animated.View>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
-  gradient: { flex: 1, paddingHorizontal: 32 },
-  content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 0 },
-  logoWrap: { marginBottom: 20 },
-  logoMark: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
-    backgroundColor: "#E84855",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#E84855",
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
+  root: {
+    flex: 1,
+    backgroundColor: "#04020A",
   },
-  brand: {
-    fontSize: 48,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
-    letterSpacing: -1.5,
-    marginBottom: 16,
+  radialGlow: {
+    position: "absolute",
+    top: "28%",
+    left: SW / 2 - 150,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "rgba(232,72,85,0.045)",
   },
-  tagline: {
-    fontSize: 17,
+
+  skipWrap: {
+    position: "absolute",
+    top: 0,
+    right: 18,
+    zIndex: 10,
+  },
+  skipBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  skipText: {
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.55)",
-    textAlign: "center",
-    lineHeight: 26,
-    marginBottom: 40,
+    color: "rgba(255,255,255,0.28)",
+    letterSpacing: 0.4,
   },
-  lineWrap: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 48, width: "100%" },
-  line: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.12)" },
-  lineText: { fontSize: 10, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.28)", letterSpacing: 0.5 },
-  ctas: { width: "100%", gap: 12 },
-  primaryBtn: {
-    backgroundColor: "#E84855",
-    borderRadius: 16,
+
+  layout: {
+    flex: 1,
+    paddingHorizontal: 36,
+    gap: 0,
+  },
+
+  brand: {
+    alignItems: "center",
+    marginBottom: 48,
+  },
+  sparkle: {
+    fontSize: 44,
+    color: CORAL,
+    marginBottom: 10,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_700Bold",
+    color: "rgba(255,255,255,0.25)",
+    letterSpacing: 5.5,
+  },
+
+  poem: {
+    flex: 1,
+    justifyContent: "center",
+    gap: 24,
+    marginBottom: 32,
+  },
+  poemLine: {
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    lineHeight: 28,
+  },
+  line1: {
+    fontSize: 16,
+    fontStyle: "italic",
+    color: "rgba(255,255,255,0.48)",
+    lineHeight: 24,
+  },
+  line2: {
+    fontSize: 17,
+    color: "rgba(255,255,255,0.85)",
+    lineHeight: 28,
+  },
+  line3: {
+    fontSize: 16,
+    fontStyle: "italic",
+    color: "rgba(232,72,85,0.78)",
+    lineHeight: 24,
+  },
+
+  ctaArea: {
+    width: "100%",
+    minHeight: 140,
+  },
+
+  beginWrap: {
+    alignItems: "center",
+    gap: 14,
+  },
+  beginBtn: {
+    width: "100%",
+    backgroundColor: CORAL,
+    borderRadius: 18,
     paddingVertical: 18,
     alignItems: "center",
-    shadowColor: "#E84855",
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    shadowColor: CORAL,
+    shadowOpacity: 0.38,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 8,
   },
-  primaryBtnText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
-  secondaryBtn: {
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
+  beginText: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+    letterSpacing: -0.2,
   },
-  secondaryBtnText: { fontSize: 17, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.75)" },
-  poetry: {
+  beginHint: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.2)",
-    textAlign: "center",
+    color: "rgba(255,255,255,0.20)",
+    letterSpacing: 0.5,
+    fontStyle: "italic",
+  },
+
+  authWrap: {
+    gap: 12,
+    alignItems: "center",
+  },
+  registerBtn: {
+    width: "100%",
+    backgroundColor: CORAL,
+    borderRadius: 18,
+    paddingVertical: 18,
+    alignItems: "center",
+    shadowColor: CORAL,
+    shadowOpacity: 0.38,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 8,
+  },
+  registerText: {
+    fontSize: 17,
+    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
+    letterSpacing: -0.1,
+  },
+  loginBtn: {
+    width: "100%",
+    borderRadius: 18,
+    paddingVertical: 16,
+    alignItems: "center",
+    borderWidth: 0.8,
+    borderColor: "rgba(255,255,255,0.16)",
+  },
+  loginText: {
+    fontSize: 16,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.65)",
+  },
+  authHint: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.18)",
     letterSpacing: 0.3,
+    marginTop: 4,
   },
 });

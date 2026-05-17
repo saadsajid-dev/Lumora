@@ -22,8 +22,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TourProvider } from "@/context/TourContext";
 import { SoundtrackProvider } from "@/context/SoundtrackContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { GuideProvider, useGuide } from "@/context/GuideContext";
-import { OnboardingModal } from "@/components/OnboardingModal";
+import { GuideProvider } from "@/context/GuideContext";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
 
@@ -49,26 +48,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function OnboardingOverlay() {
-  const { token } = useAuth();
-  const { isOnboardingSeen, markOnboardingSeen } = useGuide();
-  return (
-    <OnboardingModal
-      visible={token !== null && isOnboardingSeen === false}
-      onDismiss={markOnboardingSeen}
-    />
-  );
-}
-
 function RootLayoutNav() {
   return (
-    <>
-      <Stack screenOptions={{ headerBackTitle: "Back" }}>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-      <OnboardingOverlay />
-    </>
+    <Stack screenOptions={{ headerBackTitle: "Back" }}>
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+    </Stack>
   );
 }
 

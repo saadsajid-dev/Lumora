@@ -1,0 +1,154 @@
+The onboarding and contextual guidance system direction is now emotionally correct and very close to the identity Lumora needs.
+
+The cinematic poem intro works beautifully and the contextual guide tone is excellent.
+
+However, there are a few important UX and structural refinements needed to make the system feel fully integrated into the app experience.
+
+────────────────────
+1. MOVE THE CINEMATIC INTRO TO THE TRUE LANDING PAGE
+────────────────────
+
+Current behavior:
+The cinematic intro only appears after first signup/login.
+
+I no longer want it to behave like first-time onboarding.
+
+Instead:
+I want this cinematic intro to become the permanent opening/landing experience of Lumora.
+
+NEW FLOW:
+
+App opens →
+cinematic emotional intro →
+user taps “Begin” →
+then transitions into:
+- Sign Up
+- Log In
+
+RATIONALE:
+The intro now feels strong enough to represent the emotional identity of Lumora itself.
+
+It should:
+- emotionally frame the experience
+- establish atmosphere immediately
+- communicate the product philosophy before authentication
+
+The intro should become:
+the emotional doorway into Lumora.
+
+────────────────────
+2. GUIDE ICON POSITIONING + LAYOUT COLLISIONS
+────────────────────
+
+Current issue:
+The coral guide icon overlaps existing UI in several flows.
+
+Examples:
+- overlaps “Add Stop” while creating journeys
+- overlaps bottom actions in navigation
+- overlaps camera immersion controls
+- overlaps buttons in standard view
+
+This breaks immersion and creates UX friction.
+
+IMPORTANT:
+I do NOT want a fixed “bottom-right always” solution anymore.
+
+Instead:
+I want the guide/help trigger system to become context-aware and layout-aware.
+
+Please intelligently analyze all existing screens and reposition/adapt the guide trigger dynamically so that:
+- it never blocks important actions
+- never overlaps critical buttons
+- never breaks cinematic layouts
+- always feels naturally integrated
+
+Potential directions:
+- adaptive placement
+- contextual anchoring
+- top corner in some screens
+- floating glass pill
+- inline subtle helper
+- dynamic safe-zone positioning
+
+I want Replit to determine the most elegant solution through analysis of the app’s existing layouts and interaction hierarchy.
+
+The guide should feel:
+- naturally placed
+- intentional
+- premium
+- integrated
+
+NOT:
+- floating utility widget pasted on top
+
+────────────────────
+3. SUBTLE DISCOVERY ANIMATION ON HOME SCREEN
+────────────────────
+
+If the cinematic intro becomes the permanent landing page,
+then users still need subtle reinforcement about where contextual help lives afterward.
+
+NEW REQUIREMENT:
+
+When users first arrive on the authenticated home screen:
+the coral guide/help element should perform:
+- a subtle
+- elegant
+- temporary
+attention animation
+
+Examples:
+- soft pulse
+- gentle glow
+- minimal motion cue
+- cinematic shimmer
+
+IMPORTANT:
+This should:
+- briefly draw attention
+- help users discover the help system naturally
+- then become calm and subtle afterward
+
+NOT:
+- distracting
+- repetitive
+- aggressive
+
+This animation should feel:
+- premium
+- cinematic
+- emotionally integrated
+
+The purpose is simply:
+to teach users where help/contextual guidance exists without explicit instruction.
+
+────────────────────
+4. IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+The onboarding/help system is no longer just onboarding.
+
+It is now part of Lumora’s emotional identity.
+
+The system should increasingly feel like:
+- a quiet emotional guide
+- a companion throughout the journey
+- cinematic contextual storytelling
+
+NOT:
+- support documentation
+- tutorials
+- onboarding software
+
+Preserve:
+- poetic writing tone
+- cinematic pacing
+- emotional atmosphere
+- contextual guidance philosophy
+
+while refining:
+- placement intelligence
+- structural integration
+- visual continuity
+- interaction subtlety

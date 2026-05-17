@@ -1,7 +1,9 @@
 /**
- * GuideContext — tracks onboarding state and exposes it app-wide.
- * Onboarding is shown once per device (after first login/register).
- * Storage uses the same SecureStore / localStorage pattern as AuthContext.
+ * GuideContext — tracks whether the guide icon discovery animation
+ * has been shown to this user (once per device install).
+ *
+ * The onboarding poem is now the permanent welcome screen — this context
+ * only manages the subtle home-screen discovery pulse for the ✦ guide icon.
  */
 import React, {
   createContext,
@@ -13,56 +15,56 @@ import React, {
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-const SEEN_KEY = "lumora_onboarding_v1";
+const DISCOVERED_KEY = "lumora_guide_discovered_v1";
 
-async function readSeen(): Promise<boolean> {
+async function readDiscovered(): Promise<boolean> {
   try {
-    if (Platform.OS === "web") return localStorage.getItem(SEEN_KEY) === "1";
-    return (await SecureStore.getItemAsync(SEEN_KEY)) === "1";
+    if (Platform.OS === "web") return localStorage.getItem(DISCOVERED_KEY) === "1";
+    return (await SecureStore.getItemAsync(DISCOVERED_KEY)) === "1";
   } catch {
     return false;
   }
 }
 
-async function writeSeen(): Promise<void> {
+async function writeDiscovered(): Promise<void> {
   try {
     if (Platform.OS === "web") {
-      localStorage.setItem(SEEN_KEY, "1");
+      localStorage.setItem(DISCOVERED_KEY, "1");
       return;
     }
-    await SecureStore.setItemAsync(SEEN_KEY, "1");
+    await SecureStore.setItemAsync(DISCOVERED_KEY, "1");
   } catch {}
 }
 
-// ─── Context interface ────────────────────────────────────────────────────────
+// ─── Context ──────────────────────────────────────────────────────────────────
 
 interface GuideContextValue {
   /** null while still reading from storage */
-  isOnboardingSeen: boolean | null;
-  markOnboardingSeen: () => void;
+  isGuideDiscovered: boolean | null;
+  markGuideDiscovered: () => void;
 }
 
 const GuideContext = createContext<GuideContextValue>({
-  isOnboardingSeen: null,
-  markOnboardingSeen: () => {},
+  isGuideDiscovered: null,
+  markGuideDiscovered: () => {},
 });
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 export function GuideProvider({ children }: { children: React.ReactNode }) {
-  const [isOnboardingSeen, setIsOnboardingSeen] = useState<boolean | null>(null);
+  const [isGuideDiscovered, setIsGuideDiscovered] = useState<boolean | null>(null);
 
   useEffect(() => {
-    readSeen().then((seen) => setIsOnboardingSeen(seen));
+    readDiscovered().then((v) => setIsGuideDiscovered(v));
   }, []);
 
-  const markOnboardingSeen = useCallback(() => {
-    setIsOnboardingSeen(true);
-    writeSeen();
+  const markGuideDiscovered = useCallback(() => {
+    setIsGuideDiscovered(true);
+    writeDiscovered();
   }, []);
 
   return (
-    <GuideContext.Provider value={{ isOnboardingSeen, markOnboardingSeen }}>
+    <GuideContext.Provider value={{ isGuideDiscovered, markGuideDiscovered }}>
       {children}
     </GuideContext.Provider>
   );
