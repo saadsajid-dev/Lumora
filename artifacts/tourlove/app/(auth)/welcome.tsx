@@ -188,17 +188,17 @@ export default function WelcomeScreen() {
         {/* Poem */}
         <View style={styles.poem}>
           <PoemLine
-            text="Some places stay with you longer than the people in them."
+            text="Some places hold more than maps can show."
             delay={1500}
             style={styles.line1}
           />
           <PoemLine
-            text="Lumora lets you leave a journey through those places — stops, stories, real moments — for someone you love to discover."
+            text="Leave a journey through the places that mattered. Real stops. Real moments. Stories for someone to discover, step by step, in the world where they happened."
             delay={3900}
             style={styles.line2}
           />
           <PoemLine
-            text="Your first memory is waiting to be made."
+            text="Memory is not where you keep it. It\u2019s where you left it."
             delay={6300}
             style={styles.line3}
           />
