@@ -1,0 +1,114 @@
+The new Preview Mode direction is correct, but the implementation currently feels too separate from the real receiver experience.
+
+I want Preview Mode to replicate the ACTUAL receiver journey almost exactly.
+
+CURRENT ISSUES:
+
+1. PREVIEW MODE TITLE OVERLAP
+
+The “Preview Mode” label/title currently overlaps the tour title because it is positioned at the top center.
+
+Please redesign this indicator so it:
+- does not block existing UI
+- feels subtle and premium
+- preserves immersion
+
+Possible directions:
+- small floating badge
+- subtle pill indicator
+- corner indicator
+- cinematic overlay label
+
+The preview indicator should feel:
+- elegant
+- minimal
+- non-intrusive
+
+NOT:
+- debug text
+- developer mode banner
+
+2. PREVIEW MODE SHOULD REPLICATE REAL RECEIVER NAVIGATION
+
+Current behavior:
+Preview jumps directly into the memories without properly replicating the navigation flow.
+
+This is incorrect.
+
+I want creators to experience:
+- the same receiver navigation flow
+- same pacing
+- same arrival/unlock structure
+- same emotional sequencing
+
+IMPORTANT DIFFERENCE:
+The creator should simply be ASSUMED to already be physically near each stop.
+
+Meaning:
+- preserve the navigation arrow screen
+- preserve mini map
+- preserve immersive flow
+- preserve “arrival” structure
+
+BUT:
+skip actual GPS validation/location restrictions.
+
+The creator should still feel like:
+they are progressing through the journey naturally.
+
+3. CAMERA IMMERSION MODE MUST EXIST IN PREVIEW TOO
+
+Current behavior:
+Preview only supports standard view.
+
+This breaks immersion consistency.
+
+I want Preview Mode to support:
+- standard view
+- camera immersion mode
+
+exactly like the receiver experience.
+
+The preview should feel almost identical to the real experience.
+
+4. PREVIEW MODE SHOULD MIRROR REAL RECEIVER STRUCTURE
+
+The creator preview should preserve:
+- navigation phase
+- arrival phase
+- memory unlock flow
+- soundtrack playback
+- camera overlays
+- scrapbook pacing
+- next/back memory controls
+- emotional sequencing
+
+The ONLY difference should be:
+- no real-world location validation required
+
+5. IMPORTANT UX DIRECTION
+
+Preview mode should feel like:
+- privately screening a memory film before sharing it
+- emotionally reviewing the experience
+- stepping through the final journey intentionally
+
+NOT:
+- testing mode
+- admin preview
+- simplified simulation
+
+6. Preserve all current functionality:
+- soundtrack system
+- overlays
+- camera immersion
+- scrapbook flow
+- media playback
+- navigation UI
+- editing system
+
+Focus heavily on:
+- consistency with receiver experience
+- emotional continuity
+- cinematic immersion
+- polished preview UX
