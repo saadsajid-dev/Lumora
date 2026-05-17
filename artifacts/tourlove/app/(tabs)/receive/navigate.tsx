@@ -38,6 +38,7 @@ import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
 import { ScrapbookMemoir } from "@/components/ScrapbookMemoir";
+import { RecapModal } from "@/components/RecapModal";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -457,6 +458,7 @@ export default function NavigateScreen() {
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");
   const [isComplete, setIsComplete] = useState(false);
+  const [showRecap, setShowRecap] = useState(false);
   const [generatingMemoir, setGeneratingMemoir] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
   const scrapbookRef = useRef<View>(null);
@@ -645,7 +647,21 @@ export default function NavigateScreen() {
         </View>
 
         <View style={styles.completeButtons}>
-          {/* Primary: Save as Image */}
+          {/* Cinematic recap — primary CTA */}
+          <TouchableOpacity
+            style={styles.recapButton}
+            onPress={() => setShowRecap(true)}
+            disabled={generatingImage || generatingMemoir}
+            activeOpacity={0.85}
+          >
+            <Feather name="film" size={18} color="#fff" />
+            <Text style={styles.recapButtonText}>Create Recap</Text>
+            <View style={styles.recapBadge}>
+              <Text style={styles.recapBadgeText}>✦ New</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Save as Image */}
           <TouchableOpacity
             style={styles.imageButton}
             onPress={handleSaveImage}
@@ -659,7 +675,7 @@ export default function NavigateScreen() {
             </View>
           </TouchableOpacity>
 
-          {/* Secondary: Save as PDF */}
+          {/* Save as PDF */}
           <TouchableOpacity
             style={styles.memoirButton}
             onPress={handleSaveMemoir}
@@ -684,6 +700,13 @@ export default function NavigateScreen() {
             <Text style={styles.doneText}>Back to Home</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Cinematic recap modal */}
+        <RecapModal
+          visible={showRecap}
+          onClose={() => setShowRecap(false)}
+          tour={receivedTour}
+        />
       </LinearGradient>
     );
   }
@@ -1310,6 +1333,45 @@ const styles = StyleSheet.create({
   },
   summaryWpCount: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.4)" },
   completeButtons: { gap: 10, marginTop: 8 },
+  // Cinematic recap button
+  recapButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    borderRadius: 18,
+    paddingVertical: 18,
+    backgroundColor: "#E84855",
+    shadowColor: "#E84855",
+    shadowOpacity: 0.50,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 7,
+    position: "relative",
+  },
+  recapButtonText: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+    letterSpacing: -0.3,
+  },
+  recapBadge: {
+    position: "absolute",
+    top: -6,
+    right: 14,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderWidth: 0.5,
+    borderColor: "rgba(255,255,255,0.4)",
+  },
+  recapBadgeText: {
+    fontSize: 10,
+    color: "#fff",
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
+  },
   // Primary export button — "Share as Image"
   imageButton: {
     flexDirection: "row",

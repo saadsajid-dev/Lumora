@@ -1,0 +1,287 @@
+I now want to build a new major Lumora feature:
+
+Cinematic Experience Recaps.
+
+IMPORTANT:
+This is NOT a literal screen recording feature.
+
+I do NOT want:
+- raw screen captures
+- full real-time recordings
+- walking footage replay
+- laggy exports
+
+Instead:
+I want Lumora to automatically generate a short cinematic vertical highlight video that recreates the immersive experience beautifully using the actual journey data.
+
+The recap should feel:
+- emotional
+- cinematic
+- immersive
+- social-media-ready
+- smooth
+- premium
+
+This recap video is meant for:
+- Instagram Reels
+- TikTok
+- Stories
+- sharing memories socially
+
+────────────────────
+CORE CONCEPT
+────────────────────
+
+The recap should be a HYBRID between:
+1. the actual Lumora immersive app experience
+AND
+2. cinematic memory storytelling
+
+Meaning:
+the generated recap should include:
+- stylized camera immersion moments
+- navigation moments
+- map transitions
+- uploaded memories
+- text memories
+- soundtrack
+- cinematic pacing
+
+IMPORTANT:
+Do NOT use actual live screen recordings.
+
+Instead:
+programmatically RECONSTRUCT the experience using the actual tour data.
+
+The replay should feel:
+- cleaner
+- smoother
+- more cinematic
+than a real recording.
+
+────────────────────
+VIDEO FORMAT
+────────────────────
+
+- vertical 9:16
+- optimized for phones/social media
+- exported as MP4
+- target length:
+  - minimum 10 seconds
+  - maximum 15 seconds
+
+The system should intelligently shorten or pace content.
+
+────────────────────
+EXPERIENCE FLOW
+────────────────────
+
+EXAMPLE FLOW:
+
+Scene 1:
+- cinematic intro
+- animated route/map
+- emotional title
+- creator attribution
+
+Example:
+“Saad left memories across Sydney.”
+
+Scene 2:
+- stylized immersive camera UI
+- navigation arrow
+- mini-map
+- floating memory card
+
+Scene 3:
+- uploaded images with subtle motion
+- elegant transitions
+- cinematic zooms/pans
+
+Scene 4:
+- text memory overlays
+- emotional pacing
+- soft fades
+
+Scene 5:
+- audio memory visualization
+- waveform pulse
+- subtitle excerpt
+
+Scene 6:
+- short video snippet preview
+- smooth transitions
+
+Scene 7:
+- second stop transition
+- animated route movement
+
+Ending:
+- scrapbook-style collage moment
+- “Made with Lumora”
+
+────────────────────
+IMPORTANT TECHNICAL REQUIREMENTS
+────────────────────
+
+DO NOT:
+- record the actual app screen live
+- replay real UI recordings
+- replay actual walking duration
+
+Instead:
+RENDER a reconstructed cinematic replay from:
+- uploaded media
+- stop order
+- map data
+- overlay data
+- soundtrack
+- emotional texts
+- navigation context
+
+This should behave more like:
+- Apple Memories
+- Spotify Wrapped
+- Instagram Recap videos
+
+NOT:
+- screen capture playback
+
+────────────────────
+CAMERA IMMERSION RECREATION
+────────────────────
+
+I DO want portions of the generated recap to visually resemble:
+- Lumora camera immersion mode
+
+Meaning:
+include stylized/generated scenes showing:
+- navigation arrow
+- mini map
+- floating memory cards
+- immersive overlays
+- location labels
+
+This is VERY important because:
+the recap should visually communicate:
+“this app lets people discover memories in the real world.”
+
+────────────────────
+MEDIA HANDLING
+────────────────────
+
+Images:
+- subtle cinematic motion
+- parallax/zoom/pan effects
+
+Text memories:
+- elegant typography
+- emotional fades
+
+Audio memories:
+- waveform visuals
+- optional subtitle snippets
+
+Videos:
+- short trimmed preview clips
+- smooth playback
+- lightweight processing
+
+Maps:
+- animated route transitions
+- cinematic zooming between stops
+
+────────────────────
+SOUNDTRACK
+────────────────────
+
+Use:
+- creator-selected soundtrack
+if available.
+
+Otherwise:
+- use subtle ambient fallback music.
+
+Soundtrack should:
+- smoothly fade
+- feel emotional/cinematic
+- support pacing
+
+────────────────────
+EXPORT REQUIREMENTS
+────────────────────
+
+After completion:
+allow user to:
+- save recap video
+- export/share MP4
+- share to Instagram/TikTok
+
+Keep exports:
+- compressed efficiently
+- smooth
+- stable
+- mobile-friendly
+
+────────────────────
+PERFORMANCE REQUIREMENTS
+────────────────────
+
+IMPORTANT:
+This is V1.
+
+Prioritize:
+- stability
+- smoothness
+- reliability
+
+OVER:
+- advanced cinematic AI editing
+
+Avoid:
+- overly heavy rendering
+- memory crashes
+- giant exports
+- unstable transitions
+
+Prefer:
+- elegant lightweight cinematic generation
+
+────────────────────
+UX DIRECTION
+────────────────────
+
+The recap should feel:
+- emotional
+- modern
+- immersive
+- premium
+- cinematic
+- socially shareable
+
+NOT:
+- slideshow software
+- PowerPoint export
+- literal app recording
+
+────────────────────
+PRESERVE ALL EXISTING SYSTEMS
+────────────────────
+
+- navigation
+- camera immersion
+- soundtrack
+- overlays
+- scrapbook
+- accounts
+- persistence
+- editing
+- preview mode
+- received journeys
+
+Focus heavily on:
+- cinematic storytelling
+- immersive replay feeling
+- social shareability
+- emotional pacing
+- visual elegance
