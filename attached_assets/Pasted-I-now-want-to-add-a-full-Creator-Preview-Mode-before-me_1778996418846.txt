@@ -1,0 +1,92 @@
+I now want to add a full Creator Preview Mode before memory submission/finalization.
+
+This is now a core part of the Lumora experience.
+
+GOAL:
+Creators should be able to fully experience and test the memory journey before approving and sharing it.
+
+IMPORTANT:
+Currently creators are physically constrained by their real-world location during testing.
+
+This is incorrect for preview mode.
+
+NEW PREVIEW FLOW:
+
+1. After creating/customizing the memory:
+- creators can enter “Preview Experience”
+
+2. In preview mode:
+- creator should automatically be virtually positioned near each stop
+- no physical travel required
+- creator can instantly experience all stops sequentially
+
+This should simulate the real receiver experience completely.
+
+3. Preview mode should include:
+- camera immersion mode
+- soundtrack playback
+- memory overlays
+- scrapbook pacing
+- transitions
+- navigation flow
+- emotional sequencing
+
+4. Creators should be able to:
+- preview unlimited times before approval
+- freely go back and edit anything afterward
+
+INCLUDING:
+- memory title
+- stop names
+- media
+- soundtrack
+- soundtrack timing
+- overlays
+- sequencing
+- emotional text
+
+5. IMPORTANT:
+The share code should ONLY be generated AFTER:
+- creator explicitly approves/finalizes the preview experience
+
+This creates emotional intentionality and a more cinematic creator flow.
+
+6. POST-SUBMISSION RULES:
+
+Before final submission:
+- unlimited previews
+- unlimited edits
+
+After final submission/share code generation:
+- creator may edit the memory ONLY ONCE
+
+Once receiver starts the journey:
+- memory permanently locks
+
+7. UX DIRECTION:
+
+The preview experience should feel:
+- cinematic
+- magical
+- emotionally immersive
+- like previewing a personal memory film
+
+NOT:
+- developer testing mode
+- debug mode
+- simulation tool
+
+8. Preserve all existing functionality:
+- camera overlays
+- soundtrack system
+- scrapbook generation
+- uploads
+- navigation
+- editing system
+- sharing
+
+Focus heavily on:
+- creator intentionality
+- emotional pacing
+- immersive preview quality
+- polished flow between creation and final sharing

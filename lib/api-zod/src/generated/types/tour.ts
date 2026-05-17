@@ -17,4 +17,5 @@ export interface Tour {
   createdAt: Date;
   editCount: number;
   isLocked: boolean;
+  isPublished: boolean;
 }

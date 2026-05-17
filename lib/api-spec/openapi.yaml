@@ -300,6 +300,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/publish:
+    post:
+      operationId: publishTour
+      tags: [tours]
+      summary: Publish a tour so receivers can discover it by share code
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tour published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /tours/{id}/increment-edit:
     post:
       operationId: incrementTourEdit
@@ -597,7 +621,7 @@ components:
           type: string
     Tour:
       type: object
-      required: [id, code, title, creatorName, waypoints, createdAt, editCount, isLocked]
+      required: [id, code, title, creatorName, waypoints, createdAt, editCount, isLocked, isPublished]
       properties:
         id:
           type: integer
@@ -620,6 +644,8 @@ components:
         editCount:
           type: integer
         isLocked:
+          type: boolean
+        isPublished:
           type: boolean
     TourInput:
       type: object

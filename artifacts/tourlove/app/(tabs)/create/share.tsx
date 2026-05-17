@@ -50,17 +50,17 @@ export default function ShareScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Success icon + title */}
+        {/* Approval mark + title */}
         <View style={[styles.successIcon, { backgroundColor: "#FFF0EE" }]}>
-          <Feather name="check-circle" size={48} color={colors.success} />
+          <Text style={styles.approvalStar}>✦</Text>
         </View>
 
         <Text style={[styles.title, { color: colors.foreground }]}>
-          Your tour is ready!
+          Memory Approved
         </Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Share this code with the person you made it for. They'll enter it in
-          the app to begin their adventure.
+          Your share code is now live. Send it to the person you made this
+          memory for — they'll follow the journey exactly as you previewed it.
         </Text>
 
         {/* Share code */}
@@ -167,6 +167,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,
+  },
+  approvalStar: {
+    fontSize: 44,
+    color: "#E84855",
+    fontFamily: "Inter_700Bold",
   },
   title:    { fontSize: 26, fontFamily: "Inter_700Bold", textAlign: "center" },
   subtitle: {

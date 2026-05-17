@@ -413,10 +413,11 @@ export default function WaypointsScreen() {
   const canFinish = waypoints.length >= 1;
 
   // ─── Edit mode ─────────────────────────────────────────────────────────────
-  const EDIT_LIMIT = 3;
+  // Pre-publish: unlimited edits allowed. Post-publish: exactly 1 edit.
+  const EDIT_LIMIT = tour?.isPublished ? 1 : 999;
   const editsUsed = tour?.editCount ?? 0;
   const editsRemaining = EDIT_LIMIT - editsUsed;
-  const isEditLocked = !!(tour?.isLocked || editsRemaining <= 0);
+  const isEditLocked = !!(tour?.isLocked || (tour?.isPublished && editsRemaining <= 0));
 
   function handleSaveChanges() {
     if (!id) return;
@@ -908,7 +909,7 @@ export default function WaypointsScreen() {
                 ]}
                 onPress={() =>
                   router.push({
-                    pathname: "/(tabs)/create/share",
+                    pathname: "/(tabs)/create/preview",
                     params: { tourCode, tourId },
                   })
                 }
@@ -921,9 +922,9 @@ export default function WaypointsScreen() {
                     { color: canFinish ? "#fff" : colors.mutedForeground },
                   ]}
                 >
-                  {canFinish ? "Share Memory" : "Add a stop to continue"}
+                  {canFinish ? "Preview Journey" : "Add a stop to continue"}
                 </Text>
-                {canFinish && <Feather name="share-2" size={18} color="#fff" />}
+                {canFinish && <Feather name="play" size={18} color="#fff" />}
               </TouchableOpacity>
             )}
           </View>

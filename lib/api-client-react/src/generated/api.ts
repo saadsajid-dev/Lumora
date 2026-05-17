@@ -1016,6 +1016,90 @@ export const useLockTour = <
 };
 
 /**
+ * @summary Publish a tour so receivers can discover it by share code
+ */
+export const getPublishTourUrl = (id: number) => {
+  return `/api/tours/${id}/publish`;
+};
+
+export const publishTour = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Tour> => {
+  return customFetch<Tour>(getPublishTourUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getPublishTourMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publishTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publishTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["publishTour"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publishTour>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return publishTour(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PublishTourMutationResult = NonNullable<
+  Awaited<ReturnType<typeof publishTour>>
+>;
+
+export type PublishTourMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Publish a tour so receivers can discover it by share code
+ */
+export const usePublishTour = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publishTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof publishTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getPublishTourMutationOptions(options));
+};
+
+/**
  * @summary Increment edit count after creator saves changes
  */
 export const getIncrementTourEditUrl = (id: number) => {

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, asc, count } from "drizzle-orm";
+import { eq, asc, count, and } from "drizzle-orm";
 import { optionalAuth } from "../middleware/requireAuth";
 import { db, toursTable, waypointsTable } from "@workspace/db";
 import {
@@ -17,7 +17,7 @@ import {
 
 const router: IRouter = Router();
 
-const EDIT_LIMIT = 3;
+const POST_PUBLISH_EDIT_LIMIT = 1;
 
 function generateCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -132,7 +132,12 @@ router.get("/tours/by-code/:code", async (req, res): Promise<void> => {
   const [tour] = await db
     .select()
     .from(toursTable)
-    .where(eq(toursTable.code, params.data.code.toUpperCase()));
+    .where(
+      and(
+        eq(toursTable.code, params.data.code.toUpperCase()),
+        eq(toursTable.isPublished, true),
+      ),
+    );
 
   if (!tour) {
     res.status(404).json({ error: "Tour not found" });
@@ -195,7 +200,7 @@ router.patch("/tours/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  if (tour.editCount >= EDIT_LIMIT) {
+  if (tour.isPublished && tour.editCount >= POST_PUBLISH_EDIT_LIMIT) {
     res.status(423).json({ error: "Edit limit reached for this memory." });
     return;
   }
@@ -206,6 +211,36 @@ router.patch("/tours/:id", async (req, res): Promise<void> => {
   if (soundtrackUrl !== undefined) updates.soundtrackUrl = soundtrackUrl;
 
   await db.update(toursTable).set(updates).where(eq(toursTable.id, params.data.id));
+
+  const result = await getTourWithWaypoints(params.data.id);
+  res.json(result);
+});
+
+// ─── Publish ──────────────────────────────────────────────────────────────────
+
+router.post("/tours/:id/publish", async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (!tour.isPublished) {
+    await db
+      .update(toursTable)
+      .set({ isPublished: true, editCount: 0 })
+      .where(eq(toursTable.id, params.data.id));
+  }
 
   const result = await getTourWithWaypoints(params.data.id);
   res.json(result);
@@ -265,7 +300,9 @@ router.post("/tours/:id/increment-edit", async (req, res): Promise<void> => {
     return;
   }
 
-  if (tour.editCount >= EDIT_LIMIT) {
+  // Post-publish: exactly 1 edit allowed (editCount was reset to 0 at publish time)
+  const postPublishLimit = 1;
+  if (tour.isPublished && tour.editCount >= postPublishLimit) {
     res.status(423).json({
       error: "This memory has reached its edit limit and can no longer be changed.",
     });
@@ -310,7 +347,7 @@ router.post("/tours/:id/waypoints", async (req, res): Promise<void> => {
     });
     return;
   }
-  if (tour.editCount >= EDIT_LIMIT) {
+  if (tour.isPublished && tour.editCount >= POST_PUBLISH_EDIT_LIMIT) {
     res.status(423).json({
       error: "This memory has reached its edit limit and can no longer be changed.",
     });
@@ -365,7 +402,7 @@ router.patch("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void>
     });
     return;
   }
-  if (tour.editCount >= EDIT_LIMIT) {
+  if (tour.isPublished && tour.editCount >= POST_PUBLISH_EDIT_LIMIT) {
     res.status(423).json({
       error: "This memory has reached its edit limit and can no longer be changed.",
     });
@@ -407,7 +444,7 @@ router.delete("/tours/:id/waypoints/:waypointId", async (req, res): Promise<void
     });
     return;
   }
-  if (tour.editCount >= EDIT_LIMIT) {
+  if (tour.isPublished && tour.editCount >= POST_PUBLISH_EDIT_LIMIT) {
     res.status(423).json({
       error: "This memory has reached its edit limit and can no longer be changed.",
     });

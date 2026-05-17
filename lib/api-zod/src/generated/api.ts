@@ -177,6 +177,7 @@ export const GetTourByCodeResponse = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
 });
 
 /**
@@ -227,6 +228,7 @@ export const GetTourResponse = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
 });
 
 /**
@@ -283,6 +285,7 @@ export const UpdateTourResponse = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
 });
 
 /**
@@ -333,6 +336,58 @@ export const LockTourResponse = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
+});
+
+/**
+ * @summary Publish a tour so receivers can discover it by share code
+ */
+export const PublishTourParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const PublishTourResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
+  waypoints: zod.array(
+    zod.object({
+      id: zod.number(),
+      tourId: zod.number(),
+      orderIndex: zod.number(),
+      title: zod.string(),
+      message: zod.string(),
+      latitude: zod.number(),
+      longitude: zod.number(),
+      mediaUrl: zod.string().optional(),
+      mediaType: zod.enum(["photo", "audio", "video"]).optional(),
+      mediaAttachments: zod
+        .array(
+          zod.object({
+            url: zod.string(),
+            type: zod.enum(["photo", "audio", "video"]),
+          }),
+        )
+        .optional(),
+      storyBlocks: zod
+        .array(
+          zod.object({
+            id: zod.string(),
+            type: zod.enum(["text", "image", "audio", "video"]),
+            text: zod.string().optional(),
+            url: zod.string().optional(),
+          }),
+        )
+        .optional(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  editCount: zod.number(),
+  isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
 });
 
 /**
@@ -383,6 +438,7 @@ export const IncrementTourEditResponse = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
 });
 
 /**

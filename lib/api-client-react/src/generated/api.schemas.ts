@@ -124,6 +124,7 @@ export interface Tour {
   createdAt: string;
   editCount: number;
   isLocked: boolean;
+  isPublished: boolean;
 }
 
 export interface TourInput {
