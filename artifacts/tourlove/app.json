@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Lumora",
-    "slug": "tourlove",
+    "slug": "lumora",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tourlove",
+    "scheme": "lumora",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
