@@ -735,6 +735,7 @@ export default function NavigateScreen() {
   function handleNext() {
     if (isLastWaypoint) {
       setIsComplete(true);
+      setSoundtrackUrl(null); // stop journey soundtrack immediately on completion
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       // Mark the journey as completed in the library
       if (receivedTour?.id && token) {

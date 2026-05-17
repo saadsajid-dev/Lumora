@@ -1,0 +1,140 @@
+The recap system needs a major redesign. Right now it behaves like a fullscreen slideshow, but Lumora’s recap should feel like a cinematic reconstruction of the journey itself — preserving the emotional structure, navigation feel, map movement, memory layering, and immersive identity of the app.
+
+Please redesign the recap experience with the following rules and fixes:
+
+1. SOUNDTRACK BEHAVIOR
+- The journey soundtrack and recap soundtrack must be completely separate playback sessions.
+- When the actual journey ends and the “Journey Complete” screen appears, the experience soundtrack must fully stop and unload immediately.
+- The soundtrack should only start again if the user taps “Create Recap”.
+- The recap must use the creator-selected trimmed segment of the soundtrack, NOT the full original audio from the beginning.
+- The selected start/end timestamps from the music trimmer must be respected exactly.
+
+2. RECAP SHOULD NOT FEEL LIKE A SLIDESHOW
+Current issue:
+- One image fills the entire screen.
+- Title overlays on top.
+- Then next stop repeats.
+This feels like iPhone gallery memories instead of a cinematic Lumora recap.
+
+Redesign the visual language completely:
+- No single image should dominate the whole screen.
+- Preserve original media aspect ratios from the experience.
+- Use layered layouts:
+  - collages
+  - stacked cards
+  - floating memories
+  - scrapbook spacing
+  - cinematic margins
+  - soft gradients
+  - depth
+- The recap should feel handcrafted and emotional, not auto-generated gallery slides.
+
+3. INCLUDE THE ACTUAL IMMERSIVE EXPERIENCE
+The recap currently ignores the core identity of Lumora.
+
+It must include:
+- animated map route between stops
+- connected path line between waypoints
+- stop pins appearing sequentially
+- navigation feel from the app
+- geographical labels (“Where” field)
+- emotional stop names
+- subtle references to camera immersion mode
+
+The recap should visually communicate:
+“this was a real-world emotional journey.”
+
+4. ADD A REAL MAP SEQUENCE
+Add a dedicated recap scene showing:
+- animated map
+- route line drawing itself
+- stop pins appearing one-by-one
+- map gently zooming/panning between stops
+- labels for each stop
+
+This should feel like:
+Apple Maps + cinematic storytelling.
+
+5. USE ALL MEMORY TYPES
+The recap should reflect the actual journey structure:
+- texts
+- photos
+- videos
+- voice memories
+- soundtrack
+- route
+- stop transitions
+
+Do NOT pick only one image per stop.
+
+If a stop contains:
+- multiple photos → create collage/grid/stack sequence
+- text cards → include them elegantly between visuals
+- audio → show waveform/voice memory card briefly
+- videos → show a preview frame with motion/parallax feel
+
+6. MEMORY LAYOUT RULES
+Examples of desired structure:
+- two photos side-by-side
+- layered polaroid style
+- text floating between memories
+- scrapbook spacing
+- cinematic dark gradients behind content
+- soft movement/parallax
+- subtle floating animation
+- blurred depth backgrounds
+
+The recap should feel:
+- intimate
+- immersive
+- premium
+- emotional
+- modern social-media quality
+
+NOT:
+- fullscreen slideshow
+- generic gallery memory player
+
+7. USER CONTROLS
+The recap auto-plays, BUT:
+- user must also be able to manually:
+  - go next
+  - go previous
+- visible controls should exist during playback
+- soundtrack continues seamlessly while navigating manually
+
+8. CAMERA IMMERSION REFERENCES
+The recap should subtly reference the immersive camera experience:
+- UI fragments
+- navigation overlays
+- map overlays
+- subtle “memory discovered” moments
+- layered cinematic transitions
+
+Do NOT literally replay the app UI.
+Instead recreate the FEELING of the experience.
+
+9. BETTER SCENE STRUCTURE
+Suggested structure:
+- Intro
+- Animated route/map sequence
+- Stop 1 memory montage
+- Transition
+- Stop 2 memory montage
+- Transition
+- Ending cinematic outro
+
+Not:
+Intro → fullscreen image → fullscreen image → outro
+
+10. KEEP EXPORT SYSTEM SIMPLE FOR NOW
+No true MP4 rendering yet.
+Keep current replay/player architecture.
+
+But improve:
+- the cinematic composition
+- the emotional pacing
+- the visual storytelling
+- the immersive identity
+
+The recap itself should already feel beautiful enough that users WANT to screen-record and share it.
