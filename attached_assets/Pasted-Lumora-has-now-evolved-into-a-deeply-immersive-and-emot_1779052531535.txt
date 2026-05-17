@@ -1,0 +1,198 @@
+Lumora has now evolved into a deeply immersive and emotionally driven experience platform. Because of this, the app is no longer instantly self-explanatory to first-time users.
+
+I now want to introduce a thoughtful onboarding and contextual guidance system throughout the app.
+
+IMPORTANT:
+I do NOT want:
+- corporate onboarding
+- tutorial slides
+- overly technical walkthroughs
+- loud coach marks everywhere
+- productivity-app style guidance
+
+The onboarding should feel:
+- cinematic
+- emotionally written
+- calm
+- elegant
+- immersive
+- premium
+- subtle
+- human
+
+The purpose is:
+to help users understand what Lumora is, what they can do, and how to emotionally experience the platform — WITHOUT breaking immersion.
+
+────────────────────
+1. FIRST-TIME INTRO EXPERIENCE
+────────────────────
+
+After:
+- sign up
+OR
+- first login
+
+show a beautifully designed onboarding/introduction experience.
+
+IMPORTANT:
+Do NOT make this a long swipe tutorial.
+
+Instead:
+create something:
+- minimal
+- cinematic
+- emotionally written
+- visually immersive
+
+The intro should:
+- explain what Lumora is
+- explain the emotional idea behind the platform
+- briefly guide users on what they can do
+
+Examples of concepts:
+- creating journeys through real places
+- leaving memories in the world
+- discovering memories step-by-step
+- immersive emotional storytelling
+
+The wording/tone/design should be determined thoughtfully through analysis of Lumora’s current aesthetic and interaction style.
+
+IMPORTANT:
+I want Replit to intelligently design:
+- structure
+- wording
+- pacing
+- visual hierarchy
+- transitions
+- placement
+- interaction style
+
+based on the app’s existing emotional/cinematic direction.
+
+────────────────────
+2. PERSISTENT CONTEXTUAL HELP SYSTEM
+────────────────────
+
+After the onboarding is dismissed:
+the guidance should remain accessible throughout the app.
+
+I want:
+a subtle persistent contextual help/info system.
+
+Potential direction:
+- small floating info/help icon
+- elegant glassmorphism pill
+- subtle corner icon
+- context-aware helper trigger
+
+IMPORTANT:
+Its:
+- placement
+- transitions
+- styling
+- visibility
+- animations
+
+should be designed intelligently according to the existing app UI.
+
+The help system should feel:
+- integrated
+- premium
+- subtle
+- non-intrusive
+
+NOT:
+- like support documentation
+- like error popups
+- like training software
+
+────────────────────
+3. CONTEXT-AWARE GUIDANCE
+────────────────────
+
+The help/guidance content should dynamically adapt based on:
+- current screen
+- current task
+- current mode
+
+Examples:
+- creating a memory
+- selecting locations
+- soundtrack selection
+- camera immersion mode
+- scrapbook viewing
+- recap creation
+- received journeys
+- preview mode
+
+Each screen should gently explain:
+- what the user is doing
+- what they can explore
+- what the emotional purpose is
+- recommended next steps
+
+IMPORTANT:
+Do NOT over-explain.
+
+The guidance should feel:
+- emotionally guided
+- elegant
+- minimal
+- atmospheric
+
+NOT:
+- instructional manuals
+- feature documentation
+
+────────────────────
+4. TRANSITIONAL CONTINUITY
+────────────────────
+
+One important emotional detail:
+
+If possible,
+the initial onboarding/help entry point should transition into the persistent help icon/system afterward.
+
+Meaning:
+- the onboarding feels connected to the long-term guidance system
+- not like a disconnected popup
+
+This continuity should feel:
+- smooth
+- cinematic
+- intentional
+
+────────────────────
+5. WRITING/TONE DIRECTION
+────────────────────
+
+The language throughout the onboarding/help system should feel:
+- emotional
+- poetic
+- human
+- cinematic
+- warm
+- intimate
+
+NOT:
+- robotic
+- technical
+- corporate
+- tutorial-heavy
+
+The app should feel like:
+it is gently guiding someone through a memory experience.
+
+────────────────────
+6. IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora is no longer just a utility app.
+
+The onboarding/help system should reinforce that Lumora is:
+- an emotional storytelling platform
+- a cinematic memory experience
+- an immersive journey through real places
+
+The onboarding itself should feel like:
+the beginning of a memory journey.

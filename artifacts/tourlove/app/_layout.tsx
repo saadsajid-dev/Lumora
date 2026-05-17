@@ -22,6 +22,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TourProvider } from "@/context/TourContext";
 import { SoundtrackProvider } from "@/context/SoundtrackContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { GuideProvider, useGuide } from "@/context/GuideContext";
+import { OnboardingModal } from "@/components/OnboardingModal";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
 
@@ -47,12 +49,26 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function OnboardingOverlay() {
+  const { token } = useAuth();
+  const { isOnboardingSeen, markOnboardingSeen } = useGuide();
+  return (
+    <OnboardingModal
+      visible={token !== null && isOnboardingSeen === false}
+      onDismiss={markOnboardingSeen}
+    />
+  );
+}
+
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerBackTitle: "Back" }}>
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerBackTitle: "Back" }}>
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
+      <OnboardingOverlay />
+    </>
   );
 }
 
@@ -79,17 +95,19 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <TourProvider>
-              <SoundtrackProvider>
-                <GestureHandlerRootView>
-                  <KeyboardProvider>
-                    <AuthGuard>
-                      <RootLayoutNav />
-                    </AuthGuard>
-                  </KeyboardProvider>
-                </GestureHandlerRootView>
-              </SoundtrackProvider>
-            </TourProvider>
+            <GuideProvider>
+              <TourProvider>
+                <SoundtrackProvider>
+                  <GestureHandlerRootView>
+                    <KeyboardProvider>
+                      <AuthGuard>
+                        <RootLayoutNav />
+                      </AuthGuard>
+                    </KeyboardProvider>
+                  </GestureHandlerRootView>
+                </SoundtrackProvider>
+              </TourProvider>
+            </GuideProvider>
           </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>
