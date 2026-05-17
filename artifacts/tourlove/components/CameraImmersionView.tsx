@@ -16,6 +16,8 @@ import {
   View,
 } from "react-native";
 import MiniMap from "@/components/MiniMap";
+import { SoundtrackPill } from "@/components/SoundtrackPill";
+import { useSoundtrack } from "@/context/SoundtrackContext";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 
 const { width: SW, height: SH } = Dimensions.get("window");
@@ -173,6 +175,7 @@ function PhotoGallery({ blocks }: { blocks: StoryBlock[] }) {
 // Uses mountedRef pattern to prevent race conditions during async Sound loading.
 // Sound is loaded eagerly on mount so seeking and scrubbing work immediately.
 function AudioMemoryCard({ url }: { url: string }) {
+  const { duck, unduck } = useSoundtrack();
   const mountedRef = useRef(true);
   const soundRef = useRef<Audio.Sound | null>(null);
   const barWidthRef = useRef(0);
@@ -231,6 +234,13 @@ function AudioMemoryCard({ url }: { url: string }) {
       createdSound?.unloadAsync().catch(() => {});
     };
   }, [url]);
+
+  // Duck background soundtrack while voice memo plays
+  useEffect(() => {
+    if (isPlaying) duck();
+    else unduck();
+    return () => { unduck(); };
+  }, [isPlaying]);
 
   async function togglePlay() {
     const s = soundRef.current;
@@ -342,12 +352,21 @@ function AudioMemoryCard({ url }: { url: string }) {
 
 // ─── Video memory card ────────────────────────────────────────────────────────
 function VideoMemoryCard({ url }: { url: string }) {
+  const { duck, unduck } = useSoundtrack();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [isReady, setIsReady] = useState(false);
+  const [isVidPlaying, setIsVidPlaying] = useState(false);
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, []);
+
+  // Duck background soundtrack while video plays
+  useEffect(() => {
+    if (isVidPlaying) duck();
+    else unduck();
+    return () => { unduck(); };
+  }, [isVidPlaying]);
 
   return (
     <Animated.View style={[styles.videoCard, { opacity: fadeAnim }]}>
@@ -367,6 +386,9 @@ function VideoMemoryCard({ url }: { url: string }) {
         progressUpdateIntervalMillis={250}
         onReadyForDisplay={() => setIsReady(true)}
         onLoad={() => setIsReady(true)}
+        onPlaybackStatusUpdate={(s) => {
+          if (s.isLoaded) setIsVidPlaying(s.isPlaying ?? false);
+        }}
       />
     </Animated.View>
   );

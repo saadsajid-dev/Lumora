@@ -35,6 +35,7 @@ export const GetTourByCodeResponse = zod.object({
   code: zod.string(),
   title: zod.string(),
   creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -84,6 +85,7 @@ export const GetTourResponse = zod.object({
   code: zod.string(),
   title: zod.string(),
   creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -131,6 +133,7 @@ export const UpdateTourParams = zod.object({
 export const UpdateTourBody = zod.object({
   title: zod.string().min(1).optional(),
   creatorName: zod.string().min(1).optional(),
+  soundtrackUrl: zod.string().nullish(),
 });
 
 export const UpdateTourResponse = zod.object({
@@ -138,6 +141,7 @@ export const UpdateTourResponse = zod.object({
   code: zod.string(),
   title: zod.string(),
   creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -187,6 +191,7 @@ export const LockTourResponse = zod.object({
   code: zod.string(),
   title: zod.string(),
   creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -236,6 +241,7 @@ export const IncrementTourEditResponse = zod.object({
   code: zod.string(),
   title: zod.string(),
   creatorName: zod.string(),
+  soundtrackUrl: zod.string().nullish(),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),

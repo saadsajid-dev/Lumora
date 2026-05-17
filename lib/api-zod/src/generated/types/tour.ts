@@ -12,6 +12,7 @@ export interface Tour {
   code: string;
   title: string;
   creatorName: string;
+  soundtrackUrl?: string | null;
   waypoints: Waypoint[];
   createdAt: Date;
   editCount: number;

@@ -909,7 +909,7 @@ export default function WaypointsScreen() {
                 onPress={() =>
                   router.push({
                     pathname: "/(tabs)/create/share",
-                    params: { tourCode },
+                    params: { tourCode, tourId },
                   })
                 }
                 disabled={!canFinish}

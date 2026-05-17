@@ -10,6 +10,7 @@ export const toursTable = pgTable("tours", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   editCount: integer("edit_count").notNull().default(0),
   isLocked: boolean("is_locked").notNull().default(false),
+  soundtrackUrl: text("soundtrack_url"),
 });
 
 export const insertTourSchema = createInsertSchema(toursTable).omit({

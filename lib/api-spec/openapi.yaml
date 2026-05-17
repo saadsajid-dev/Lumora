@@ -379,6 +379,9 @@ components:
           type: string
         creatorName:
           type: string
+        soundtrackUrl:
+          type: string
+          nullable: true
         waypoints:
           type: array
           items:
@@ -409,6 +412,9 @@ components:
         creatorName:
           type: string
           minLength: 1
+        soundtrackUrl:
+          type: string
+          nullable: true
     StoryBlock:
       type: object
       required: [id, type]

@@ -30,7 +30,9 @@ import type { Waypoint } from "@workspace/api-client-react";
 import { CompassArrow } from "@/components/CompassArrow";
 import { CameraImmersionView } from "@/components/CameraImmersionView";
 import MiniMap from "@/components/MiniMap";
+import { SoundtrackPill } from "@/components/SoundtrackPill";
 import { useTour } from "@/context/TourContext";
+import { useSoundtrack } from "@/context/SoundtrackContext";
 import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
@@ -145,6 +147,7 @@ const WAVE_HEIGHTS = Array.from({ length: 32 }, (_, i) => {
 
 // ─── Audio player with scrubber ───────────────────────────────────────────
 function AudioPlayer({ url }: { url: string }) {
+  const { duck, unduck } = useSoundtrack();
   const mountedRef = useRef(true);
   const soundRef = useRef<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -187,6 +190,13 @@ function AudioPlayer({ url }: { url: string }) {
       createdSound?.unloadAsync().catch(() => {});
     };
   }, [url]);
+
+  // Duck background soundtrack while voice memo plays
+  useEffect(() => {
+    if (isPlaying) duck();
+    else unduck();
+    return () => { unduck(); };
+  }, [isPlaying]);
 
   function fmt(ms: number) {
     const s = Math.floor(ms / 1000);
@@ -303,6 +313,15 @@ function AudioPlayer({ url }: { url: string }) {
 
 // ─── Video player ─────────────────────────────────────────────────────────
 function VideoPlayer({ url }: { url: string }) {
+  const { duck, unduck } = useSoundtrack();
+  const [isVidPlaying, setIsVidPlaying] = useState(false);
+
+  useEffect(() => {
+    if (isVidPlaying) duck();
+    else unduck();
+    return () => { unduck(); };
+  }, [isVidPlaying]);
+
   return (
     <View style={styles.videoWrap}>
       <Video
@@ -312,6 +331,9 @@ function VideoPlayer({ url }: { url: string }) {
         resizeMode={ResizeMode.CONTAIN}
         isLooping={false}
         shouldPlay={false}
+        onPlaybackStatusUpdate={(s) => {
+          if (s.isLoaded) setIsVidPlaying(s.isPlaying ?? false);
+        }}
       />
     </View>
   );
@@ -394,6 +416,7 @@ export default function NavigateScreen() {
 
   const lockTour = useLockTour();
   const hasLockedRef = useRef(false);
+  const { setSoundtrackUrl } = useSoundtrack();
 
   useEffect(() => {
     if (receivedTour?.id && !hasLockedRef.current) {
@@ -401,6 +424,13 @@ export default function NavigateScreen() {
       lockTour.mutate({ id: receivedTour.id });
     }
   }, [receivedTour]);
+
+  // Load / unload the background soundtrack
+  useEffect(() => {
+    const url = receivedTour?.soundtrackUrl;
+    if (url) setSoundtrackUrl(getMediaServingUrl(url));
+    return () => { setSoundtrackUrl(null); };
+  }, [receivedTour?.soundtrackUrl]);
 
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");
@@ -697,6 +727,16 @@ export default function NavigateScreen() {
           creatorName={receivedTour.creatorName}
         />
       )}
+
+      {/* ── Floating soundtrack controls ── */}
+      <SoundtrackPill
+        style={{
+          position: "absolute",
+          top: paddingTop + 52,
+          right: 16,
+          zIndex: 100,
+        }}
+      />
 
       {/* ── Header ── */}
       <View

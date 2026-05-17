@@ -77,6 +77,7 @@ export interface Tour {
   code: string;
   title: string;
   creatorName: string;
+  soundtrackUrl?: string | null;
   waypoints: Waypoint[];
   createdAt: string;
   editCount: number;
@@ -95,6 +96,7 @@ export interface TourUpdate {
   title?: string;
   /** @minLength 1 */
   creatorName?: string;
+  soundtrackUrl?: string | null;
 }
 
 export type WaypointInputMediaType =

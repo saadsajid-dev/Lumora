@@ -11,4 +11,5 @@ export interface TourUpdate {
   title?: string;
   /** @minLength 1 */
   creatorName?: string;
+  soundtrackUrl?: string | null;
 }

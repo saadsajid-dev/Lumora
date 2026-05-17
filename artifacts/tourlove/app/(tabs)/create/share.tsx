@@ -1,10 +1,13 @@
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
+import * as DocumentPicker from "expo-document-picker";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Platform,
   StyleSheet,
   Text,
@@ -12,13 +15,22 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useUpdateTour } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
+import { uploadMedia } from "@/utils/uploadMedia";
+
+type UploadState = "idle" | "picking" | "uploading" | "done" | "error";
 
 export default function ShareScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { tourCode } = useLocalSearchParams<{ tourCode: string }>();
+  const { tourCode, tourId } = useLocalSearchParams<{ tourCode: string; tourId: string }>();
   const [copied, setCopied] = useState(false);
+
+  const [uploadState, setUploadState] = useState<UploadState>("idle");
+  const [soundtrackName, setSoundtrackName] = useState<string | null>(null);
+
+  const updateTour = useUpdateTour();
 
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 24;
 
@@ -28,6 +40,45 @@ export default function ShareScreen() {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleAddSoundtrack() {
+    if (!tourId) return;
+    setUploadState("picking");
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "audio/*",
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled || !result.assets?.[0]) {
+        setUploadState("idle");
+        return;
+      }
+      const asset = result.assets[0];
+      setUploadState("uploading");
+      const objectPath = await uploadMedia(
+        asset.uri,
+        asset.mimeType ?? "audio/mpeg",
+        asset.name
+      );
+      await updateTour.mutateAsync({
+        id: Number(tourId),
+        data: { soundtrackUrl: objectPath },
+      });
+      setSoundtrackName(asset.name);
+      setUploadState("done");
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (e) {
+      setUploadState("error");
+      Alert.alert("Upload failed", "Could not upload the soundtrack. Please try again.");
+    }
+  }
+
+  function handleRemoveSoundtrack() {
+    if (!tourId) return;
+    updateTour.mutate({ id: Number(tourId), data: { soundtrackUrl: null } });
+    setSoundtrackName(null);
+    setUploadState("idle");
   }
 
   function handleDone() {
@@ -72,6 +123,64 @@ export default function ShareScreen() {
           </View>
         </TouchableOpacity>
 
+        {/* ── Soundtrack section ── */}
+        <View style={[styles.soundtrackCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.soundtrackHeader}>
+            <Feather name="music" size={16} color={colors.primary} />
+            <Text style={[styles.soundtrackTitle, { color: colors.foreground }]}>
+              Ambient Soundtrack
+            </Text>
+            <Text style={[styles.soundtrackBadge, { color: colors.mutedForeground }]}>
+              optional
+            </Text>
+          </View>
+
+          <Text style={[styles.soundtrackDesc, { color: colors.mutedForeground }]}>
+            Add a music file that plays softly throughout the journey, fading during voice &amp; video moments.
+          </Text>
+
+          {uploadState === "done" && soundtrackName ? (
+            <View style={styles.soundtrackDone}>
+              <View style={styles.soundtrackFile}>
+                <Feather name="headphones" size={14} color={colors.success} />
+                <Text style={[styles.soundtrackFileName, { color: colors.foreground }]} numberOfLines={1}>
+                  {soundtrackName}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={handleRemoveSoundtrack} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Feather name="x" size={16} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[
+                styles.soundtrackBtn,
+                { backgroundColor: colors.secondary, borderColor: colors.border },
+                (uploadState === "picking" || uploadState === "uploading") && { opacity: 0.6 },
+              ]}
+              onPress={handleAddSoundtrack}
+              disabled={uploadState === "picking" || uploadState === "uploading"}
+              activeOpacity={0.8}
+            >
+              {uploadState === "uploading" ? (
+                <>
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text style={[styles.soundtrackBtnText, { color: colors.primary }]}>
+                    Uploading…
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Feather name="upload" size={14} color={colors.primary} />
+                  <Text style={[styles.soundtrackBtnText, { color: colors.primary }]}>
+                    {uploadState === "error" ? "Try again" : "Choose audio file"}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+
         <View style={styles.instructions}>
           <InstructionRow
             number="1"
@@ -115,7 +224,7 @@ function InstructionRow({ number, text, colors }: { number: string; text: string
 
 const styles = StyleSheet.create({
   gradient: { flex: 1, paddingHorizontal: 24 },
-  content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 20 },
+  content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
   successIcon: {
     width: 96,
     height: 96,
@@ -153,7 +262,38 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   copyText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  instructions: { width: "100%", gap: 12 },
+  // Soundtrack
+  soundtrackCard: {
+    width: "100%",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+    gap: 10,
+  },
+  soundtrackHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  soundtrackTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold", flex: 1 },
+  soundtrackBadge: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  soundtrackDesc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  soundtrackBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    alignSelf: "flex-start",
+  },
+  soundtrackBtnText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  soundtrackDone: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  soundtrackFile: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  soundtrackFileName: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular" },
+  // Instructions
+  instructions: { width: "100%", gap: 10 },
   instructionRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   instructionNum: {
     width: 28,
