@@ -1,0 +1,95 @@
+The received-memory persistence system is mostly working correctly now, but there is a major UX inconsistency in the replay/revisit flow.
+
+CURRENT BEHAVIOR:
+
+When a user:
+- enters a valid memory/tour code
+- unlocks the experience
+- explores the journey
+
+the memory correctly gets saved into:
+- the user’s “Received Journeys” / experienced memories list.
+
+HOWEVER:
+
+When the user later taps that saved journey again from their own library,
+the app incorrectly asks them to enter the code AGAIN.
+
+This breaks immersion and makes the persistence system feel incomplete.
+
+────────────────────
+NEW REQUIRED BEHAVIOR
+────────────────────
+
+Once a logged-in user has successfully validated/unlocked a memory using the code ONCE:
+
+that memory should remain permanently accessible from their account library.
+
+Meaning:
+- no repeated code entry required
+- no re-validation prompts
+- no repeated unlock flow
+
+The memory has already been verified and attached to that account.
+
+────────────────────
+EXPECTED FLOW
+────────────────────
+
+FIRST TIME:
+- user enters code
+- memory unlocks
+- journey becomes attached to account
+- saved into Received Journeys
+
+AFTER THAT:
+- tapping the journey from library should immediately reopen the experience
+- directly enter navigation/start screen
+- preserve replay capability
+- preserve scrapbook access
+- preserve soundtrack/memory experience
+
+WITHOUT:
+- asking for the code again
+
+────────────────────
+IMPORTANT LOGIC REQUIREMENTS
+────────────────────
+
+1. Persist unlocked journey access to the user account properly.
+
+2. Differentiate between:
+- first-time unlock validation
+vs
+- already-owned/previously-unlocked journeys
+
+3. Ensure replay/reopen works across:
+- app restarts
+- session refreshes
+- login persistence
+
+4. Preserve:
+- soundtrack
+- overlays
+- scrapbook
+- navigation
+- preview separation
+- completion state
+
+────────────────────
+UX DIRECTION
+────────────────────
+
+Received memories should feel like:
+- permanently collected emotional journeys
+- revisitable memory experiences
+- personal scrapbook archives
+
+NOT:
+- temporary one-time access codes
+
+The experience should feel:
+- collectible
+- persistent
+- emotionally owned once unlocked
+- seamless to revisit

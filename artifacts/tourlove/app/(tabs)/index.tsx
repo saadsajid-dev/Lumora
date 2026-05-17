@@ -111,7 +111,7 @@ function ReceivedRow({
   item: {
     id: number;
     tourId: number;
-    tour: { id: number; title: string; creatorName: string; soundtrackUrl?: string | null; createdAt: string };
+    tour: { id: number; code: string; title: string; creatorName: string; soundtrackUrl?: string | null; createdAt: string };
     isCompleted: boolean;
     receivedAt: string;
   };
@@ -122,7 +122,12 @@ function ReceivedRow({
   return (
     <TouchableOpacity
       style={[styles.receivedRow, { backgroundColor: colors.card }]}
-      onPress={() => router.push("/(tabs)/receive")}
+      onPress={() =>
+        router.push({
+          pathname: "/(tabs)/receive/reopen",
+          params: { code: item.tour.code, title: item.tour.title },
+        })
+      }
       activeOpacity={0.88}
     >
       <View style={[styles.receivedAccent, { backgroundColor: accent }]}>

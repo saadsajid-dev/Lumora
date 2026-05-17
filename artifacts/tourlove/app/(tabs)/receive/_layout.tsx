@@ -14,6 +14,7 @@ export default function ReceiveLayout() {
     >
       <Stack.Screen name="index" options={{ title: "Enter Code" }} />
       <Stack.Screen name="navigate" options={{ headerShown: false }} />
+      <Stack.Screen name="reopen" options={{ headerShown: false }} />
     </Stack>
   );
 }
