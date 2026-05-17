@@ -198,7 +198,7 @@ export default function WelcomeScreen() {
             style={styles.line2}
           />
           <PoemLine
-            text="Memory is not where you keep it. It\u2019s where you left it."
+            text="Memory is not where you keep it. It's where you left it."
             delay={6300}
             style={styles.line3}
           />
