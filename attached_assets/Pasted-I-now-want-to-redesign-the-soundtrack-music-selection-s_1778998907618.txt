@@ -1,0 +1,187 @@
+I now want to redesign the soundtrack/music selection system into a far more emotional, cinematic, and creator-friendly experience.
+
+The current soundtrack architecture works, but the creation flow and interaction design still feel too technical and disconnected from the memory creation experience.
+
+IMPORTANT:
+The soundtrack system should feel like:
+the creator is emotionally scoring a memory film.
+
+NOT:
+uploading a random background audio file.
+
+────────────────────
+1. MOVE SOUNDTRACK SELECTION INTO MAIN CREATION FLOW
+────────────────────
+
+Current issue:
+Soundtrack selection still feels too separated from the actual memory design flow.
+
+NEW STRUCTURE:
+
+On the main memory creation/edit screen:
+- Memory Details
+- Stops / Journey Flow
+- Soundtrack / Atmosphere
+- Preview Experience
+
+The soundtrack section should feel like a core emotional layer of the experience.
+
+NOT:
+an optional afterthought.
+
+────────────────────
+2. INSTAGRAM-STORY STYLE MUSIC SELECTION
+────────────────────
+
+For uploaded/custom soundtrack files:
+allow creators to select the exact section of audio used during the experience.
+
+Behavior inspiration:
+- Instagram Story music selection
+- TikTok sound clipping
+- cinematic soundtrack trimming
+
+Creators should be able to:
+- scrub through waveform/timeline
+- choose start point
+- choose playback section
+- preview selected clip
+- adjust clip timing visually
+
+────────────────────
+3. SOUNDTRACK DURATION LIMITS
+────────────────────
+
+Allow soundtrack clips:
+- minimum: 15 seconds
+- maximum: 2 minutes
+
+IMPORTANT:
+Display these limitations elegantly and subtly.
+
+NOT:
+plain warning text.
+
+Use:
+- cinematic helper text
+- soft microcopy
+- subtle immersive UI hints
+
+Examples:
+“Choose the moment that best captures this memory.”
+“15s–2m soundtrack window.”
+
+────────────────────
+4. SOUNDTRACK UI/UX DIRECTION
+────────────────────
+
+The soundtrack experience should feel:
+- cinematic
+- immersive
+- tactile
+- emotional
+- modern social-media inspired
+
+NOT:
+- technical audio editor
+- plain upload form
+
+Use:
+- waveform visualization
+- blurred soundtrack cards
+- smooth transitions
+- elegant sliders
+- soft gradients
+- immersive music-selection aesthetics
+
+────────────────────
+5. BUILT-IN AMBIENT SOUNDTRACK LIBRARY
+────────────────────
+
+In addition to uploaded music:
+allow creators to choose from built-in emotional ambience tracks.
+
+Examples:
+- Emotional Piano
+- Nostalgic Guitar
+- Soft Cinematic
+- Rain Ambience
+- Sunset Drive
+- Dreamy Ambient
+- Warm Memory
+- Soft Lo-Fi
+
+Requirements:
+- soundtrack preview/play
+- elegant soundtrack cards
+- emotional visual identity
+- preserve custom upload option
+
+Use lightweight placeholder/sample tracks for now if needed.
+
+────────────────────
+6. PREVIEW INTEGRATION
+────────────────────
+
+Creators should be able to:
+preview the soundtrack experience directly inside Preview Mode.
+
+Preview should include:
+- soundtrack timing
+- transitions
+- looping behavior
+- soundtrack ducking during voice notes/videos
+- emotional pacing
+
+────────────────────
+7. EDIT FLOW SUPPORT
+────────────────────
+
+When re-editing memories:
+creators must still be able to:
+- replace soundtrack
+- remove soundtrack
+- change soundtrack clip timing
+- switch soundtrack source
+- re-preview soundtrack behavior
+
+Preserve:
+- soundtrack metadata
+- selected clip range
+- fade settings
+- soundtrack persistence
+
+────────────────────
+8. TECHNICAL REQUIREMENTS
+────────────────────
+
+Store:
+- soundtrack start time
+- soundtrack end time
+- selected clip duration
+
+Ensure:
+- smooth looping
+- seamless playback
+- soundtrack persistence across stops
+- camera immersion compatibility
+- stable playback performance
+
+────────────────────
+9. IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora should increasingly feel like:
+- emotionally directing a memory film
+- crafting a cinematic journey
+- scoring memories with atmosphere and emotion
+
+NOT:
+configuring app settings.
+
+Focus heavily on:
+- emotional pacing
+- soundtrack immersion
+- creator intentionality
+- cinematic storytelling atmosphere
+- premium social-storytelling UX

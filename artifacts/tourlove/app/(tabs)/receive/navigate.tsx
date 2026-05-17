@@ -443,12 +443,16 @@ export default function NavigateScreen() {
         ? raw
         : getMediaServingUrl(raw);
       console.log(`[navigate] soundtrack url resolved: "${playUrl.slice(0, 80)}..."`);
-      setSoundtrackUrl(playUrl);
+      setSoundtrackUrl(
+        playUrl,
+        receivedTour?.soundtrackStartMs ?? null,
+        receivedTour?.soundtrackEndMs ?? null,
+      );
     } else {
       setSoundtrackUrl(null);
     }
     return () => { setSoundtrackUrl(null); };
-  }, [receivedTour?.soundtrackUrl]);
+  }, [receivedTour?.soundtrackUrl, receivedTour?.soundtrackStartMs, receivedTour?.soundtrackEndMs]);
 
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");

@@ -33,6 +33,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
 import StoryBlockEditor, { type StoryBlockInput, type StoryBlockType } from "@/components/StoryBlockEditor";
+import { SoundtrackSelector } from "@/components/SoundtrackSelector";
 
 type MarkerCoord = { latitude: number; longitude: number };
 
@@ -852,6 +853,17 @@ export default function WaypointsScreen() {
                     : `${editsRemaining} edits remaining after saving`}
                 </Text>
               </View>
+            )}
+
+            {/* ── Atmosphere / Soundtrack ── */}
+            {!isPanelOpen && tour && (
+              <SoundtrackSelector
+                tourId={id}
+                soundtrackUrl={tour.soundtrackUrl}
+                soundtrackStartMs={tour.soundtrackStartMs}
+                soundtrackEndMs={tour.soundtrackEndMs}
+                isDisabled={isEditMode && isEditLocked}
+              />
             )}
 
             {/* ── Save Changes (edit mode) / Share Memory (create mode) ── */}

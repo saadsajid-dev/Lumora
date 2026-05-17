@@ -79,6 +79,8 @@ export const GetLibraryReceivedResponseItem = zod.object({
     title: zod.string(),
     creatorName: zod.string(),
     soundtrackUrl: zod.string().nullish(),
+    soundtrackStartMs: zod.number().nullish(),
+    soundtrackEndMs: zod.number().nullish(),
     createdAt: zod.coerce.date(),
   }),
 });
@@ -109,6 +111,8 @@ export const RecordReceivedJourneyResponse = zod.object({
     title: zod.string(),
     creatorName: zod.string(),
     soundtrackUrl: zod.string().nullish(),
+    soundtrackStartMs: zod.number().nullish(),
+    soundtrackEndMs: zod.number().nullish(),
     createdAt: zod.coerce.date(),
   }),
 });
@@ -142,6 +146,14 @@ export const GetTourByCodeResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -193,6 +205,14 @@ export const GetTourResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -242,6 +262,14 @@ export const UpdateTourBody = zod.object({
   title: zod.string().min(1).optional(),
   creatorName: zod.string().min(1).optional(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
 });
 
 export const UpdateTourResponse = zod.object({
@@ -250,6 +278,14 @@ export const UpdateTourResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -301,6 +337,14 @@ export const LockTourResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -352,6 +396,14 @@ export const PublishTourResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),
@@ -403,6 +455,14 @@ export const IncrementTourEditResponse = zod.object({
   title: zod.string(),
   creatorName: zod.string(),
   soundtrackUrl: zod.string().nullish(),
+  soundtrackStartMs: zod
+    .number()
+    .nullish()
+    .describe("Clip start position in milliseconds"),
+  soundtrackEndMs: zod
+    .number()
+    .nullish()
+    .describe("Clip end position in milliseconds"),
   waypoints: zod.array(
     zod.object({
       id: zod.number(),

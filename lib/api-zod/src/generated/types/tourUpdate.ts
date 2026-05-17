@@ -12,4 +12,8 @@ export interface TourUpdate {
   /** @minLength 1 */
   creatorName?: string;
   soundtrackUrl?: string | null;
+  /** Clip start position in milliseconds */
+  soundtrackStartMs?: number | null;
+  /** Clip end position in milliseconds */
+  soundtrackEndMs?: number | null;
 }

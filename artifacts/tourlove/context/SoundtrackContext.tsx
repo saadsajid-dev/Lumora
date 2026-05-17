@@ -17,7 +17,7 @@ const FADE_STEP = 50;    // ms between volume steps (20 fps fade)
 interface SoundtrackContextValue {
   isLoaded: boolean;
   isMuted: boolean;
-  setSoundtrackUrl: (url: string | null) => void;
+  setSoundtrackUrl: (url: string | null, startMs?: number | null, endMs?: number | null) => void;
   toggleMute: () => void;
   duck: () => void;
   unduck: () => void;
@@ -37,19 +37,20 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
   const [isLoaded, setIsLoaded] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
-  const soundRef   = useRef<Audio.Sound | null>(null);
-  const currentVol = useRef(0);
-  const isMutedRef = useRef(false);
-  const isDucked   = useRef(false);
-  const fadeTimer  = useRef<ReturnType<typeof setInterval> | null>(null);
-  const mounted    = useRef(true);
+  const soundRef    = useRef<Audio.Sound | null>(null);
+  const currentVol  = useRef(0);
+  const isMutedRef  = useRef(false);
+  const isDucked    = useRef(false);
+  const fadeTimer   = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mounted     = useRef(true);
+  const clipStartMs = useRef<number | null>(null);
+  const clipEndMs   = useRef<number | null>(null);
 
   function clearFade() {
     if (fadeTimer.current) { clearInterval(fadeTimer.current); fadeTimer.current = null; }
   }
 
-  // Smooth volume transition — captures soundRef at call time so it works
-  // even if soundRef changes before the interval fires.
+  // Smooth volume transition — captures soundRef at call time.
   function fadeTo(target: number, ms: number) {
     clearFade();
     const sound = soundRef.current;
@@ -68,8 +69,6 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
 
     fadeTimer.current = setInterval(() => {
       if (!mounted.current) { clearFade(); return; }
-      // Use the same sound object that was captured when fadeTo was called.
-      // If a new sound was loaded since then, soundRef may differ — ignore this fade.
       if (soundRef.current !== sound) { clearFade(); return; }
       step++;
       const vol = Math.max(0, Math.min(1, start + delta * (step / steps)));
@@ -80,7 +79,11 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
   }
 
   // ── Load / unload ──────────────────────────────────────────────────────────
-  const setSoundtrackUrl = useCallback((url: string | null) => {
+  const setSoundtrackUrl = useCallback((
+    url: string | null,
+    startMs?: number | null,
+    endMs?: number | null,
+  ) => {
     clearFade();
 
     // Immediately release any previous sound
@@ -88,6 +91,8 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
     soundRef.current = null;
     currentVol.current = 0;
     isDucked.current = false;
+    clipStartMs.current = startMs ?? null;
+    clipEndMs.current = endMs ?? null;
     setIsLoaded(false);
     old?.unloadAsync().catch(() => {});
 
@@ -100,16 +105,32 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
           playsInSilentModeIOS: true,
         });
 
+        const hasClip = (startMs ?? 0) > 0 || (endMs ?? 0) > 0;
+
         const { sound } = await Audio.Sound.createAsync(
           { uri: url },
           {
             shouldPlay: !isMutedRef.current,
-            isLooping: true,
+            // For clipped tracks we manage looping manually via status updates.
+            isLooping: !hasClip,
             volume: 0,
+            positionMillis: startMs ?? 0,
           }
         );
 
         if (!mounted.current) { sound.unloadAsync().catch(() => {}); return; }
+
+        // Clip looping: when endMs is set, seek back to startMs when reached.
+        if (hasClip) {
+          sound.setOnPlaybackStatusUpdate((status) => {
+            if (!status.isLoaded) return;
+            const end = clipEndMs.current;
+            const start = clipStartMs.current ?? 0;
+            if (end && status.positionMillis >= end - 100) {
+              sound.setPositionAsync(start).catch(() => {});
+            }
+          });
+        }
 
         soundRef.current = sound;
         currentVol.current = 0;

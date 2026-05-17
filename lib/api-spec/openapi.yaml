@@ -596,6 +596,12 @@ components:
             soundtrackUrl:
               type: string
               nullable: true
+            soundtrackStartMs:
+              type: integer
+              nullable: true
+            soundtrackEndMs:
+              type: integer
+              nullable: true
             createdAt:
               type: string
               format: date-time
@@ -634,6 +640,14 @@ components:
         soundtrackUrl:
           type: string
           nullable: true
+        soundtrackStartMs:
+          type: integer
+          nullable: true
+          description: Clip start position in milliseconds
+        soundtrackEndMs:
+          type: integer
+          nullable: true
+          description: Clip end position in milliseconds
         waypoints:
           type: array
           items:
@@ -669,6 +683,14 @@ components:
         soundtrackUrl:
           type: string
           nullable: true
+        soundtrackStartMs:
+          type: integer
+          nullable: true
+          description: Clip start position in milliseconds
+        soundtrackEndMs:
+          type: integer
+          nullable: true
+          description: Clip end position in milliseconds
     StoryBlock:
       type: object
       required: [id, type]

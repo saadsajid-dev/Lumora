@@ -177,8 +177,8 @@ router.patch("/tours/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const { title, creatorName, soundtrackUrl } = body.data;
-  if (!title && !creatorName && soundtrackUrl === undefined) {
+  const { title, creatorName, soundtrackUrl, soundtrackStartMs, soundtrackEndMs } = body.data;
+  if (!title && !creatorName && soundtrackUrl === undefined && soundtrackStartMs === undefined && soundtrackEndMs === undefined) {
     res.status(400).json({ error: "At least one field must be provided" });
     return;
   }
@@ -205,10 +205,12 @@ router.patch("/tours/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const updates: Partial<{ title: string; creatorName: string; soundtrackUrl: string | null }> = {};
+  const updates: Partial<{ title: string; creatorName: string; soundtrackUrl: string | null; soundtrackStartMs: number | null; soundtrackEndMs: number | null }> = {};
   if (title) updates.title = title;
   if (creatorName) updates.creatorName = creatorName;
   if (soundtrackUrl !== undefined) updates.soundtrackUrl = soundtrackUrl;
+  if (soundtrackStartMs !== undefined) updates.soundtrackStartMs = soundtrackStartMs;
+  if (soundtrackEndMs !== undefined) updates.soundtrackEndMs = soundtrackEndMs;
 
   await db.update(toursTable).set(updates).where(eq(toursTable.id, params.data.id));
 

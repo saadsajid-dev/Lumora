@@ -366,12 +366,16 @@ export default function CreatorPreviewScreen() {
     const raw = tour?.soundtrackUrl;
     if (raw) {
       const playUrl = raw.startsWith("http://") || raw.startsWith("https://") ? raw : getMediaServingUrl(raw);
-      setSoundtrackUrl(playUrl);
+      setSoundtrackUrl(
+        playUrl,
+        tour?.soundtrackStartMs ?? null,
+        tour?.soundtrackEndMs ?? null,
+      );
     } else {
       setSoundtrackUrl(null);
     }
     return () => { setSoundtrackUrl(null); };
-  }, [tour?.soundtrackUrl]);
+  }, [tour?.soundtrackUrl, tour?.soundtrackStartMs, tour?.soundtrackEndMs]);
 
   // Optional GPS — enrich compass/minimap but not required for preview
   useEffect(() => {

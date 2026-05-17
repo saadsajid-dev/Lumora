@@ -35,6 +35,8 @@ export type ReceivedJourneyTour = {
   title: string;
   creatorName: string;
   soundtrackUrl?: string | null;
+  soundtrackStartMs?: number | null;
+  soundtrackEndMs?: number | null;
   createdAt: string;
 };
 
@@ -120,6 +122,10 @@ export interface Tour {
   title: string;
   creatorName: string;
   soundtrackUrl?: string | null;
+  /** Clip start position in milliseconds */
+  soundtrackStartMs?: number | null;
+  /** Clip end position in milliseconds */
+  soundtrackEndMs?: number | null;
   waypoints: Waypoint[];
   createdAt: string;
   editCount: number;
@@ -140,6 +146,10 @@ export interface TourUpdate {
   /** @minLength 1 */
   creatorName?: string;
   soundtrackUrl?: string | null;
+  /** Clip start position in milliseconds */
+  soundtrackStartMs?: number | null;
+  /** Clip end position in milliseconds */
+  soundtrackEndMs?: number | null;
 }
 
 export type WaypointInputMediaType =

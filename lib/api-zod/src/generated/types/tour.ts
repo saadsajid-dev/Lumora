@@ -13,6 +13,10 @@ export interface Tour {
   title: string;
   creatorName: string;
   soundtrackUrl?: string | null;
+  /** Clip start position in milliseconds */
+  soundtrackStartMs?: number | null;
+  /** Clip end position in milliseconds */
+  soundtrackEndMs?: number | null;
   waypoints: Waypoint[];
   createdAt: Date;
   editCount: number;

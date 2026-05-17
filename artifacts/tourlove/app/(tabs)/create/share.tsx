@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
-import { SoundtrackSelector } from "@/components/SoundtrackSelector";
 
 export default function ShareScreen() {
   const colors = useColors();
@@ -93,9 +92,6 @@ export default function ShareScreen() {
             </Text>
           </View>
         </TouchableOpacity>
-
-        {/* ── Soundtrack selector ── */}
-        <SoundtrackSelector tourId={numericTourId} soundtrackUrl={null} />
 
         {/* Instructions */}
         <View style={styles.instructions}>

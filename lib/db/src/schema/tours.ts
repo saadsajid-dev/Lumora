@@ -14,6 +14,10 @@ export const toursTable = pgTable("tours", {
   isLocked: boolean("is_locked").notNull().default(false),
   isPublished: boolean("is_published").notNull().default(false),
   soundtrackUrl: text("soundtrack_url"),
+  /** Clip start position in milliseconds (for custom-uploaded tracks). */
+  soundtrackStartMs: integer("soundtrack_start_ms"),
+  /** Clip end position in milliseconds (for custom-uploaded tracks). */
+  soundtrackEndMs: integer("soundtrack_end_ms"),
 });
 
 export const insertTourSchema = createInsertSchema(toursTable).omit({

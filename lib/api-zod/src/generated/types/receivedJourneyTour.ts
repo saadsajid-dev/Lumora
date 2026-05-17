@@ -12,5 +12,7 @@ export type ReceivedJourneyTour = {
   title: string;
   creatorName: string;
   soundtrackUrl?: string | null;
+  soundtrackStartMs?: number | null;
+  soundtrackEndMs?: number | null;
   createdAt: Date;
 };
