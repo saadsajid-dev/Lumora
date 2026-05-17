@@ -271,6 +271,15 @@ export function LumoraGuide() {
     return () => clearTimeout(t);
   }, [guideKey, isGuideDiscovered]);
 
+  // ── Callbacks — must be declared before any early return ────────────────
+
+  const handleOpen = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSheetOpen(true);
+  }, []);
+
+  const handleClose = useCallback(() => setSheetOpen(false), []);
+
   // ── Hide on navigate (immersive screen) ─────────────────────────────────
 
   if (position === "hidden") return null;
@@ -281,13 +290,6 @@ export function LumoraGuide() {
     position === "top-right"
       ? { top: (Platform.OS === "web" ? 16 : insets.top + 10), right: 18 }
       : { bottom: (Platform.OS === "web" ? 20 : insets.bottom + 18), right: 18 };
-
-  const handleOpen = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setSheetOpen(true);
-  }, []);
-
-  const handleClose = useCallback(() => setSheetOpen(false), []);
 
   return (
     <>
