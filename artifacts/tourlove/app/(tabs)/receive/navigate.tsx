@@ -841,8 +841,7 @@ export default function NavigateScreen() {
         {/* Right cluster: guide trigger + view toggle — tucked together, never overlapping */}
         <View style={styles.headerRight}>
           <InlineGuideButton
-            screenKey="navigate"
-            tint={cameraActive ? "rgba(255,255,255,0.50)" : undefined}
+            screenKey={cameraActive ? "navigate-camera" : "navigate"}
           />
           {locationGranted === true && (
             <TouchableOpacity

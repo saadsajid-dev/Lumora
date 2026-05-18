@@ -60,44 +60,65 @@ type GuideEntry = { headline: string; body: string; note?: string };
 const GUIDE: Record<string, GuideEntry> = {
   home: {
     headline: "Your space",
-    body: "Create a journey through real places — pin stops, leave memories, add a soundtrack.\n\nOr enter a code someone shared with you and follow their story through the world.",
+    body: "Create a journey through real places — pin stops on the map, then leave photos, words, and voice at each one.\n\nOr tap Receive and enter a code to follow a memory someone made for you.",
+    note: "Tap + Create to begin a new journey.",
   },
   create: {
-    headline: "A new journey",
-    body: "Begin with a title and your name. This is the identity your journey will carry — the first thing someone reads when they step into your memory.",
+    headline: "The beginning",
+    body: "A title and your name are all you need to start.\n\nThink of this as the cover — the first thing someone reads before the journey opens around them. Keep it simple. Let the stops carry the weight.",
+    note: "You can always come back and edit before sharing.",
   },
   waypoints: {
-    headline: "Pinning moments",
-    body: "Tap the map to place a stop. Each pin holds a memory — a photo, words, a voice note — that someone will discover only when they physically arrive.",
-    note: "Drag pins to reposition them.",
+    headline: "Where memory lives",
+    body: "Tap anywhere on the map to drop a stop. Each pin marks a real place where someone will physically arrive to unlock what you left there.\n\nTap a pin to add a memory to it. Drag it to move.",
+    note: "You need at least one stop to continue.",
   },
   "edit-entry": {
-    headline: "Leaving something behind",
-    body: "Build the memory for this stop. Layer photos, text, and voice the way you remember it.\n\nThis is exactly what they'll feel when they arrive.",
+    headline: "Building the moment",
+    body: "Layer what this place holds — text, photos, voice, or video. Each piece reveals in sequence when someone arrives here.\n\nThink about order. The first thing they see sets the emotional tone for the whole stop.",
+    note: "Text and images often work best together.",
   },
   choose: {
-    headline: "Choosing a memory",
-    body: "Select what to attach to this stop — a photo, video, or piece of audio. What you choose becomes part of what they'll discover.",
+    headline: "What to leave behind",
+    body: "Select a photo, record a voice note, or attach a video. This becomes what someone encounters when they find this place.\n\nChoose something that earns the walk — something that only makes sense here.",
   },
   preview: {
-    headline: "Preview your journey",
-    body: "Walk through the experience before sharing. See it as someone else will — stop by stop, memory by memory.",
+    headline: "See it as they will",
+    body: "You're walking through the journey as a receiver would — stop by stop, memory by memory.\n\n'I'm Here' is always unlocked in preview so you can move freely. If the pacing or content doesn't feel right, go back and adjust before sharing.",
+    note: "Switch to Camera mode to preview the AR compass experience.",
+  },
+  "preview-camera": {
+    headline: "The camera experience",
+    body: "This is what receivers see in Camera mode — the directional compass overlaid on the real world.\n\nPoint the camera toward the next stop and follow the arrow. The memory unlocks the same way: arrive, tap 'I'm Here', and it opens.\n\nSwitch back to Map for the full overhead view.",
+    note: "AR compass works best outdoors with open sky.",
   },
   share: {
-    headline: "Ready to release",
-    body: "Six letters carry everything.\n\nYour journey is waiting for someone to enter this code and follow your footsteps through the world.",
+    headline: "Your journey is live",
+    body: "Six letters carry everything — every stop, every memory, the music.\n\nShare the code however feels right. When someone enters it, the journey begins exactly as you left it.",
+    note: "Codes never expire.",
   },
   receive: {
-    headline: "Entering a journey",
-    body: "Someone left a memory for you.\n\nEnter their code and let the world become your guide. You'll navigate to each stop and discover what they left behind.",
+    headline: "Someone left this for you",
+    body: "Enter the code and the journey opens. You'll navigate to each stop using the compass or map — the memory only unlocks when you're physically close.\n\nTake your time. The stops will wait.",
+    note: "Tap 'I'm Here' when you arrive within range.",
+  },
+  navigate: {
+    headline: "Finding your way",
+    body: "Follow the compass arrow and move toward each stop. As you get close, the 'I'm Here' button activates and the memory begins to open.\n\nFor a more immersive experience, switch to Camera mode — the compass overlays onto the world around you.",
+    note: "Memories unlock within 50 metres of each stop.",
+  },
+  "navigate-camera": {
+    headline: "Through the world",
+    body: "The world itself becomes part of the memory.\n\nPoint the camera and follow the overlay arrow to navigate. Arrive within range and 'I'm Here' activates — then what was left here opens around you.\n\nTap Map in the header if you need the overhead view.",
+    note: "GPS accuracy can vary in dense urban areas.",
   },
   reopen: {
-    headline: "A memory revisited",
-    body: "Some journeys are worth walking again. Every stop is still there, waiting exactly where it was left.",
+    headline: "Walking it again",
+    body: "You've opened a journey you've already completed.\n\nAll the stops are still exactly where they were left. Some things are worth experiencing more than once.",
   },
   default: {
     headline: "Lumora",
-    body: "Leave journeys through real places.\nDiscover memories step by step.\n\nEvery stop holds a story.",
+    body: "Leave journeys through real places.\nDiscover memories step by step.\n\nEvery stop holds a story that only opens when you arrive.",
   },
 };
 
@@ -329,21 +350,13 @@ export function LumoraGuide() {
 
 // ─── Inline guide button — nests inside custom screen headers ─────────────────
 //
-// Use this on immersive screens where the global floating overlay would conflict
-// with existing header controls. Accepts an optional `tint` to adapt to dark
-// (camera) or light (map) header contexts.
+// Use on immersive screens where the global floating overlay would conflict with
+// existing header controls. Always renders in Lumora's coral identity so it
+// remains instantly recognisable regardless of the screen's background.
 
-export function InlineGuideButton({
-  screenKey,
-  tint,
-}: {
-  screenKey: string;
-  tint?: string;
-}) {
-  const colors = useColors();
+export function InlineGuideButton({ screenKey }: { screenKey: string }) {
   const [open, setOpen] = useState(false);
   const entry = GUIDE[screenKey] ?? GUIDE.default;
-  const iconColor = tint ?? colors.mutedForeground;
 
   const handleOpen = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -355,11 +368,12 @@ export function InlineGuideButton({
   return (
     <>
       <TouchableOpacity
+        style={styles.inlineBtn}
         onPress={handleOpen}
-        hitSlop={{ top: 12, bottom: 12, left: 14, right: 14 }}
-        activeOpacity={0.7}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        activeOpacity={0.75}
       >
-        <Text style={[styles.inlineSparkle, { color: iconColor }]}>✦</Text>
+        <Text style={styles.inlineSparkle}>✦</Text>
       </TouchableOpacity>
       {open && <GuideSheet entry={entry} onClose={handleClose} />}
     </>
@@ -501,10 +515,25 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  // Inline variant — bare ✦ that lives inside a screen's own header row
+  // Inline variant — coral pill matching the floating guide's visual identity
+  inlineBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(232,72,85,0.10)",
+    borderWidth: 0.8,
+    borderColor: "rgba(232,72,85,0.28)",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: CORAL,
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 3,
+  },
   inlineSparkle: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    opacity: 0.75,
+    fontSize: 12,
+    color: CORAL,
+    opacity: 0.88,
   },
 });

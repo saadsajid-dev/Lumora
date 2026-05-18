@@ -1,0 +1,127 @@
+The contextual Lumora guide/help system needs one more important evolution.
+
+Right now the tone is beautiful and cinematic, but it leans too heavily into poetry alone.
+
+I want the guide to become:
+- emotional
+- immersive
+- cinematic
+BUT ALSO genuinely useful and contextual to the exact page the user is currently on.
+
+The guide should not feel like abstract poetry disconnected from interaction.
+It should softly explain:
+- what this screen is
+- what the user is supposed to do here
+- what they can explore
+- what actions are recommended
+- what this mode means emotionally
+
+The writing style should feel:
+- warm
+- elegant
+- human
+- minimal
+- emotionally intelligent
+- Apple-like
+- spatial
+- immersive
+
+NOT robotic onboarding copy.
+NOT technical tooltips.
+NOT over-explaining.
+
+The guide should teach through atmosphere.
+
+────────────────────
+EXAMPLES OF WHAT I MEAN
+────────────────────
+
+STANDARD RECEIVER NAVIGATION VIEW:
+The guide should explain:
+- follow the map and directional guidance
+- move closer to unlock the memory
+- use Camera mode for a more immersive experience
+- this journey exists in real places
+
+But written beautifully and naturally.
+
+Example direction (not exact wording):
+“Every stop lives somewhere real.
+Follow the map, move closer, and the memory will begin to open around you.
+If you want to experience the journey through the world itself, switch to Camera mode.”
+
+────────────────────
+
+CAMERA IMMERSION VIEW:
+The guide should explain:
+- the world itself becomes part of the memory
+- point the camera around naturally
+- memories appear layered into real space
+- use map guidance if needed
+
+Again:
+cinematic and emotional,
+but informative.
+
+────────────────────
+
+CREATE MEMORY FLOW:
+The guide should explain:
+- what a stop represents
+- why naming matters
+- emotional storytelling
+- how memories unfold for the receiver
+
+────────────────────
+
+MUSIC SELECTION:
+The guide should explain:
+- soundtrack shapes emotion
+- trim the exact moment that matters
+- subtle music works best
+
+────────────────────
+
+PREVIEW MODE:
+The guide should explain:
+- this recreates the receiver experience
+- creator can freely revise before release
+- preview exists to feel the emotional pacing
+
+────────────────────
+
+IMPORTANT UX REQUIREMENTS
+────────────────────
+
+The guide content should be:
+- unique per screen
+- contextual
+- concise
+- readable quickly
+- emotionally meaningful
+- actually helpful
+
+Do NOT reuse generic text across screens.
+
+Each major screen/mode should have:
+- its own title
+- its own contextual explanation
+- its own emotional framing
+
+────────────────────
+DESIGN PHILOSOPHY
+────────────────────
+
+Lumora should feel like:
+“guided emotional technology.”
+
+The guide should quietly reduce confusion while deepening immersion.
+
+Users should feel:
+- emotionally oriented
+- spatially aware
+- creatively guided
+without ever feeling like they are reading instructions.
+
+Analyze every major screen and redesign the guide copy system with that balance between:
+poetic atmosphere + functional clarity.

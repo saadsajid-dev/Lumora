@@ -638,8 +638,7 @@ export default function CreatorPreviewScreen() {
         {/* Right cluster: guide trigger + view toggle */}
         <View style={styles.headerRight}>
           <InlineGuideButton
-            screenKey="preview"
-            tint={cameraActive ? "rgba(255,255,255,0.50)" : undefined}
+            screenKey={cameraActive ? "preview-camera" : "preview"}
           />
           <TouchableOpacity
             style={[
