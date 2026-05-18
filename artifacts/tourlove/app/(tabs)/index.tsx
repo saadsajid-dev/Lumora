@@ -53,6 +53,28 @@ const CARD_GRADIENTS: [string, string][] = [
   ["#42A5F5", "#1565C0"],
 ];
 
+// Emotional lifecycle states — each card communicates where the memory currently lives.
+const LIFECYCLE = {
+  draft: {
+    label: "Draft",
+    icon: null as null | "lock",
+    bg: "rgba(255,255,255,0.11)",
+    fg: "rgba(255,255,255,0.52)",
+  },
+  waiting: {
+    label: "Waiting",
+    icon: null as null | "lock",
+    bg: "rgba(255,159,28,0.22)",
+    fg: "rgba(255,214,130,0.92)",
+  },
+  begun: {
+    label: "Begun",
+    icon: "lock" as null | "lock",
+    bg: "rgba(255,255,255,0.09)",
+    fg: "rgba(255,255,255,0.42)",
+  },
+} as const;
+
 function CreatedCard({
   item,
   index,
@@ -64,11 +86,15 @@ function CreatedCard({
     waypointCount: number;
     soundtrackUrl?: string | null;
     isLocked: boolean;
+    isPublished: boolean;
     createdAt: string;
   };
   index: number;
 }) {
   const grad = CARD_GRADIENTS[index % CARD_GRADIENTS.length];
+  const lifecycleKey = item.isLocked ? "begun" : item.isPublished ? "waiting" : "draft";
+  const lc = LIFECYCLE[lifecycleKey];
+
   return (
     <TouchableOpacity
       style={styles.createdCard}
@@ -76,18 +102,16 @@ function CreatedCard({
       activeOpacity={0.88}
     >
       <LinearGradient colors={grad as [string, string]} style={styles.createdCardGrad}>
+        {/* Top-right: soundtrack indicator only */}
         <View style={styles.createdCardTop}>
-          {item.isLocked && (
-            <View style={styles.badgeChip}>
-              <Feather name="lock" size={10} color="rgba(255,255,255,0.85)" />
-            </View>
-          )}
           {item.soundtrackUrl && (
             <View style={styles.badgeChip}>
               <Feather name="music" size={10} color="rgba(255,255,255,0.85)" />
             </View>
           )}
         </View>
+
+        {/* Bottom: title, meta, lifecycle pill */}
         <View style={styles.createdCardBottom}>
           <Text style={styles.createdCardTitle} numberOfLines={2}>
             {item.title}
@@ -95,8 +119,11 @@ function CreatedCard({
           <Text style={styles.createdCardMeta}>
             {item.waypointCount} {item.waypointCount === 1 ? "stop" : "stops"} · {timeAgo(item.createdAt)}
           </Text>
-          <View style={styles.codeChip}>
-            <Text style={styles.codeText}>{item.code}</Text>
+          <View style={[styles.lifecyclePill, { backgroundColor: lc.bg }]}>
+            {lc.icon && (
+              <Feather name={lc.icon} size={9} color={lc.fg} />
+            )}
+            <Text style={[styles.lifecycleLabel, { color: lc.fg }]}>{lc.label}</Text>
           </View>
         </View>
       </LinearGradient>
@@ -318,8 +345,8 @@ const styles = StyleSheet.create({
   createdCardBottom:  { flex: 1, justifyContent: "flex-end", gap: 4 },
   createdCardTitle:   { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff", lineHeight: 20 },
   createdCardMeta:    { fontSize: 11, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)" },
-  codeChip:           { alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 4 },
-  codeText:           { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#fff", letterSpacing: 1 },
+  lifecyclePill:      { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
+  lifecycleLabel:     { fontSize: 10, fontFamily: "Inter_600SemiBold", letterSpacing: 0.6, textTransform: "uppercase" },
   receivedList:       { paddingHorizontal: 24, gap: 10 },
   receivedRow:        { flexDirection: "row", alignItems: "center", borderRadius: 16, overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   receivedAccent:     { width: 52, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },

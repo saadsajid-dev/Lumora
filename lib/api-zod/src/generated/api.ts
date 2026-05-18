@@ -58,6 +58,7 @@ export const GetLibraryCreatedResponseItem = zod.object({
   createdAt: zod.coerce.date(),
   editCount: zod.number(),
   isLocked: zod.boolean(),
+  isPublished: zod.boolean(),
   waypointCount: zod.number(),
 });
 export const GetLibraryCreatedResponse = zod.array(

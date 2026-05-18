@@ -542,7 +542,7 @@ components:
           $ref: "#/components/schemas/User"
     LibraryTour:
       type: object
-      required: [id, code, title, creatorName, createdAt, editCount, isLocked, waypointCount]
+      required: [id, code, title, creatorName, createdAt, editCount, isLocked, isPublished, waypointCount]
       properties:
         id:
           type: integer
@@ -561,6 +561,8 @@ components:
         editCount:
           type: integer
         isLocked:
+          type: boolean
+        isPublished:
           type: boolean
         waypointCount:
           type: integer

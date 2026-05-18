@@ -26,6 +26,7 @@ export interface LibraryTour {
   createdAt: string;
   editCount: number;
   isLocked: boolean;
+  isPublished: boolean;
   waypointCount: number;
 }
 

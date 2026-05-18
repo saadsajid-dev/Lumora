@@ -1,0 +1,119 @@
+Now that editing is fully ownership-based through “My Memories”, I want to evolve Lumora’s memory cards into a true emotional lifecycle system.
+
+IMPORTANT:
+The cards should no longer only communicate:
+“editable vs locked.”
+
+Instead:
+they should communicate:
+what stage of life the memory is currently in.
+
+This should feel:
+- emotional
+- cinematic
+- subtle
+- alive
+
+NOT:
+- admin states
+- technical permissions
+- productivity statuses
+
+────────────────────
+LIFECYCLE STATES
+────────────────────
+
+I want memories to exist in three emotional states:
+
+1. DRAFT
+The journey is still being shaped.
+
+Meaning:
+- preview mode active
+- unlimited edits
+- no share code yet
+- not yet released
+
+Emotional feeling:
+“still becoming”
+
+────────────────────
+
+2. WAITING / SENT
+The memory has been shared,
+but the receiver has not begun the journey yet.
+
+Meaning:
+- share code generated
+- creator gets one final edit opportunity
+- receiver has not opened the experience yet
+
+Emotional feeling:
+“waiting to be discovered”
+
+────────────────────
+
+3. BEGUN / LOCKED
+The receiver has already started the journey.
+
+Meaning:
+- editing permanently disabled
+- memory now exists in someone else’s lived experience
+
+Emotional feeling:
+“already unfolding”
+
+────────────────────
+CARD DESIGN DIRECTION
+────────────────────
+
+IMPORTANT:
+Do NOT clutter cards with many utility icons.
+
+I do NOT want:
+- multiple technical indicators
+- dashboard-style controls
+- admin badges everywhere
+
+Instead:
+introduce ONE elegant lifecycle indicator system.
+
+Preferred direction:
+- subtle status pill
+- cinematic micro-label
+- emotionally written state tag
+
+Examples:
+- Draft
+- Waiting
+- Begun
+
+Use tasteful wording/styling through analysis of Lumora’s current visual identity.
+
+────────────────────
+LOCK ICON
+────────────────────
+
+The lock icon for permanently locked memories can remain,
+but should now feel connected to:
+the “Begun” state emotionally.
+
+The memory is not “restricted.”
+It has simply:
+already begun its journey.
+
+────────────────────
+IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora memories should increasingly feel:
+- alive
+- evolving
+- temporal
+- emotionally staged
+
+NOT:
+like editable files.
+
+The card system should quietly communicate:
+where the memory currently exists in its emotional lifecycle.

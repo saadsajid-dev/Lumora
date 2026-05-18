@@ -25,6 +25,7 @@ router.get("/library/created", requireAuth, async (req: Request, res: Response) 
       createdAt: toursTable.createdAt,
       editCount: toursTable.editCount,
       isLocked: toursTable.isLocked,
+      isPublished: toursTable.isPublished,
     })
     .from(toursTable)
     .where(eq(toursTable.creatorUserId, userId))
