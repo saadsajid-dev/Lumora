@@ -30,6 +30,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname } from "expo-router";
 import { useGuide } from "@/context/GuideContext";
+import { useColors } from "@/hooks/useColors";
 
 const { height: SH } = Dimensions.get("window");
 const CORAL = "#E84855";
@@ -47,7 +48,7 @@ const GUIDE_POSITIONS: Record<string, GuidePosition> = {
   preview:      "bottom-right",
   share:        "bottom-right",
   receive:      "bottom-right",
-  navigate:     "top-right",
+  navigate:     "hidden",
   reopen:       "bottom-right",
   default:      "bottom-right",
 };
@@ -326,6 +327,45 @@ export function LumoraGuide() {
   );
 }
 
+// ─── Inline guide button — nests inside custom screen headers ─────────────────
+//
+// Use this on immersive screens where the global floating overlay would conflict
+// with existing header controls. Accepts an optional `tint` to adapt to dark
+// (camera) or light (map) header contexts.
+
+export function InlineGuideButton({
+  screenKey,
+  tint,
+}: {
+  screenKey: string;
+  tint?: string;
+}) {
+  const colors = useColors();
+  const [open, setOpen] = useState(false);
+  const entry = GUIDE[screenKey] ?? GUIDE.default;
+  const iconColor = tint ?? colors.mutedForeground;
+
+  const handleOpen = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setOpen(true);
+  }, []);
+
+  const handleClose = useCallback(() => setOpen(false), []);
+
+  return (
+    <>
+      <TouchableOpacity
+        onPress={handleOpen}
+        hitSlop={{ top: 12, bottom: 12, left: 14, right: 14 }}
+        activeOpacity={0.7}
+      >
+        <Text style={[styles.inlineSparkle, { color: iconColor }]}>✦</Text>
+      </TouchableOpacity>
+      {open && <GuideSheet entry={entry} onClose={handleClose} />}
+    </>
+  );
+}
+
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
@@ -459,5 +499,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 18,
     letterSpacing: 0.3,
+  },
+
+  // Inline variant — bare ✦ that lives inside a screen's own header row
+  inlineSparkle: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    opacity: 0.75,
   },
 });

@@ -26,6 +26,7 @@ import { CompassArrow } from "@/components/CompassArrow";
 import { CameraImmersionView } from "@/components/CameraImmersionView";
 import MiniMap from "@/components/MiniMap";
 import { SoundtrackPill } from "@/components/SoundtrackPill";
+import { InlineGuideButton } from "@/components/LumoraGuide";
 import { useSoundtrack } from "@/context/SoundtrackContext";
 import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
@@ -634,23 +635,29 @@ export default function CreatorPreviewScreen() {
           </View>
         </View>
 
-        {/* Camera / Map toggle — always shown in preview (camera mode is always available) */}
-        <TouchableOpacity
-          style={[
-            styles.viewToggle,
-            {
-              backgroundColor: cameraActive ? "rgba(255,255,255,0.16)" : colors.secondary,
-              borderColor: cameraActive ? "rgba(255,255,255,0.22)" : colors.border,
-            },
-          ]}
-          onPress={() => setIsCameraMode((v) => !v)}
-          activeOpacity={0.75}
-        >
-          <Feather name={isCameraMode ? "map" : "camera"} size={13} color={cameraActive ? "#fff" : colors.foreground} />
-          <Text style={[styles.viewToggleText, { color: cameraActive ? "#fff" : colors.foreground }]}>
-            {isCameraMode ? "Map" : "Camera"}
-          </Text>
-        </TouchableOpacity>
+        {/* Right cluster: guide trigger + view toggle */}
+        <View style={styles.headerRight}>
+          <InlineGuideButton
+            screenKey="preview"
+            tint={cameraActive ? "rgba(255,255,255,0.50)" : undefined}
+          />
+          <TouchableOpacity
+            style={[
+              styles.viewToggle,
+              {
+                backgroundColor: cameraActive ? "rgba(255,255,255,0.16)" : colors.secondary,
+                borderColor: cameraActive ? "rgba(255,255,255,0.22)" : colors.border,
+              },
+            ]}
+            onPress={() => setIsCameraMode((v) => !v)}
+            activeOpacity={0.75}
+          >
+            <Feather name={isCameraMode ? "map" : "camera"} size={13} color={cameraActive ? "#fff" : colors.foreground} />
+            <Text style={[styles.viewToggleText, { color: cameraActive ? "#fff" : colors.foreground }]}>
+              {isCameraMode ? "Map" : "Camera"}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* ── Navigation state — standard map view ── */}
@@ -788,6 +795,7 @@ const styles = StyleSheet.create({
   },
   progressPillsRow: { flexDirection: "row", gap: 3, height: 4 },
   progressPill: { height: 4, borderRadius: 2 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
 
   // Camera / Map toggle pill
   viewToggle: {

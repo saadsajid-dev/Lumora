@@ -1,0 +1,103 @@
+The contextual guide icon positioning is still not resolved correctly.
+
+Right now the coral Lumora guide icon is physically overlapping the existing top-right controls in both navigation modes:
+
+- standard navigation view → overlaps the “Camera” button
+- camera immersion view → overlaps the “Map” button
+
+This creates:
+- accidental taps
+- visual clutter
+- broken hierarchy
+- UI tension in the most important interaction flow of the app
+
+The guide system itself is good now.
+The issue is purely placement and spatial intelligence.
+
+I want the guide/help trigger to feel native to the interface —
+not layered on top of it.
+
+IMPORTANT:
+Do NOT simply move it slightly left/right.
+This needs a proper adaptive positioning solution.
+
+What I want:
+
+────────────────────
+ADAPTIVE GUIDE POSITIONING
+────────────────────
+
+The guide/help icon should dynamically position itself based on:
+- current screen
+- safe area
+- existing action buttons
+- navigation controls
+- immersion mode
+- bottom sheets/modals
+- floating controls
+
+It should NEVER overlap:
+- Camera button
+- Map button
+- Audio controls
+- Back/close buttons
+- Bottom CTA buttons
+- Progress indicators
+- Navigation arrows
+- Memory controls
+
+────────────────────
+SPECIFIC REQUEST FOR JOURNEY VIEWS
+────────────────────
+
+For:
+- receiver standard navigation
+- receiver camera immersion
+- preview mode standard
+- preview mode camera
+
+I want the guide icon integrated into the existing top UI cluster instead of floating independently on top of controls.
+
+Examples of acceptable solutions:
+- merged into the top bar layout
+- placed inline beside progress bars
+- tucked beside title/header area
+- integrated into existing corner spacing
+- collapsible mini-help trigger
+- contextual “?” icon styling in immersive mode
+
+Use design judgment.
+
+The important thing:
+it should feel intentional and cinematic.
+
+────────────────────
+BEHAVIOR
+────────────────────
+
+The guide icon should:
+- remain discoverable
+- remain subtle
+- not constantly pulse forever
+- animate only briefly/contextually
+- never distract from immersion
+
+The app experience itself should remain primary.
+The guide should feel secondary and assistive.
+
+────────────────────
+DESIGN DIRECTION
+────────────────────
+
+Lumora’s UI language is:
+- cinematic
+- emotional
+- spatial
+- minimal
+- immersive
+- Apple-like
+- elegant restraint
+
+The guide/help system should follow that same philosophy.
+
+Do a full layout analysis of all immersive journey screens and redesign the guide trigger positioning system properly instead of using a fixed floating overlay.

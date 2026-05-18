@@ -39,6 +39,7 @@ import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
 import { ScrapbookMemoir } from "@/components/ScrapbookMemoir";
 import { RecapModal } from "@/components/RecapModal";
+import { InlineGuideButton } from "@/components/LumoraGuide";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -837,40 +838,44 @@ export default function NavigateScreen() {
           </View>
         </View>
 
-        {/* Camera / Map toggle — visible whenever location is granted */}
-        {locationGranted === true ? (
-          <TouchableOpacity
-            style={[
-              styles.viewToggle,
-              {
-                backgroundColor: cameraActive
-                  ? "rgba(255,255,255,0.16)"
-                  : colors.secondary,
-                borderColor: cameraActive
-                  ? "rgba(255,255,255,0.22)"
-                  : colors.border,
-              },
-            ]}
-            onPress={() => setIsCameraMode((v) => !v)}
-            activeOpacity={0.75}
-          >
-            <Feather
-              name={isCameraMode ? "map" : "camera"}
-              size={13}
-              color={cameraActive ? "#fff" : colors.foreground}
-            />
-            <Text
+        {/* Right cluster: guide trigger + view toggle — tucked together, never overlapping */}
+        <View style={styles.headerRight}>
+          <InlineGuideButton
+            screenKey="navigate"
+            tint={cameraActive ? "rgba(255,255,255,0.50)" : undefined}
+          />
+          {locationGranted === true && (
+            <TouchableOpacity
               style={[
-                styles.viewToggleText,
-                { color: cameraActive ? "#fff" : colors.foreground },
+                styles.viewToggle,
+                {
+                  backgroundColor: cameraActive
+                    ? "rgba(255,255,255,0.16)"
+                    : colors.secondary,
+                  borderColor: cameraActive
+                    ? "rgba(255,255,255,0.22)"
+                    : colors.border,
+                },
               ]}
+              onPress={() => setIsCameraMode((v) => !v)}
+              activeOpacity={0.75}
             >
-              {isCameraMode ? "Map" : "Camera"}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 20 }} />
-        )}
+              <Feather
+                name={isCameraMode ? "map" : "camera"}
+                size={13}
+                color={cameraActive ? "#fff" : colors.foreground}
+              />
+              <Text
+                style={[
+                  styles.viewToggleText,
+                  { color: cameraActive ? "#fff" : colors.foreground },
+                ]}
+              >
+                {isCameraMode ? "Map" : "Camera"}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* ── Navigation state — standard map view ── */}
@@ -1049,6 +1054,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
   progressPillsRow: { flexDirection: "row", gap: 3, height: 4 },
   progressPill: { height: 4, borderRadius: 2 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
 
   // Navigation state
   navBody: {
