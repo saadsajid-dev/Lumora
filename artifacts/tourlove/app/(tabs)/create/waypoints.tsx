@@ -6,15 +6,12 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Animated,
-  Easing,
   Keyboard,
   Platform,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -98,9 +95,6 @@ export default function WaypointsScreen() {
   } | null>(null);
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<TextInput>(null);
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const floatLoopRef = useRef<Animated.CompositeAnimation | null>(null);
-  const { height: screenHeight } = useWindowDimensions();
 
   useEffect(() => {
     if (Platform.OS === "web") return;
@@ -121,39 +115,6 @@ export default function WaypointsScreen() {
       setFlyTo(region);
     })();
   }, []);
-
-  // ─── Floating label animation ──────────────────────────────────────────────
-  const hasPendingCoord = pendingCoord !== null;
-  useEffect(() => {
-    if (!hasPendingCoord) {
-      floatLoopRef.current?.stop();
-      floatLoopRef.current = null;
-      floatAnim.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, {
-          toValue: 1,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatAnim, {
-          toValue: 0,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    floatLoopRef.current = loop;
-    loop.start();
-    return () => {
-      loop.stop();
-      floatLoopRef.current = null;
-    };
-  }, [hasPendingCoord]);
 
   // ─── Search ────────────────────────────────────────────────────────────────
   async function fetchSearchResults(q: string) {
@@ -342,11 +303,6 @@ export default function WaypointsScreen() {
 
   const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
-  const floatTranslateY = floatAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -6],
-  });
-
   return (
     <View style={styles.container}>
       {isLoading ? (
@@ -366,26 +322,6 @@ export default function WaypointsScreen() {
               onWaypointPress={handleWaypointPress}
             />
           </View>
-
-          {/* ── Cinematic floating label (when pin placed, detached from map coords) ── */}
-          {pendingCoord && (
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.pendingLabelCard,
-                {
-                  top: screenHeight * 0.3,
-                  transform: [{ translateY: floatTranslateY }],
-                },
-              ]}
-            >
-              <Text style={styles.pendingLabelEyebrow}>YOU WERE HERE</Text>
-              <View style={styles.pendingLabelRule} />
-              <Text style={styles.pendingLabelScript}>
-                leave something{"\n"}behind
-              </Text>
-            </Animated.View>
-          )}
 
           {/* ── Floating top overlay: back + search ── */}
           <View style={[styles.topOverlay, { top: insets.top + 10 }]}>
@@ -503,8 +439,9 @@ export default function WaypointsScreen() {
                   onPress={handleGoToNewStop}
                   activeOpacity={0.9}
                 >
+                  <View style={styles.ghostCtaDot} />
                   <Text style={styles.ghostComposeText}>
-                    Compose this moment
+                    {pendingTitle ? pendingTitle : "Leave something here"}
                   </Text>
                   <Feather name="arrow-right" size={14} color="#E84855" />
                 </TouchableOpacity>
@@ -776,48 +713,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
-  // Pending coord floating cinematic label
-  pendingLabelCard: {
-    position: "absolute",
-    alignSelf: "center",
-    zIndex: 15,
-    backgroundColor: "rgba(8,1,4,0.86)",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(232,72,85,0.22)",
-    paddingHorizontal: 26,
-    paddingVertical: 22,
-    maxWidth: 260,
-    shadowColor: "#E84855",
-    shadowOpacity: 0.22,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
-    alignItems: "flex-start",
-  },
-  pendingLabelEyebrow: {
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.32)",
-    letterSpacing: 2.8,
-    textTransform: "uppercase",
-    marginBottom: 11,
-  },
-  pendingLabelRule: {
-    width: 30,
-    height: 1.5,
-    backgroundColor: "rgba(232,72,85,0.48)",
-    borderRadius: 1,
-    marginBottom: 12,
-  },
-  pendingLabelScript: {
-    fontSize: 30,
-    fontFamily: "Caveat_600SemiBold",
-    color: "rgba(232,72,85,0.88)",
-    lineHeight: 36,
-    letterSpacing: 0.3,
-  },
-
   mainCtaText: {
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",

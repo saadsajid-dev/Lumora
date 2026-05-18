@@ -42,7 +42,7 @@ type GuidePosition = "bottom-right" | "top-right" | "hidden";
 const GUIDE_POSITIONS: Record<string, GuidePosition> = {
   home:                "bottom-right",
   create:              "top-right",
-  waypoints:           "hidden",
+  waypoints:           "top-right",
   "edit-entry":        "top-right",
   choose:              "top-right",
   preview:             "hidden",

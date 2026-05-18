@@ -15,9 +15,6 @@ interface TourMapProps {
   pendingCoord: MarkerCoord | null;
   onPress: (coord: MarkerCoord) => void;
   flyTo?: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number } | null;
-  onWaypointPress?: (wp: Waypoint) => void;
-  onMapRef?: (ref: unknown) => void;
-  onRegionChangeComplete?: () => void;
 }
 
 export default function TourMap({ waypoints }: TourMapProps) {
