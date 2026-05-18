@@ -622,6 +622,10 @@ function ClipTrimmerModal({
 
   // Preview within the trimmer
   const [isPreviewing, setIsPreviewing] = useState(false);
+  const isPreviewingRef  = useRef(false);   // sync mirror — safe to read inside PanResponder
+  const wasPreviewingRef = useRef(false);   // did a drag start while preview was active?
+  const previewLockRef   = useRef(false);   // prevents concurrent Sound.createAsync calls
+  const startPreviewRef  = useRef<(fromMs: number) => void>(() => {}); // stable fn ref for PanResponder
   const previewRef = useRef<Audio.Sound | null>(null);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -641,31 +645,53 @@ function ClipTrimmerModal({
 
   async function stopClipPreview() {
     if (previewTimer.current) { clearTimeout(previewTimer.current); previewTimer.current = null; }
-    if (previewRef.current) {
-      const s = previewRef.current;
-      previewRef.current = null;
+    // Null synchronously so any in-flight startPreviewFromPosition sees no stale instance
+    const s = previewRef.current;
+    previewRef.current = null;
+    isPreviewingRef.current = false;
+    setIsPreviewing(false);
+    if (s) {
       await s.stopAsync().catch(() => {});
       await s.unloadAsync().catch(() => {});
     }
-    setIsPreviewing(false);
   }
 
-  async function handleClipPreview() {
-    if (isPreviewing) { await stopClipPreview(); return; }
-    const resolvedUrl = isBuiltinUrl(url) ? url : getMediaServingUrl(url);
+  // Single entry-point for all preview starts — prevents overlapping Sound instances
+  async function startPreviewFromPosition(fromMs: number) {
+    if (previewLockRef.current) return;
+    previewLockRef.current = true;
+    // Stop anything currently playing (synchronous null + async cleanup)
+    if (previewTimer.current) { clearTimeout(previewTimer.current); previewTimer.current = null; }
+    const old = previewRef.current;
+    previewRef.current = null;
+    isPreviewingRef.current = false;
+    setIsPreviewing(false);
+    if (old) { await old.stopAsync().catch(() => {}); await old.unloadAsync().catch(() => {}); }
     try {
+      const resolvedUrl = isBuiltinUrl(url) ? url : getMediaServingUrl(url);
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
       const { sound } = await Audio.Sound.createAsync(
         { uri: resolvedUrl },
-        { shouldPlay: true, volume: 0.75, positionMillis: startMsRef.current }
+        { shouldPlay: true, volume: 0.75, positionMillis: fromMs }
       );
       previewRef.current = sound;
+      isPreviewingRef.current = true;
       setIsPreviewing(true);
-      const clipLen = endMsRef.current - startMsRef.current;
+      const clipLen = Math.max(0, endMsRef.current - fromMs);
       previewTimer.current = setTimeout(() => stopClipPreview(), clipLen);
     } catch {
       setIsPreviewing(false);
+    } finally {
+      previewLockRef.current = false;
     }
+  }
+
+  // Keep PanResponder closures pointing at the latest implementation without re-creating them
+  startPreviewRef.current = startPreviewFromPosition;
+
+  async function handleClipPreview() {
+    if (isPreviewing) { await stopClipPreview(); return; }
+    await startPreviewFromPosition(startMsRef.current);
   }
 
   // ── Waveform bars from URL seed ──────────────────────────────────────────
@@ -679,6 +705,9 @@ function ClipTrimmerModal({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: () => {
+          // Capture whether preview was running, then stop it — drag is about to change the clip
+          wasPreviewingRef.current = isPreviewingRef.current;
+          if (isPreviewingRef.current) stopClipPreview();
           startHandleX.current = (startMsRef.current / Math.max(1, totalDurationMs)) * trackW;
         },
         onPanResponderMove: (_, gs) => {
@@ -689,7 +718,13 @@ function ClipTrimmerModal({
           startMsRef.current = clamped;
           setStartMs(clamped);
         },
-        onPanResponderRelease: () => {},
+        onPanResponderRelease: () => {
+          // If preview was playing before the drag, restart it from the new start position
+          if (wasPreviewingRef.current) {
+            wasPreviewingRef.current = false;
+            startPreviewRef.current(startMsRef.current);
+          }
+        },
       }),
     [trackW, totalDurationMs]
   );
@@ -702,6 +737,9 @@ function ClipTrimmerModal({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: () => {
+          // Same stop-on-drag pattern as the start handle
+          wasPreviewingRef.current = isPreviewingRef.current;
+          if (isPreviewingRef.current) stopClipPreview();
           endHandleX.current = (endMsRef.current / Math.max(1, totalDurationMs)) * trackW;
         },
         onPanResponderMove: (_, gs) => {
@@ -713,7 +751,13 @@ function ClipTrimmerModal({
           endMsRef.current = clamped;
           setEndMs(clamped);
         },
-        onPanResponderRelease: () => {},
+        onPanResponderRelease: () => {
+          // Restart preview from start of the newly-defined clip window
+          if (wasPreviewingRef.current) {
+            wasPreviewingRef.current = false;
+            startPreviewRef.current(startMsRef.current);
+          }
+        },
       }),
     [trackW, totalDurationMs]
   );

@@ -47,7 +47,7 @@ const GUIDE_POSITIONS: Record<string, GuidePosition> = {
   preview:      "bottom-right",
   share:        "bottom-right",
   receive:      "bottom-right",
-  navigate:     "hidden",
+  navigate:     "top-right",
   reopen:       "bottom-right",
   default:      "bottom-right",
 };

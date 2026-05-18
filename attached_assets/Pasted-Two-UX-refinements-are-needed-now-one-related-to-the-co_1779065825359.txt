@@ -1,0 +1,118 @@
+Two UX refinements are needed now — one related to the contextual guide system placement, and one related to soundtrack trimming/playback behavior.
+
+────────────────────
+1. RESTORE THE GUIDE ICON DURING JOURNEY/PREVIEW EXPERIENCES
+────────────────────
+
+The contextual Lumora guide/help icon was completely removed from:
+- receiver standard view
+- receiver camera view
+- preview mode standard view
+- preview mode camera view
+
+I do NOT want it removed entirely from these experiences.
+
+I still want contextual help available during immersive exploration because:
+- these are the most emotionally complex parts of the app
+- users may still need guidance
+- the contextual guidance system is now part of Lumora’s identity
+
+The issue was never the existence of the icon —
+the issue was its placement overlapping critical UI.
+
+NEW REQUIREMENT:
+
+Restore the guide/help trigger in:
+- standard journey view
+- camera immersion view
+- preview mode
+
+BUT:
+place it intelligently so it never blocks:
+- navigation controls
+- next/back buttons
+- memory controls
+- camera UI
+- bottom action areas
+- immersive layouts
+
+Current bottom-right placement is not suitable for these screens.
+
+Preferred direction:
+- top-right corner
+OR
+- another adaptive safe-zone position
+chosen intelligently through layout analysis.
+
+The icon should:
+- remain subtle
+- remain cinematic
+- feel integrated into immersion
+- never feel pasted on top of the UI
+
+IMPORTANT:
+The placement should adapt per-screen if necessary.
+
+────────────────────
+2. FIX SOUNDTRACK TRIMMING + PREVIEW UX
+────────────────────
+
+The current soundtrack trimming interaction is broken and does not behave like modern social/music apps.
+
+Current issue:
+- creator uploads a soundtrack
+- presses “Preview Clip”
+- original clip starts playing
+- if the creator drags/trims the waveform while audio is playing:
+  - original audio keeps playing
+- if creator presses preview again:
+  - original + trimmed playback overlap
+  - multiple audio instances play simultaneously
+
+This creates extremely bad UX.
+
+I want the interaction to behave much more like:
+- Instagram story music trimming
+- TikTok audio trimming
+- modern DAW/music-preview UX
+
+DESIRED FLOW:
+
+1. Creator uploads soundtrack
+2. Creator presses “Preview Clip”
+3. Full/current clip starts playing
+4. Creator drags waveform/trim handles
+5. Existing playback immediately stops
+6. Playback instantly resumes from:
+   the CURRENT slider/trim position
+7. While dragging:
+   ONLY the currently selected waveform position should preview
+8. There should NEVER be:
+   - overlapping playback
+   - multiple audio instances
+   - old preview continuing underneath
+   - requirement to manually stop previous playback
+
+The trimming interaction should feel:
+- immediate
+- responsive
+- fluid
+- modern
+- musical
+- tactile
+
+IMPORTANT TECHNICAL REQUIREMENTS:
+- only ONE audio playback instance may exist at a time
+- changing trim positions must:
+  - stop/unload previous playback cleanly
+  - seek to new timestamp
+  - resume preview correctly
+- waveform dragging should scrub audio live
+- playback state must stay synchronized with:
+  - trim handles
+  - waveform position
+  - preview playback
+- trimming logic should remain stable in Expo/React Native
+
+The experience should emotionally feel like:
+the creator is sculpting the soundtrack of the memory journey in real time.
