@@ -25,21 +25,34 @@ interface TourMapProps {
 
 // Cinematic marker accent colors per stop index
 const STOP_COLORS = ["#E84855", "#FF9F1C", "rgba(150,100,200,0.9)"];
+const STOP_GLOW_RGBA = [
+  "rgba(232,72,85,0.18)",
+  "rgba(255,159,28,0.18)",
+  "rgba(150,100,200,0.18)",
+];
 
 function stopColor(index: number): string {
   return STOP_COLORS[index % STOP_COLORS.length];
 }
+function stopGlow(index: number): string {
+  return STOP_GLOW_RGBA[index % STOP_GLOW_RGBA.length];
+}
 
-function GlowMarker({ number, color, label }: { number: number; color: string; label?: string }) {
+function GlowMarker({
+  number,
+  color,
+  glowBg,
+  label,
+}: {
+  number: number;
+  color: string;
+  glowBg: string;
+  label?: string;
+}) {
   return (
     <View style={markerStyles.root}>
       {/* Outer glow ring */}
-      <View
-        style={[
-          markerStyles.outerGlow,
-          { backgroundColor: color.replace(/[\d.]+\)$/, "0.18)").replace(/^#/, "rgba(").replace(/(..)(..)(..)$/, (_, r, g, b) => `${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},0.18)`) },
-        ]}
-      />
+      <View style={[markerStyles.outerGlow, { backgroundColor: glowBg }]} />
       {/* Middle ring */}
       <View style={[markerStyles.midRing, { borderColor: color }]} />
       {/* Inner numbered circle */}
@@ -68,11 +81,7 @@ function PendingMarker() {
       <View style={[markerStyles.inner, { backgroundColor: "#FF9F1C" }]}>
         <Feather name="plus" size={14} color="#fff" />
       </View>
-      <View style={[markerStyles.label, { borderColor: "rgba(255,159,28,0.25)" }]}>
-        <Text style={[markerStyles.labelText, { color: "rgba(255,159,28,0.9)" }]}>
-          Leave something here…
-        </Text>
-      </View>
+      {/* Label is rendered as an animated overlay in waypoints.tsx, not here */}
     </View>
   );
 }
@@ -149,7 +158,7 @@ export default function TourMap({
               tracksViewChanges={false}
               onPress={() => onWaypointPress?.(wp)}
             >
-              <GlowMarker number={i + 1} color={color} label={label} />
+              <GlowMarker number={i + 1} color={color} glowBg={stopGlow(i)} label={label} />
             </Marker>
           );
         })}

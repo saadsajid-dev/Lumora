@@ -1,0 +1,169 @@
+MAP SCREEN POLISH FIXES
+
+The latest map implementation is moving in the correct direction, but there are still a few important UI/layout problems that break the cinematic feel and spatial balance of the screen.
+
+━━━━━━━━━━━━━━━━━━━
+1. CORAL INFO ICON OVERLAPPING SEARCH BAR
+━━━━━━━━━━━━━━━━━━━
+
+The coral info icon currently overlaps the right edge of the search bar.
+
+This should NEVER happen.
+
+Fix the layout spacing and reposition the coral icon so it feels intentionally placed and visually balanced.
+
+Requirements:
+- Maintain comfortable breathing space from all UI elements
+- Do not overlap:
+  - search bar
+  - title area
+  - floating labels
+  - safe area
+- Preserve the floating cinematic feel
+
+Suggested placement:
+- slightly lower than current position
+OR
+- detached from the search bar container completely
+OR
+- softly floating on the upper-right side of map area
+
+It should feel:
+- ambient
+- subtle
+- premium
+- intentionally placed
+
+NOT:
+like a floating debug button.
+
+━━━━━━━━━━━━━━━━━━━
+2. PIN LABEL POSITIONING NEEDS MAJOR IMPROVEMENT
+━━━━━━━━━━━━━━━━━━━
+
+The floating memory label currently appears TOO close to the actual dropped pin.
+
+Right now it visually feels:
+- cramped
+- attached
+- mechanically connected
+- spatially awkward
+
+The label should instead feel:
+- floating
+- cinematic
+- breathable
+- emotionally placed
+
+━━━━━━━━━━━━━━━━━━━
+DESIRED POSITIONING
+━━━━━━━━━━━━━━━━━━━
+
+The floating label should:
+- appear at a comfortable distance from the pin
+- preferably offset toward the right side
+- maintain visible breathing space between label and marker
+- NEVER overlap the marker itself
+
+The label should feel:
+like it is hovering NEAR the memory,
+not pinned directly onto it.
+
+━━━━━━━━━━━━━━━━━━━
+3. FLOATING ANIMATION
+━━━━━━━━━━━━━━━━━━━
+
+The label should have:
+a subtle continuous floating animation.
+
+Motion direction:
+- very slight up/down movement
+- slow
+- cinematic
+- ambient
+
+The movement should be:
+barely noticeable,
+but enough to make the screen feel alive.
+
+Avoid:
+- bouncing
+- exaggerated movement
+- fast looping motion
+
+━━━━━━━━━━━━━━━━━━━
+4. LABEL VISUAL DESIGN NEEDS REFINEMENT
+━━━━━━━━━━━━━━━━━━━
+
+The current label still feels too utility-like.
+
+It should visually inherit the same emotional language as:
+- home screen memory cards
+- cinematic glass containers
+- journey cards throughout the app
+
+━━━━━━━━━━━━━━━━━━━
+DESIRED LABEL STYLE
+━━━━━━━━━━━━━━━━━━━
+
+The label should use:
+- dark translucent background
+- soft cinematic blur
+- subtle glass border
+- softly glowing edge
+- rounded premium corners
+
+Visual inspiration:
+the same modular emotional card language used in Lumora’s home memory cards.
+
+━━━━━━━━━━━━━━━━━━━
+TYPOGRAPHY INSIDE LABEL
+━━━━━━━━━━━━━━━━━━━
+
+The text should feel more poetic and cinematic.
+
+Example structure:
+
+YOU WERE HERE
+leave something behind →
+
+Top line:
+- smaller
+- uppercase
+- subtle spacing
+- clean cinematic font
+
+Bottom line:
+- Caveat handwritten font
+- warmer colour accent
+- emotional feel
+
+━━━━━━━━━━━━━━━━━━━
+5. LABEL SHOULD FEEL SPATIALLY DETACHED
+━━━━━━━━━━━━━━━━━━━
+
+Very important:
+the label should NOT visually feel “connected” to the exact pin coordinate.
+
+It should instead feel:
+like an emotional overlay floating in space nearby.
+
+The map should still breathe underneath it.
+
+━━━━━━━━━━━━━━━━━━━
+OVERALL GOAL
+━━━━━━━━━━━━━━━━━━━
+
+This screen should feel:
+like memories are being planted into the world itself.
+
+Not:
+like map annotations inside a utility app.
+
+Preserve:
+- cinematic atmosphere
+- map visibility
+- spatial elegance
+- emotional storytelling
+- breathing room
+- premium restraint
