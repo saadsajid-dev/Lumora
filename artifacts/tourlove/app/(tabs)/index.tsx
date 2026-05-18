@@ -6,9 +6,10 @@
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Platform,
   RefreshControl,
@@ -48,6 +49,13 @@ function initials(name: string): string {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+}
+
+type ReceiverState = "unopened" | "in_progress" | "completed";
+function receiverState(item: { startedAt?: string | null; isCompleted: boolean }): ReceiverState {
+  if (item.isCompleted) return "completed";
+  if (item.startedAt) return "in_progress";
+  return "unopened";
 }
 
 // Lifecycle state carries the emotional temperature of each memory
@@ -231,6 +239,83 @@ function ReceivedRow({
   );
 }
 
+// ── InProgressRow ─────────────────────────────────────────────────────────────
+// Visually alive card for journeys currently unfolding.
+function InProgressRow({
+  item,
+  onLongPress,
+}: {
+  item: {
+    id: number;
+    tourId: number;
+    tour: { id: number; code: string; title: string; creatorName: string; soundtrackUrl?: string | null; createdAt: string };
+    isCompleted: boolean;
+    receivedAt: string;
+    startedAt?: string | null;
+  };
+  onLongPress: () => void;
+}) {
+  const pal = getSenderPalette(item.tour.creatorName);
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 0, duration: 1800, useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  const borderOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.28, 0.62] });
+  const glowOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.06, 0.16] });
+
+  return (
+    <TouchableOpacity
+      onPress={() =>
+        router.push({
+          pathname: "/(tabs)/receive/reopen",
+          params: { code: item.tour.code, title: item.tour.title },
+        })
+      }
+      onLongPress={onLongPress}
+      delayLongPress={420}
+      activeOpacity={0.82}
+    >
+      <Animated.View
+        style={[
+          styles.inProgressRow,
+          { borderColor: pal.border },
+          { opacity: 1 },
+        ]}
+      >
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { backgroundColor: pal.surface, borderRadius: 14, opacity: glowOpacity }]}
+          pointerEvents="none"
+        />
+
+        {/* Sender avatar */}
+        <View style={[styles.receivedAvatar, { backgroundColor: pal.surface, borderColor: pal.border }]}>
+          <Text style={[styles.receivedInitials, { color: pal.text }]}>{initials(item.tour.creatorName)}</Text>
+        </View>
+
+        <View style={styles.receivedBody}>
+          <Text style={styles.receivedTitle} numberOfLines={1}>{item.tour.title}</Text>
+          <Text style={[styles.receivedMeta, { color: pal.accent }]}>
+            {item.tour.creatorName}
+            <Text style={styles.receivedMetaDim}> · in progress</Text>
+          </Text>
+        </View>
+
+        <Animated.View style={[styles.inProgressBadge, { borderColor: pal.border, opacity: borderOpacity }]}>
+          <Feather name="compass" size={11} color={pal.accent} />
+          <Text style={[styles.inProgressBadgeText, { color: pal.accent }]}>Unfolding</Text>
+        </Animated.View>
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
 type SheetState = {
   kind: MemoryActionSheetKind;
   tourId: number;
@@ -267,8 +352,14 @@ export default function LibraryScreen() {
   }
 
   function openReceivedSheet(item: NonNullable<typeof received>[number]) {
+    const state = receiverState(item);
+    const kindMap: Record<ReceiverState, MemoryActionSheetKind> = {
+      unopened: "receiver-unopened",
+      in_progress: "receiver-in-progress",
+      completed: "receiver-completed",
+    };
     setSheet({
-      kind: "receiver",
+      kind: kindMap[state],
       tourId: item.tourId,
       receivedTourId: item.id,
       tourTitle: item.tour.title,
@@ -430,13 +521,62 @@ export default function LibraryScreen() {
             </View>
           ) : (
             <View style={styles.receivedList}>
-              {received!.map((item) => (
-                <ReceivedRow
-                  key={item.id}
-                  item={item}
-                  onLongPress={() => openReceivedSheet(item)}
-                />
-              ))}
+              {/* ── Continue Your Journey (in-progress) ─────────────────── */}
+              {received!.filter((i) => receiverState(i) === "in_progress").length > 0 && (
+                <>
+                  <View style={styles.subHeader}>
+                    <View style={[styles.subHeaderDot, { backgroundColor: "rgba(255,159,28,0.7)" }]} />
+                    <Text style={[styles.subHeaderLabel, { color: "rgba(255,159,28,0.72)" }]}>
+                      Continue Your Journey
+                    </Text>
+                  </View>
+                  {received!.filter((i) => receiverState(i) === "in_progress").map((item) => (
+                    <InProgressRow
+                      key={item.id}
+                      item={item}
+                      onLongPress={() => openReceivedSheet(item)}
+                    />
+                  ))}
+                </>
+              )}
+
+              {/* ── Waiting For You (unopened) ───────────────────────────── */}
+              {received!.filter((i) => receiverState(i) === "unopened").length > 0 && (
+                <>
+                  <View style={styles.subHeader}>
+                    <View style={[styles.subHeaderDot, { backgroundColor: "rgba(180,150,240,0.65)" }]} />
+                    <Text style={[styles.subHeaderLabel, { color: "rgba(180,150,240,0.65)" }]}>
+                      Waiting For You
+                    </Text>
+                  </View>
+                  {received!.filter((i) => receiverState(i) === "unopened").map((item) => (
+                    <ReceivedRow
+                      key={item.id}
+                      item={item}
+                      onLongPress={() => openReceivedSheet(item)}
+                    />
+                  ))}
+                </>
+              )}
+
+              {/* ── Memories You've Lived (completed) ───────────────────── */}
+              {received!.filter((i) => receiverState(i) === "completed").length > 0 && (
+                <>
+                  <View style={styles.subHeader}>
+                    <View style={[styles.subHeaderDot, { backgroundColor: "rgba(255,255,255,0.22)" }]} />
+                    <Text style={[styles.subHeaderLabel, { color: "rgba(255,255,255,0.32)" }]}>
+                      Memories You've Lived
+                    </Text>
+                  </View>
+                  {received!.filter((i) => receiverState(i) === "completed").map((item) => (
+                    <ReceivedRow
+                      key={item.id}
+                      item={item}
+                      onLongPress={() => openReceivedSheet(item)}
+                    />
+                  ))}
+                </>
+              )}
             </View>
           )}
         </View>
@@ -686,6 +826,53 @@ const styles = StyleSheet.create({
   receivedRight: {},
   statusBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
   statusText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+
+  // Received subsection labels
+  subHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    marginTop: 8,
+    marginBottom: 4,
+    paddingHorizontal: 4,
+  },
+  subHeaderDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+  },
+  subHeaderLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+  },
+
+  // In-progress row
+  inProgressRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    overflow: "hidden",
+  },
+  inProgressBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.04)",
+  },
+  inProgressBadgeText: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+  },
 
   // Empty states
   emptyState: {

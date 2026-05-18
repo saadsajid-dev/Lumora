@@ -27,7 +27,7 @@ const CORAL = "#E84855";
 export default function ReopenScreen() {
   const insets = useSafeAreaInsets();
   const { setReceivedTour } = useTour();
-  const { code, title, recap } = useLocalSearchParams<{ code: string; title?: string; recap?: string }>();
+  const { code, title, recap, dest } = useLocalSearchParams<{ code: string; title?: string; recap?: string; dest?: string }>();
 
   const pulseAnim = useRef(new Animated.Value(0.6)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -58,10 +58,14 @@ export default function ReopenScreen() {
   useEffect(() => {
     if (tour) {
       setReceivedTour(tour);
-      router.replace({
-        pathname: "/(tabs)/receive/navigate",
-        params: recap === "true" ? { openRecap: "true" } : {},
-      });
+      if (dest === "invitation") {
+        router.replace("/(tabs)/receive/invitation");
+      } else {
+        router.replace({
+          pathname: "/(tabs)/receive/navigate",
+          params: recap === "true" ? { openRecap: "true" } : {},
+        });
+      }
     }
   }, [tour]);
 

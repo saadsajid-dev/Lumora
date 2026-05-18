@@ -11,6 +11,7 @@ export interface ReceivedJourney {
   id: number;
   tourId: number;
   receivedAt: Date;
+  startedAt?: Date | null;
   completedAt?: Date | null;
   isCompleted: boolean;
   tour: ReceivedJourneyTour;

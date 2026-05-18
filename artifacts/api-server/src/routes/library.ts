@@ -70,6 +70,7 @@ router.get("/library/received", requireAuth, async (req: Request, res: Response)
       id: receivedToursTable.id,
       tourId: receivedToursTable.tourId,
       receivedAt: receivedToursTable.receivedAt,
+      startedAt: receivedToursTable.startedAt,
       completedAt: receivedToursTable.completedAt,
       isCompleted: receivedToursTable.isCompleted,
       tourTitle: toursTable.title,
@@ -87,6 +88,7 @@ router.get("/library/received", requireAuth, async (req: Request, res: Response)
     id: r.id,
     tourId: r.tourId,
     receivedAt: r.receivedAt.toISOString(),
+    startedAt: r.startedAt?.toISOString() ?? null,
     completedAt: r.completedAt?.toISOString() ?? null,
     isCompleted: r.isCompleted,
     tour: {
@@ -156,11 +158,19 @@ router.post("/library/received/:tourId", requireAuth, async (req: Request, res: 
   const userId = req.user!.id;
   const tourId = Number(req.params.tourId);
   const isCompleted = Boolean(req.body?.isCompleted);
+  const isStarted = Boolean(req.body?.isStarted);
 
   if (isNaN(tourId)) {
     res.status(400).json({ error: "Invalid tour ID" });
     return;
   }
+
+  const fmt = (r: typeof receivedToursTable.$inferSelect) => ({
+    ...r,
+    receivedAt: r.receivedAt.toISOString(),
+    startedAt: r.startedAt?.toISOString() ?? null,
+    completedAt: r.completedAt?.toISOString() ?? null,
+  });
 
   // Upsert: update existing record or insert new one
   const existing = await db
@@ -172,23 +182,25 @@ router.post("/library/received/:tourId", requireAuth, async (req: Request, res: 
     const [updated] = await db
       .update(receivedToursTable)
       .set({
+        startedAt: isStarted && !existing[0].startedAt ? new Date() : existing[0].startedAt,
         isCompleted: isCompleted || existing[0].isCompleted,
         completedAt: isCompleted && !existing[0].completedAt ? new Date() : existing[0].completedAt,
       })
       .where(eq(receivedToursTable.id, existing[0].id))
       .returning();
-    res.json({ ...updated, receivedAt: updated.receivedAt.toISOString(), completedAt: updated.completedAt?.toISOString() ?? null });
+    res.json(fmt(updated));
   } else {
     const [inserted] = await db
       .insert(receivedToursTable)
       .values({
         userId,
         tourId,
+        startedAt: isStarted ? new Date() : null,
         isCompleted,
         completedAt: isCompleted ? new Date() : null,
       })
       .returning();
-    res.status(201).json({ ...inserted, receivedAt: inserted.receivedAt.toISOString(), completedAt: inserted.completedAt?.toISOString() ?? null });
+    res.status(201).json(fmt(inserted));
   }
 });
 

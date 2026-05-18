@@ -420,7 +420,6 @@ export default function NavigateScreen() {
   const lockTour = useLockTour();
   const recordReceived = useRecordReceivedJourney();
   const hasLockedRef = useRef(false);
-  const hasRecordedRef = useRef(false);
   const { token } = useAuth();
   const { setSoundtrackUrl } = useSoundtrack();
 
@@ -429,12 +428,7 @@ export default function NavigateScreen() {
       hasLockedRef.current = true;
       lockTour.mutate({ id: receivedTour.id });
     }
-    // Record that this user received/started the journey (only when authenticated)
-    if (receivedTour?.id && token && !hasRecordedRef.current) {
-      hasRecordedRef.current = true;
-      recordReceived.mutate({ tourId: receivedTour.id, data: { isCompleted: false } });
-    }
-  }, [receivedTour, token]);
+  }, [receivedTour]);
 
   // Load / unload the background soundtrack.
   // Built-in tracks store a full https:// URL; uploaded files store an objectPath (/objects/...).

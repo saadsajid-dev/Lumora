@@ -20,6 +20,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useDeleteDraftTour,
+  useRecordReceivedJourney,
   useRemoveCreatedTourFromLibrary,
   useRemoveReceivedTourFromLibrary,
   useWithdrawTour,
@@ -29,7 +30,9 @@ export type MemoryActionSheetKind =
   | "creator-draft"
   | "creator-waiting"
   | "creator-begun"
-  | "receiver";
+  | "receiver-unopened"
+  | "receiver-in-progress"
+  | "receiver-completed";
 
 type ConfirmStage =
   | "actions"
@@ -69,6 +72,7 @@ export function MemoryActionSheet({
   const withdrawTour = useWithdrawTour();
   const removeCreated = useRemoveCreatedTourFromLibrary();
   const removeReceived = useRemoveReceivedTourFromLibrary();
+  const recordReceived = useRecordReceivedJourney();
 
   useEffect(() => {
     if (visible) {
@@ -170,6 +174,37 @@ export function MemoryActionSheet({
     }
   }
 
+  function goBeginJourney() {
+    dismiss();
+    recordReceived.mutate({ tourId, data: { isStarted: true } });
+    if (tourCode) {
+      router.push({
+        pathname: "/(tabs)/receive/reopen",
+        params: { code: tourCode, title: tourTitle },
+      });
+    }
+  }
+
+  function goPreviewInvitation() {
+    dismiss();
+    if (tourCode) {
+      router.push({
+        pathname: "/(tabs)/receive/reopen",
+        params: { code: tourCode, title: tourTitle, dest: "invitation" },
+      });
+    }
+  }
+
+  function goResumeJourney() {
+    dismiss();
+    if (tourCode) {
+      router.push({
+        pathname: "/(tabs)/receive/reopen",
+        params: { code: tourCode, title: tourTitle },
+      });
+    }
+  }
+
   // ── Destructive actions ───────────────────────────────────────────────────
 
   async function confirmDeleteDraft() {
@@ -255,6 +290,9 @@ export function MemoryActionSheet({
             onReplayJourney={goReplayJourney}
             onViewScrapbook={goViewScrapbook}
             onCreateRecap={goCreateRecap}
+            onBeginJourney={goBeginJourney}
+            onPreviewInvitation={goPreviewInvitation}
+            onResumeJourney={goResumeJourney}
             onDeleteDraft={() => setStage("confirm-delete")}
             onWithdrawJourney={() => setStage("confirm-withdraw")}
             onRemoveFromLibrary={() =>
@@ -342,6 +380,9 @@ interface ActionsPaneProps {
   onReplayJourney: () => void;
   onViewScrapbook: () => void;
   onCreateRecap: () => void;
+  onBeginJourney: () => void;
+  onPreviewInvitation: () => void;
+  onResumeJourney: () => void;
   onDeleteDraft: () => void;
   onWithdrawJourney: () => void;
   onRemoveFromLibrary: () => void;
@@ -356,6 +397,9 @@ function ActionsPane({
   onReplayJourney,
   onViewScrapbook,
   onCreateRecap,
+  onBeginJourney,
+  onPreviewInvitation,
+  onResumeJourney,
   onDeleteDraft,
   onWithdrawJourney,
   onRemoveFromLibrary,
@@ -435,6 +479,54 @@ function ActionsPane({
     );
   }
 
+  if (kind === "receiver-unopened") {
+    return (
+      <View style={styles.actions}>
+        <ActionButton
+          icon="compass"
+          label="Begin Journey"
+          onPress={onBeginJourney}
+          destructive
+          destructiveColor="#E84855"
+        />
+        <ActionButton
+          icon="eye"
+          label="Preview Invitation"
+          onPress={onPreviewInvitation}
+        />
+        <View style={styles.separator} />
+        <ActionButton
+          icon="archive"
+          label="Remove From My Library"
+          onPress={onRemoveFromLibrary}
+          destructive
+          destructiveColor="#3ECFC7"
+        />
+      </View>
+    );
+  }
+
+  if (kind === "receiver-in-progress") {
+    return (
+      <View style={styles.actions}>
+        <ActionButton
+          icon="compass"
+          label="Resume Journey"
+          onPress={onResumeJourney}
+        />
+        <View style={styles.separator} />
+        <ActionButton
+          icon="archive"
+          label="Remove From My Library"
+          onPress={onRemoveFromLibrary}
+          destructive
+          destructiveColor="#3ECFC7"
+        />
+      </View>
+    );
+  }
+
+  // receiver-completed
   return (
     <View style={styles.actions}>
       <ActionButton

@@ -45,6 +45,7 @@ export interface ReceivedJourney {
   id: number;
   tourId: number;
   receivedAt: string;
+  startedAt?: string | null;
   completedAt?: string | null;
   isCompleted: boolean;
   tour: ReceivedJourneyTour;
@@ -233,4 +234,5 @@ export type LoginBody = {
 
 export type RecordReceivedJourneyBody = {
   isCompleted?: boolean;
+  isStarted?: boolean;
 };

@@ -72,6 +72,7 @@ export const GetLibraryReceivedResponseItem = zod.object({
   id: zod.number(),
   tourId: zod.number(),
   receivedAt: zod.coerce.date(),
+  startedAt: zod.coerce.date().nullish(),
   completedAt: zod.coerce.date().nullish(),
   isCompleted: zod.boolean(),
   tour: zod.object({
@@ -114,12 +115,14 @@ export const RecordReceivedJourneyParams = zod.object({
 
 export const RecordReceivedJourneyBody = zod.object({
   isCompleted: zod.boolean().optional(),
+  isStarted: zod.boolean().optional(),
 });
 
 export const RecordReceivedJourneyResponse = zod.object({
   id: zod.number(),
   tourId: zod.number(),
   receivedAt: zod.coerce.date(),
+  startedAt: zod.coerce.date().nullish(),
   completedAt: zod.coerce.date().nullish(),
   isCompleted: zod.boolean(),
   tour: zod.object({

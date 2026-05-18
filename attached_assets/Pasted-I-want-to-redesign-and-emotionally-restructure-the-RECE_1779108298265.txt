@@ -1,0 +1,290 @@
+I want to redesign and emotionally restructure the RECEIVED JOURNEYS system only.
+
+IMPORTANT:
+This entire request ONLY applies to:
+the receiver-side “Received Journeys” experience.
+
+Do NOT alter:
+- creator-owned memories
+- creator lifecycle system
+- creator memory states
+- creator memory sections
+- creator memory card structure
+
+The creator-side architecture is already behaving correctly.
+
+This redesign is specifically about:
+how RECEIVED journeys emotionally exist inside a receiver’s library.
+
+────────────────────
+CORE PHILOSOPHY
+────────────────────
+
+Right now,
+once a receiver enters a valid memory code,
+the experience immediately begins.
+
+Technically this works,
+but emotionally it feels abrupt and transactional.
+
+Lumora should instead treat received memories like:
+something emotionally handed to someone.
+
+The receiver should have emotional control over:
+WHEN they begin the journey.
+
+This introduces:
+anticipation,
+timing,
+emotional pacing,
+and intentionality.
+
+────────────────────
+NEW RECEIVER FLOW
+────────────────────
+
+After entering a valid code,
+do NOT immediately launch the journey.
+
+Instead:
+open a cinematic “invitation” screen.
+
+This screen should feel:
+gentle,
+anticipatory,
+and emotionally immersive.
+
+It should display:
+- memory title
+- sender name
+- subtle atmosphere visuals
+- stop count
+- optional soundtrack presence
+- optional estimated journey length/duration
+
+And most importantly:
+TWO choices.
+
+1. Begin Now
+Starts the journey immediately.
+
+2. Save For Later
+Adds the journey into the receiver’s library without starting it.
+
+This should emotionally feel like:
+receiving something meaningful and deciding when you are emotionally ready to open it.
+
+────────────────────
+RECEIVED JOURNEY STATES
+────────────────────
+
+The receiver side should now emotionally support THREE states:
+
+1. Received but unopened
+2. Currently unfolding / in progress
+3. Completed / revisitable
+
+However:
+ONLY TWO of these should become persistent archive subsections.
+
+────────────────────
+NEW RECEIVED JOURNEYS STRUCTURE
+────────────────────
+
+The receiver library should now contain:
+
+────────────────────
+SECTION 1
+────────────────────
+
+Continue Your Journey
+
+This appears ONLY if:
+a receiver already started a journey but has not completed it yet.
+
+IMPORTANT:
+This should NOT become a permanent archive subsection.
+
+It should feel:
+temporary,
+alive,
+currently unfolding.
+
+This should behave like:
+a live emotional session.
+
+Suggested visuals:
+- subtle animated glow
+- atmospheric moving gradient
+- progress indicator
+- route pulse
+- “2 of 5 stops experienced”
+- breathing border animation
+- cinematic live-state feeling
+
+The goal:
+the memory should feel like it is still happening.
+
+NOT stored.
+
+This section should visually stand apart from all other cards.
+
+────────────────────
+SECTION 2
+────────────────────
+
+Waiting For You
+
+This contains:
+received journeys that were saved for later and never begun.
+
+Alternative emotional naming is acceptable,
+but:
+avoid generic productivity wording like:
+- Pending
+- Saved
+- Not Started
+
+This section should feel:
+anticipatory,
+sealed,
+emotionally waiting.
+
+Suggested visual direction:
+- soft glow
+- gentle breathing border
+- faint atmospheric pulse
+- subtle unopened feeling
+
+NOT:
+archived.
+
+────────────────────
+SECTION 3
+────────────────────
+
+Memories You’ve Lived
+
+This contains:
+completed journeys.
+
+These are now:
+revisitable emotional artifacts.
+
+This section should feel:
+archival,
+nostalgic,
+preserved.
+
+────────────────────
+LONG PRESS ACTIONS
+────────────────────
+
+These states should NOT share identical actions anymore.
+
+────────────────────
+UNOPENED JOURNEYS
+────────────────────
+
+Long press should show actions like:
+
+- Begin Journey
+(primary coral CTA)
+
+- Preview Invitation
+NOT replay.
+NOT recap.
+
+This should reopen:
+the cinematic invitation/introduction screen only.
+
+The user has not lived the journey yet,
+so recap/replay makes no emotional sense here.
+
+- Save For Another Time
+(optional subtle reassurance action)
+
+- Remove From My Library
+(receiver-only removal)
+
+────────────────────
+IN PROGRESS JOURNEYS
+────────────────────
+
+Actions may include:
+- Resume Journey
+- Restart Journey
+(optional depending on structure)
+- Remove From My Library
+
+This state should feel:
+alive and ongoing.
+
+────────────────────
+COMPLETED JOURNEYS
+────────────────────
+
+These should preserve the current archival-style actions:
+- Replay Journey
+- Create Recap
+- Remove From My Library
+
+Because now:
+the memory has been emotionally experienced already.
+
+────────────────────
+IMPORTANT VISUAL DIRECTION
+────────────────────
+
+These three receiver-side states should each have:
+their own atmospheric glow behaviour.
+
+NOT harsh colour coding.
+NOT productivity labels.
+
+Instead:
+subtle cinematic emotional identity.
+
+Examples:
+
+Waiting For You:
+- soft ember glow
+- gentle breathing light
+- unopened feeling
+
+Continue Your Journey:
+- live pulse
+- animated route glow
+- atmospheric movement
+- feeling of active progression
+
+Memories You’ve Lived:
+- calmer preserved tones
+- archival atmosphere
+- nostalgic emotional stillness
+
+IMPORTANT:
+This visual system should remain:
+emotionally cinematic,
+premium,
+dark,
+and atmospheric.
+
+NOT:
+gamified,
+dashboard-like,
+or productivity-oriented.
+
+────────────────────
+MOST IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Received journeys should now feel like:
+emotional artifacts moving through time.
+
+Not static content cards.
+
+The receiver experience should emotionally evolve from:
+anticipation
+→ unfolding
+→ remembrance.

@@ -53,7 +53,7 @@ export default function ReceiveScreen() {
   function handleStart(t: Tour) {
     setReceivedTour(t);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.push("/(tabs)/receive/navigate");
+    router.push("/(tabs)/receive/invitation");
   }
 
   const isReady = code.trim().length >= 4;

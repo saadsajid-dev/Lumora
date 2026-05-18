@@ -13,6 +13,7 @@ export const receivedToursTable = pgTable("received_tours", {
     .notNull()
     .references(() => toursTable.id, { onDelete: "cascade" }),
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  startedAt: timestamp("started_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   isCompleted: boolean("is_completed").notNull().default(false),
   /** Receiver has removed this journey from their library view (soft hide). */
