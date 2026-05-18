@@ -13,6 +13,7 @@ export default function ReceiveLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="invitation" options={{ headerShown: false }} />
       <Stack.Screen name="navigate" options={{ headerShown: false }} />
       <Stack.Screen name="reopen" options={{ headerShown: false }} />
     </Stack>

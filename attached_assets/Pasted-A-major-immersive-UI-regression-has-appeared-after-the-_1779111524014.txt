@@ -1,0 +1,139 @@
+A major immersive UI regression has appeared after the recent routing/navigation changes.
+
+IMPORTANT:
+This request applies specifically to:
+1. the receiver invitation screen
+2. the creator preview experience
+
+These two experiences should behave like:
+full cinematic immersive environments.
+
+NOT:
+standard app pages.
+
+────────────────────
+CURRENT PROBLEM
+────────────────────
+
+Both the invitation screen and preview experience are now showing:
+generic native iOS / Expo Router / React Navigation headers at the top.
+
+Examples:
+- white top navigation bar
+- centered route titles like “invitation”
+- default back button labels like “index”
+- standard app navigation chrome
+- white/native header backgrounds
+
+This completely breaks Lumora’s cinematic immersion.
+
+These screens previously felt:
+- atmospheric
+- edge-to-edge
+- emotional
+- immersive
+
+Now they feel like:
+generic routed mobile app pages.
+
+────────────────────
+WHY THIS IS A PROBLEM
+────────────────────
+
+The invitation screen is no longer just a utility page.
+
+It is emotionally part of:
+the journey reveal itself.
+
+Similarly,
+the preview experience is not:
+a normal screen.
+
+It is supposed to simulate:
+the actual receiver journey experience.
+
+Both should visually behave like:
+immersive cinematic worlds.
+
+NOT:
+navigation-stack pages.
+
+────────────────────
+REQUIRED FIX
+────────────────────
+
+Completely remove:
+- default stack headers
+- native navigation bars
+- white top panels
+- route titles
+- “index” labels
+- standard navigation chrome
+
+from BOTH:
+1. invitation flow
+2. preview experience flow
+
+These screens should instead:
+inherit the same immersive fullscreen treatment as the actual receiver experience.
+
+────────────────────
+VISUAL REQUIREMENTS
+────────────────────
+
+The invitation and preview experiences should:
+- remain edge-to-edge
+- preserve dark cinematic atmosphere
+- preserve atmospheric gradients
+- preserve immersive fullscreen feeling
+- preserve visual continuity with the receiver experience
+
+Only Lumora’s custom UI should exist:
+- custom floating back button
+- custom overlays
+- cinematic atmosphere
+- immersive transitions
+
+No system-style navigation UI should ever appear.
+
+────────────────────
+IMPORTANT CONTINUITY REQUIREMENT
+────────────────────
+
+The invitation screen,
+preview experience,
+and actual receiver experience
+should now visually feel like:
+one uninterrupted cinematic system.
+
+The user should never feel like:
+they “entered another app page.”
+
+Instead:
+the memory itself should feel like it is unfolding naturally across transitions.
+
+────────────────────
+TECHNICAL DIRECTION
+────────────────────
+
+Please review:
+- stack routing behaviour
+- modal presentation behaviour
+- fullscreen presentation
+- immersive layout wrappers
+- header injection from Expo Router / React Navigation
+
+Most likely:
+default headers became enabled after recent navigation restructuring.
+
+The invitation route and preview routes should explicitly disable native headers and restore immersive fullscreen presentation.
+
+────────────────────
+FINAL GOAL
+────────────────────
+
+These experiences should feel like:
+cinematic emotional environments.
+
+NOT:
+standard routed mobile screens.
