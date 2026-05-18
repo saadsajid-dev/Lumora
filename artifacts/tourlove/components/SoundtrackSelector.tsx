@@ -1,10 +1,7 @@
 /**
  * SoundtrackSelector — cinematic Atmosphere layer for the creator flow.
  *
- * Two paths:
- *  1. Pick a built-in ambient track from the cinematic library
- *  2. Upload a custom audio file and trim a 15s–2min clip
- *
+ * Upload-only path: pick a custom audio file and trim a 15s–2min clip.
  * Saves soundtrackUrl + soundtrackStartMs + soundtrackEndMs to the tour via
  * PATCH on each confirmed selection.
  */
@@ -13,7 +10,6 @@ import * as DocumentPicker from "expo-document-picker";
 import * as Haptics from "expo-haptics";
 import { Audio } from "expo-av";
 import React, {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -22,11 +18,9 @@ import React, {
 import {
   ActivityIndicator,
   Alert,
-  Animated,
   Modal,
   PanResponder,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -34,16 +28,15 @@ import {
 } from "react-native";
 import { useUpdateTour } from "@workspace/api-client-react";
 
-import { BUILTIN_SOUNDTRACKS, BuiltinTrack, isBuiltinUrl } from "@/constants/builtinSoundtracks";
-import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl, uploadMedia } from "@/utils/uploadMedia";
 
-const LOG = "[SoundtrackSelector]";
+const LOG  = "[SoundtrackSelector]";
+const CORAL = "#E84855";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
-const WAVEFORM_BARS  = 48;
-const MIN_CLIP_MS    = 15_000;   // 15 s
-const MAX_CLIP_MS    = 120_000;  // 2 min
+const WAVEFORM_BARS = 48;
+const MIN_CLIP_MS   = 15_000;   // 15 s
+const MAX_CLIP_MS   = 120_000;  // 2 min
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function inferAudioMimeType(fileName: string, hint?: string | null): string {
@@ -53,7 +46,7 @@ function inferAudioMimeType(fileName: string, hint?: string | null): string {
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
   const map: Record<string, string> = {
     mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac",
-    wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac", caf: "audio/mp4",
+    wav: "audio/wav",  ogg: "audio/ogg", flac: "audio/flac", caf: "audio/mp4",
   };
   return map[ext] ?? "audio/mpeg";
 }
@@ -65,7 +58,6 @@ function fmtMs(ms: number) {
   return `${m}:${rem.toString().padStart(2, "0")}`;
 }
 
-// Deterministic waveform heights seeded from a string.
 function seedBars(seed: string): number[] {
   let h = 5381;
   for (let i = 0; i < seed.length; i++) h = ((h << 5) + h) ^ seed.charCodeAt(i);
@@ -92,44 +84,35 @@ export function SoundtrackSelector({
   soundtrackEndMs,
   isDisabled = false,
 }: SoundtrackSelectorProps) {
-  const colors     = useColors();
   const updateTour = useUpdateTour();
 
-  // ── Local state ──────────────────────────────────────────────────────────────
   const [selectedUrl,    setSelectedUrl]    = useState<string | null>(soundtrackUrl ?? null);
   const [selectedStart,  setSelectedStart]  = useState<number | null>(soundtrackStartMs ?? null);
   const [selectedEnd,    setSelectedEnd]    = useState<number | null>(soundtrackEndMs ?? null);
   const [customFileName, setCustomFileName] = useState<string | null>(
-    soundtrackUrl && !isBuiltinUrl(soundtrackUrl) ? "Custom file" : null
+    soundtrackUrl ? "Custom file" : null
   );
-  const [previewingId,   setPreviewingId]   = useState<string | null>(null);
   const [isSaving,       setIsSaving]       = useState(false);
   const [isUploading,    setIsUploading]    = useState(false);
   const [trimmerVisible, setTrimmerVisible] = useState(false);
   const [trimmerUrl,     setTrimmerUrl]     = useState<string | null>(null);
-  const [trimmerDuration,setTrimmerDuration]= useState(0);
+  const [trimmerDuration, setTrimmerDuration] = useState(0);
 
-  const previewSoundRef = useRef<Audio.Sound | null>(null);
-  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef      = useRef(true);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; stopPreview(); };
+    return () => { mountedRef.current = false; };
   }, []);
 
-  // Derived display state
-  const selectedBuiltin = selectedUrl && isBuiltinUrl(selectedUrl)
-    ? (BUILTIN_SOUNDTRACKS.find((t) => t.url === selectedUrl) ?? null)
-    : null;
-  const hasCustom = !!selectedUrl && !selectedBuiltin;
-  const hasClip   = hasCustom && (selectedStart != null || selectedEnd != null);
+  const hasSelection = !!selectedUrl;
+  const hasClip      = hasSelection && (selectedStart != null || selectedEnd != null);
 
   // ── Persist ────────────────────────────────────────────────────────────────
   async function save(
     url: string | null,
     startMs: number | null = null,
-    endMs: number | null = null,
+    endMs:   number | null = null,
   ) {
     if (!tourId) return;
     setIsSaving(true);
@@ -137,7 +120,7 @@ export function SoundtrackSelector({
       await updateTour.mutateAsync({
         id: tourId,
         data: {
-          soundtrackUrl: url,
+          soundtrackUrl:    url,
           soundtrackStartMs: startMs ?? undefined,
           soundtrackEndMs:   endMs   ?? undefined,
         },
@@ -155,51 +138,6 @@ export function SoundtrackSelector({
     }
   }
 
-  // ── Preview ────────────────────────────────────────────────────────────────
-  async function stopPreview() {
-    if (previewTimerRef.current) { clearTimeout(previewTimerRef.current); previewTimerRef.current = null; }
-    if (previewSoundRef.current) {
-      const s = previewSoundRef.current;
-      previewSoundRef.current = null;
-      await s.stopAsync().catch(() => {});
-      await s.unloadAsync().catch(() => {});
-    }
-    if (mountedRef.current) setPreviewingId(null);
-  }
-
-  async function handlePreview(track: BuiltinTrack) {
-    if (previewingId === track.id) { await stopPreview(); return; }
-    await stopPreview();
-    if (!mountedRef.current) return;
-    setPreviewingId(track.id);
-    try {
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: track.url },
-        { shouldPlay: true, volume: 0.65 }
-      );
-      if (!mountedRef.current) { sound.unloadAsync(); return; }
-      previewSoundRef.current = sound;
-      previewTimerRef.current = setTimeout(() => stopPreview(), 18000);
-    } catch {
-      if (mountedRef.current) setPreviewingId(null);
-    }
-  }
-
-  // ── Select built-in ────────────────────────────────────────────────────────
-  async function handleSelectTrack(track: BuiltinTrack) {
-    stopPreview();
-    if (isDisabled) return;
-    if (selectedUrl === track.url) {
-      setCustomFileName(null);
-      await save(null, null, null);
-      return;
-    }
-    setCustomFileName(null);
-    await save(track.url, null, null);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  }
-
   // ── Custom upload ──────────────────────────────────────────────────────────
   async function handleCustomUpload() {
     if (!tourId || isDisabled) return;
@@ -211,15 +149,14 @@ export function SoundtrackSelector({
       });
       if (result.canceled || !result.assets?.[0]) return;
 
-      const asset   = result.assets[0];
-      const mime    = inferAudioMimeType(asset.name, asset.mimeType);
+      const asset = result.assets[0];
+      const mime  = inferAudioMimeType(asset.name, asset.mimeType);
       setIsUploading(true);
 
       try {
-        const objectPath = await uploadMedia(asset.uri, mime, asset.name);
-        const resolvedUrl = getMediaServingUrl(objectPath);
+        const objectPath   = await uploadMedia(asset.uri, mime, asset.name);
+        const resolvedUrl  = getMediaServingUrl(objectPath);
 
-        // Load audio to get total duration for the trimmer
         let durationMs = 0;
         try {
           await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
@@ -229,23 +166,18 @@ export function SoundtrackSelector({
           );
           if (status.isLoaded) durationMs = status.durationMillis ?? 0;
           await sound.unloadAsync();
-        } catch {
-          durationMs = 0;
-        }
+        } catch { durationMs = 0; }
 
         if (mountedRef.current) {
           setCustomFileName(asset.name);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
           if (durationMs > MIN_CLIP_MS) {
-            // Show trimmer if the track is long enough to warrant clipping
             setTrimmerUrl(objectPath);
             setTrimmerDuration(durationMs);
             setTrimmerVisible(true);
-            // Save the raw url first (no clip), trimmer will confirm with clip
             await save(objectPath, null, null);
           } else {
-            // Short track — save directly, no clipping
             await save(objectPath, null, null);
           }
         }
@@ -263,7 +195,7 @@ export function SoundtrackSelector({
   // ── Open trimmer for existing custom file ──────────────────────────────────
   async function handleOpenTrimmer() {
     if (!selectedUrl || isDisabled) return;
-    const resolvedUrl = isBuiltinUrl(selectedUrl) ? selectedUrl : getMediaServingUrl(selectedUrl);
+    const resolvedUrl = getMediaServingUrl(selectedUrl);
     let durationMs = 0;
     try {
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
@@ -283,7 +215,6 @@ export function SoundtrackSelector({
   // ── Remove ─────────────────────────────────────────────────────────────────
   async function handleRemove() {
     if (isDisabled) return;
-    stopPreview();
     setCustomFileName(null);
     await save(null, null, null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -300,35 +231,29 @@ export function SoundtrackSelector({
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <>
-      <View style={[styles.root, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={styles.root}>
 
         {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Feather name="music" size={14} color="#E84855" />
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-              Atmosphere
-            </Text>
-            <Text style={[styles.optionalTag, { color: colors.mutedForeground, backgroundColor: colors.secondary }]}>
-              optional
-            </Text>
+            <Feather name="music" size={13} color="rgba(255,255,255,0.35)" />
+            <Text style={styles.headerTitle}>Atmosphere</Text>
+            <Text style={styles.optionalTag}>optional</Text>
           </View>
-          {isSaving && <ActivityIndicator size="small" color="#E84855" />}
+          {isSaving && <ActivityIndicator size="small" color={CORAL} />}
         </View>
 
         {/* ── Active selection banner ── */}
-        {selectedUrl && (
-          <View style={[styles.selectionBanner, { backgroundColor: "rgba(232,72,85,0.08)", borderColor: "rgba(232,72,85,0.25)" }]}>
+        {hasSelection && (
+          <View style={styles.selectionBanner}>
             <View style={styles.selectionLeft}>
-              <Feather name="check-circle" size={13} color="#E84855" />
+              <Feather name="check-circle" size={13} color={CORAL} />
               <Text style={styles.selectionLabel} numberOfLines={1}>
-                {selectedBuiltin
-                  ? `${selectedBuiltin.emoji}  ${selectedBuiltin.label}`
-                  : `🎵  ${customFileName ?? "Custom file"}`}
+                {`🎵  ${customFileName ?? "Custom soundtrack"}`}
               </Text>
               {hasClip && selectedStart != null && selectedEnd != null && (
-                <View style={[styles.clipBadge, { backgroundColor: "rgba(232,72,85,0.15)" }]}>
-                  <Feather name="scissors" size={9} color="#E84855" />
+                <View style={styles.clipBadge}>
+                  <Feather name="scissors" size={9} color={CORAL} />
                   <Text style={styles.clipBadgeText}>
                     {fmtMs(selectedStart)}–{fmtMs(selectedEnd)}
                   </Text>
@@ -336,13 +261,13 @@ export function SoundtrackSelector({
               )}
             </View>
             <View style={styles.selectionRight}>
-              {hasCustom && !isDisabled && (
+              {!isDisabled && (
                 <TouchableOpacity
                   onPress={handleOpenTrimmer}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={{ marginRight: 10 }}
+                  style={{ marginRight: 12 }}
                 >
-                  <Feather name="scissors" size={14} color="#E84855" />
+                  <Feather name="scissors" size={14} color={CORAL} />
                 </TouchableOpacity>
               )}
               {!isDisabled && (
@@ -350,80 +275,49 @@ export function SoundtrackSelector({
                   onPress={handleRemove}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Feather name="x" size={14} color="#E84855" />
+                  <Feather name="x" size={14} color={CORAL} />
                 </TouchableOpacity>
               )}
             </View>
           </View>
         )}
 
-        {/* ── Atmosphere presets — compact chips ── */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsScroll}
-          bounces
-        >
-          {BUILTIN_SOUNDTRACKS.map((track) => (
-            <TrackChip
-              key={track.id}
-              track={track}
-              isSelected={selectedUrl === track.url}
-              isPreviewing={previewingId === track.id}
-              isSaving={isSaving || isDisabled}
-              onSelect={() => handleSelectTrack(track)}
-              onPreview={() => handlePreview(track)}
-            />
-          ))}
-        </ScrollView>
-
-        {/* ── Divider ── */}
-        <View style={styles.orRow}>
-          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-          <Text style={[styles.orText, { color: colors.mutedForeground }]}>or</Text>
-          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-        </View>
-
-        {/* ── Custom upload ── */}
-        {hasCustom ? (
-          <View style={styles.customRow}>
-            <Feather name="headphones" size={13} color="#E84855" />
-            <Text style={[styles.customName, { color: colors.foreground }]} numberOfLines={1}>
-              {customFileName ?? "Custom file"}
-            </Text>
-            {!isDisabled && (
-              <TouchableOpacity onPress={handleCustomUpload} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Text style={[styles.replaceText, { color: colors.primary }]}>Replace</Text>
+        {/* ── Upload button / replace row ── */}
+        {hasSelection ? (
+          !isDisabled && (
+            <View style={styles.customRow}>
+              <Feather name="headphones" size={13} color="rgba(255,255,255,0.3)" />
+              <Text style={styles.customName} numberOfLines={1}>
+                {customFileName ?? "Custom file"}
+              </Text>
+              <TouchableOpacity
+                onPress={handleCustomUpload}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.replaceText}>Replace</Text>
               </TouchableOpacity>
-            )}
-          </View>
+            </View>
+          )
         ) : (
           <TouchableOpacity
-            style={[
-              styles.uploadBtn,
-              { backgroundColor: colors.background, borderColor: colors.border },
-              (isUploading || isDisabled) && { opacity: 0.55 },
-            ]}
+            style={[styles.uploadBtn, (isUploading || isDisabled) && { opacity: 0.55 }]}
             onPress={handleCustomUpload}
             disabled={isUploading || isSaving || isDisabled}
             activeOpacity={0.8}
           >
             {isUploading ? (
               <>
-                <ActivityIndicator size="small" color="#E84855" />
-                <Text style={[styles.uploadText, { color: "#E84855" }]}>Uploading…</Text>
+                <ActivityIndicator size="small" color={CORAL} />
+                <Text style={styles.uploadText}>Uploading…</Text>
               </>
             ) : (
               <>
-                <Feather name="upload" size={13} color={colors.primary} />
+                <Feather name="upload" size={13} color={CORAL} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.uploadText, { color: colors.primary }]}>
-                    Upload your own soundtrack
-                  </Text>
-                  <Text style={[styles.uploadSub, { color: colors.mutedForeground }]}>
-                    MP3 · M4A · AAC · WAV — trim to 15 s – 2 min
-                  </Text>
+                  <Text style={styles.uploadText}>Add your own soundtrack</Text>
+                  <Text style={styles.uploadSub}>MP3 · M4A · AAC · WAV — trim to 15 s–2 min</Text>
                 </View>
+                <Feather name="chevron-right" size={13} color="rgba(255,255,255,0.18)" />
               </>
             )}
           </TouchableOpacity>
@@ -439,84 +333,8 @@ export function SoundtrackSelector({
         initialEndMs={selectedEnd ?? Math.min(trimmerDuration, MAX_CLIP_MS)}
         onConfirm={handleTrimmerConfirm}
         onCancel={() => setTrimmerVisible(false)}
-        colors={colors}
       />
     </>
-  );
-}
-
-// ── Track chip — compact atmosphere pill ───────────────────────────────────────
-function TrackChip({
-  track, isSelected, isPreviewing, isSaving, onSelect, onPreview,
-}: {
-  track: BuiltinTrack;
-  isSelected: boolean;
-  isPreviewing: boolean;
-  isSaving: boolean;
-  onSelect: () => void;
-  onPreview: () => void;
-}) {
-  const barAnims = useRef(
-    Array.from({ length: 3 }, () => new Animated.Value(0.35))
-  ).current;
-
-  useEffect(() => {
-    if (isPreviewing) {
-      const loops = barAnims.map((anim, i) =>
-        Animated.loop(
-          Animated.sequence([
-            Animated.delay(i * 100),
-            Animated.timing(anim, { toValue: 1,    duration: 260 + i * 50, useNativeDriver: true }),
-            Animated.timing(anim, { toValue: 0.25, duration: 280 + i * 50, useNativeDriver: true }),
-          ])
-        )
-      );
-      loops.forEach((l) => l.start());
-      return () => loops.forEach((l) => l.stop());
-    } else {
-      barAnims.forEach((a) => a.setValue(0.35));
-    }
-  }, [isPreviewing]);
-
-  return (
-    <TouchableOpacity
-      style={[
-        styles.chip,
-        {
-          borderColor: isSelected ? track.tint : "rgba(255,255,255,0.1)",
-          backgroundColor: isSelected ? track.tint + "22" : "rgba(255,255,255,0.04)",
-        },
-      ]}
-      onPress={onSelect}
-      disabled={isSaving}
-      activeOpacity={0.75}
-    >
-      <Text style={styles.chipEmoji}>{track.emoji}</Text>
-      <Text
-        style={[styles.chipLabel, { color: isSelected ? track.tint : "rgba(255,255,255,0.6)" }]}
-        numberOfLines={1}
-      >
-        {track.label}
-      </Text>
-      <TouchableOpacity
-        onPress={onPreview}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={styles.chipPlay}
-      >
-        {isPreviewing ? (
-          <View style={styles.chipBarRow}>
-            {barAnims.map((anim, i) => (
-              <Animated.View
-                key={i}
-                style={[styles.chipBar, { transform: [{ scaleY: anim }], backgroundColor: track.tint }]}
-              />
-            ))}
-          </View>
-        ) : (
-          <Feather name="play" size={9} color={isSelected ? track.tint : "rgba(255,255,255,0.28)"} />
-        )}
-      </TouchableOpacity>
-    </TouchableOpacity>
   );
 }
 
@@ -524,7 +342,7 @@ function TrackChip({
 function ClipTrimmerModal({
   visible, url, totalDurationMs,
   initialStartMs, initialEndMs,
-  onConfirm, onCancel, colors,
+  onConfirm, onCancel,
 }: {
   visible: boolean;
   url: string;
@@ -533,7 +351,6 @@ function ClipTrimmerModal({
   initialEndMs: number;
   onConfirm: (startMs: number, endMs: number) => void;
   onCancel: () => void;
-  colors: any;
 }) {
   const [startMs, setStartMs] = useState(initialStartMs);
   const [endMs,   setEndMs]   = useState(initialEndMs);
@@ -542,16 +359,14 @@ function ClipTrimmerModal({
   const startMsRef = useRef(initialStartMs);
   const endMsRef   = useRef(initialEndMs);
 
-  // Preview within the trimmer
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const isPreviewingRef  = useRef(false);   // sync mirror — safe to read inside PanResponder
-  const wasPreviewingRef = useRef(false);   // did a drag start while preview was active?
-  const previewLockRef   = useRef(false);   // prevents concurrent Sound.createAsync calls
-  const startPreviewRef  = useRef<(fromMs: number) => void>(() => {}); // stable fn ref for PanResponder
+  const isPreviewingRef  = useRef(false);
+  const wasPreviewingRef = useRef(false);
+  const previewLockRef   = useRef(false);
+  const startPreviewRef  = useRef<(fromMs: number) => void>(() => {});
   const previewRef = useRef<Audio.Sound | null>(null);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Reset when opened
   useEffect(() => {
     if (visible) {
       const s = Math.max(0, initialStartMs);
@@ -567,7 +382,6 @@ function ClipTrimmerModal({
 
   async function stopClipPreview() {
     if (previewTimer.current) { clearTimeout(previewTimer.current); previewTimer.current = null; }
-    // Null synchronously so any in-flight startPreviewFromPosition sees no stale instance
     const s = previewRef.current;
     previewRef.current = null;
     isPreviewingRef.current = false;
@@ -578,11 +392,9 @@ function ClipTrimmerModal({
     }
   }
 
-  // Single entry-point for all preview starts — prevents overlapping Sound instances
   async function startPreviewFromPosition(fromMs: number) {
     if (previewLockRef.current) return;
     previewLockRef.current = true;
-    // Stop anything currently playing (synchronous null + async cleanup)
     if (previewTimer.current) { clearTimeout(previewTimer.current); previewTimer.current = null; }
     const old = previewRef.current;
     previewRef.current = null;
@@ -590,7 +402,7 @@ function ClipTrimmerModal({
     setIsPreviewing(false);
     if (old) { await old.stopAsync().catch(() => {}); await old.unloadAsync().catch(() => {}); }
     try {
-      const resolvedUrl = isBuiltinUrl(url) ? url : getMediaServingUrl(url);
+      const resolvedUrl = getMediaServingUrl(url);
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
       const { sound } = await Audio.Sound.createAsync(
         { uri: resolvedUrl },
@@ -608,7 +420,6 @@ function ClipTrimmerModal({
     }
   }
 
-  // Keep PanResponder closures pointing at the latest implementation without re-creating them
   startPreviewRef.current = startPreviewFromPosition;
 
   async function handleClipPreview() {
@@ -616,18 +427,15 @@ function ClipTrimmerModal({
     await startPreviewFromPosition(startMsRef.current);
   }
 
-  // ── Waveform bars from URL seed ──────────────────────────────────────────
   const bars = useMemo(() => seedBars(url), [url]);
 
-  // ── PanResponder for start handle ───────────────────────────────────────
   const startHandleX = useRef(0);
   const startPan = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder:  () => true,
         onPanResponderGrant: () => {
-          // Capture whether preview was running, then stop it — drag is about to change the clip
           wasPreviewingRef.current = isPreviewingRef.current;
           if (isPreviewingRef.current) stopClipPreview();
           startHandleX.current = (startMsRef.current / Math.max(1, totalDurationMs)) * trackW;
@@ -641,7 +449,6 @@ function ClipTrimmerModal({
           setStartMs(clamped);
         },
         onPanResponderRelease: () => {
-          // If preview was playing before the drag, restart it from the new start position
           if (wasPreviewingRef.current) {
             wasPreviewingRef.current = false;
             startPreviewRef.current(startMsRef.current);
@@ -651,15 +458,13 @@ function ClipTrimmerModal({
     [trackW, totalDurationMs]
   );
 
-  // ── PanResponder for end handle ─────────────────────────────────────────
   const endHandleX = useRef(0);
   const endPan = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder:  () => true,
         onPanResponderGrant: () => {
-          // Same stop-on-drag pattern as the start handle
           wasPreviewingRef.current = isPreviewingRef.current;
           if (isPreviewingRef.current) stopClipPreview();
           endHandleX.current = (endMsRef.current / Math.max(1, totalDurationMs)) * trackW;
@@ -674,7 +479,6 @@ function ClipTrimmerModal({
           setEndMs(clamped);
         },
         onPanResponderRelease: () => {
-          // Restart preview from start of the newly-defined clip window
           if (wasPreviewingRef.current) {
             wasPreviewingRef.current = false;
             startPreviewRef.current(startMsRef.current);
@@ -684,65 +488,49 @@ function ClipTrimmerModal({
     [trackW, totalDurationMs]
   );
 
-  // Handle positions as percentages
-  const startPct = totalDurationMs > 0 ? startMs / totalDurationMs : 0;
-  const endPct   = totalDurationMs > 0 ? endMs   / totalDurationMs : 1;
+  const startPct    = totalDurationMs > 0 ? startMs / totalDurationMs : 0;
+  const endPct      = totalDurationMs > 0 ? endMs   / totalDurationMs : 1;
   const clipDuration = endMs - startMs;
-  const clipOk = clipDuration >= MIN_CLIP_MS && clipDuration <= MAX_CLIP_MS;
+  const clipOk      = clipDuration >= MIN_CLIP_MS && clipDuration <= MAX_CLIP_MS;
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onCancel}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
       <View style={styles.modalOverlay}>
-        <View style={[styles.modalSheet, { backgroundColor: colors.background }]}>
+        <View style={styles.modalSheet}>
 
-          {/* Handle bar */}
           <View style={styles.sheetHandle} />
 
-          {/* Title */}
-          <Text style={[styles.trimTitle, { color: colors.foreground }]}>
-            Trim Your Soundtrack
-          </Text>
-          <Text style={[styles.trimSubtitle, { color: colors.mutedForeground }]}>
+          <Text style={styles.trimTitle}>Trim Your Soundtrack</Text>
+          <Text style={styles.trimSubtitle}>
             Drag the handles to choose a clip between 15 s and 2 min.
           </Text>
 
-          {/* Duration stats */}
-          <View style={[styles.trimStats, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.trimStats}>
             <View style={styles.trimStat}>
-              <Text style={[styles.trimStatLabel, { color: colors.mutedForeground }]}>Start</Text>
-              <Text style={[styles.trimStatValue, { color: colors.foreground }]}>{fmtMs(startMs)}</Text>
+              <Text style={styles.trimStatLabel}>Start</Text>
+              <Text style={styles.trimStatValue}>{fmtMs(startMs)}</Text>
             </View>
-            <View style={[styles.trimStatDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.trimStatDivider} />
             <View style={styles.trimStat}>
-              <Text style={[styles.trimStatLabel, { color: colors.mutedForeground }]}>Clip length</Text>
-              <Text style={[
-                styles.trimStatValue,
-                { color: clipOk ? "#E84855" : colors.mutedForeground },
-              ]}>
+              <Text style={styles.trimStatLabel}>Clip length</Text>
+              <Text style={[styles.trimStatValue, { color: clipOk ? CORAL : "rgba(255,255,255,0.38)" }]}>
                 {fmtMs(clipDuration)}
               </Text>
             </View>
-            <View style={[styles.trimStatDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.trimStatDivider} />
             <View style={styles.trimStat}>
-              <Text style={[styles.trimStatLabel, { color: colors.mutedForeground }]}>End</Text>
-              <Text style={[styles.trimStatValue, { color: colors.foreground }]}>{fmtMs(endMs)}</Text>
+              <Text style={styles.trimStatLabel}>End</Text>
+              <Text style={styles.trimStatValue}>{fmtMs(endMs)}</Text>
             </View>
           </View>
 
-          {/* Waveform + handles */}
           <View
-            style={[styles.waveformContainer, { backgroundColor: colors.card, borderColor: colors.border }]}
+            style={styles.waveformContainer}
             onLayout={(e) => setTrackW(e.nativeEvent.layout.width - 32)}
           >
-            {/* Bars */}
             <View style={styles.waveformInner}>
               {bars.map((h, i) => {
-                const pct = i / WAVEFORM_BARS;
+                const pct   = i / WAVEFORM_BARS;
                 const inClip = pct >= startPct && pct <= endPct;
                 return (
                   <View
@@ -751,9 +539,7 @@ function ClipTrimmerModal({
                       styles.waveBar,
                       {
                         height: `${Math.round(h * 100)}%`,
-                        backgroundColor: inClip
-                          ? "#E84855"
-                          : colors.border,
+                        backgroundColor: inClip ? CORAL : "rgba(255,255,255,0.1)",
                         opacity: inClip ? 0.9 : 0.4,
                       },
                     ]}
@@ -761,100 +547,82 @@ function ClipTrimmerModal({
                 );
               })}
 
-              {/* Selected region overlay */}
               <View
                 style={[
                   styles.clipRegion,
                   {
-                    left: `${startPct * 100}%`,
+                    left:  `${startPct * 100}%`,
                     right: `${(1 - endPct) * 100}%`,
                     backgroundColor: "rgba(232,72,85,0.08)",
-                    borderColor: "rgba(232,72,85,0.3)",
+                    borderColor:     "rgba(232,72,85,0.3)",
                   },
                 ]}
                 pointerEvents="none"
               />
 
-              {/* Start handle */}
               <View
                 style={[styles.handle, styles.handleLeft, { left: `${startPct * 100}%` }]}
                 {...startPan.panHandlers}
               >
-                <View style={[styles.handleBar, { backgroundColor: "#E84855" }]} />
-                <View style={[styles.handleKnob, { backgroundColor: "#E84855" }]}>
+                <View style={[styles.handleBar, { backgroundColor: CORAL }]} />
+                <View style={[styles.handleKnob, { backgroundColor: CORAL }]}>
                   <Feather name="chevrons-right" size={8} color="#fff" />
                 </View>
               </View>
 
-              {/* End handle */}
               <View
                 style={[styles.handle, styles.handleRight, { left: `${endPct * 100}%` }]}
                 {...endPan.panHandlers}
               >
-                <View style={[styles.handleBar, { backgroundColor: "#E84855" }]} />
-                <View style={[styles.handleKnob, { backgroundColor: "#E84855" }]}>
+                <View style={[styles.handleBar, { backgroundColor: CORAL }]} />
+                <View style={[styles.handleKnob, { backgroundColor: CORAL }]}>
                   <Feather name="chevrons-left" size={8} color="#fff" />
                 </View>
               </View>
             </View>
 
-            {/* Timeline labels */}
             <View style={styles.timelineLabels}>
-              <Text style={[styles.timelineLabel, { color: colors.mutedForeground }]}>0:00</Text>
-              <Text style={[styles.timelineLabel, { color: colors.mutedForeground }]}>
-                {fmtMs(totalDurationMs)}
-              </Text>
+              <Text style={styles.timelineLabel}>0:00</Text>
+              <Text style={styles.timelineLabel}>{fmtMs(totalDurationMs)}</Text>
             </View>
           </View>
 
-          {/* Validation hint */}
           {!clipOk && (
-            <Text style={[styles.trimHint, { color: "#E84855" }]}>
+            <Text style={styles.trimHint}>
               {clipDuration < MIN_CLIP_MS
                 ? `Clip too short — minimum ${fmtMs(MIN_CLIP_MS)}`
                 : `Clip too long — maximum ${fmtMs(MAX_CLIP_MS)}`}
             </Text>
           )}
 
-          {/* Preview clip button */}
           <TouchableOpacity
-            style={[
-              styles.trimPreviewBtn,
-              { backgroundColor: colors.card, borderColor: colors.border },
-              !clipOk && { opacity: 0.5 },
-            ]}
+            style={[styles.trimPreviewBtn, !clipOk && { opacity: 0.5 }]}
             onPress={handleClipPreview}
             disabled={!clipOk}
             activeOpacity={0.8}
           >
-            <Feather name={isPreviewing ? "pause" : "play"} size={15} color="#E84855" />
-            <Text style={[styles.trimPreviewText, { color: colors.foreground }]}>
+            <Feather name={isPreviewing ? "pause" : "play"} size={15} color={CORAL} />
+            <Text style={styles.trimPreviewText}>
               {isPreviewing ? "Pause preview" : "Preview clip"}
             </Text>
           </TouchableOpacity>
 
-          {/* Confirm / cancel */}
           <View style={styles.trimActions}>
-            <TouchableOpacity
-              style={[styles.trimCancelBtn, { borderColor: colors.border }]}
-              onPress={onCancel}
-            >
-              <Text style={[styles.trimCancelText, { color: colors.mutedForeground }]}>Cancel</Text>
+            <TouchableOpacity style={styles.trimCancelBtn} onPress={onCancel}>
+              <Text style={styles.trimCancelText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[
-                styles.trimConfirmBtn,
-                { backgroundColor: clipOk ? "#E84855" : colors.muted },
-              ]}
+              style={[styles.trimConfirmBtn, { backgroundColor: clipOk ? CORAL : "rgba(255,255,255,0.1)" }]}
               onPress={() => clipOk && onConfirm(startMs, endMs)}
               disabled={!clipOk}
               activeOpacity={0.85}
             >
-              <Text style={[styles.trimConfirmText, { color: clipOk ? "#fff" : colors.mutedForeground }]}>
+              <Text style={[styles.trimConfirmText, { color: clipOk ? "#fff" : "rgba(255,255,255,0.38)" }]}>
                 Use this clip
               </Text>
             </TouchableOpacity>
           </View>
+
         </View>
       </View>
     </Modal>
@@ -863,17 +631,17 @@ function ClipTrimmerModal({
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  // Root
   root: {
     width: "100%",
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255,255,255,0.03)",
     paddingVertical: 14,
     gap: 12,
     overflow: "hidden",
   },
 
-  // Header
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -881,24 +649,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  headerTitle: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.7)",
+  },
   optionalTag: {
     fontSize: 10,
     fontFamily: "Inter_500Medium",
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
+    color: "rgba(255,255,255,0.3)",
+    backgroundColor: "rgba(255,255,255,0.06)",
   },
 
-  // Subtitle
-  subtitle: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 17,
-    paddingHorizontal: 16,
-  },
-
-  // Selection banner
   selectionBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -906,6 +671,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 10,
     borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.25)",
+    backgroundColor: "rgba(232,72,85,0.08)",
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: 8,
@@ -915,7 +682,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-    color: "#C23040",
+    color: CORAL,
   },
   selectionRight: { flexDirection: "row", alignItems: "center" },
   clipBadge: {
@@ -925,62 +692,32 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 5,
     paddingVertical: 2,
+    backgroundColor: "rgba(232,72,85,0.15)",
   },
   clipBadgeText: {
     fontSize: 9,
     fontFamily: "Inter_600SemiBold",
-    color: "#E84855",
+    color: CORAL,
   },
 
-  // Chips scroll (compact preset row)
-  chipsScroll: {
-    paddingHorizontal: 14,
-    gap: 8,
-    paddingBottom: 2,
-    alignItems: "center",
-  },
-
-  // Compact chip pill
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    height: 34,
-  },
-  chipEmoji: { fontSize: 13, lineHeight: 16 },
-  chipLabel: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
-    maxWidth: 78,
-  },
-  chipPlay: {
-    width: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipBarRow: { flexDirection: "row", alignItems: "center", gap: 1.5, height: 10 },
-  chipBar:    { width: 2, borderRadius: 1, height: "100%" },
-
-  // Or divider
-  orRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
-  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth },
-  orText: { fontSize: 11, fontFamily: "Inter_400Regular" },
-
-  // Custom row
   customRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     marginHorizontal: 16,
   },
-  customName: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular" },
-  replaceText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  customName: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.5)",
+  },
+  replaceText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: CORAL,
+  },
 
-  // Upload button
   uploadBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -988,17 +725,28 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.2)",
+    backgroundColor: "rgba(232,72,85,0.06)",
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
-  uploadText: { fontSize: 13.5, fontFamily: "Inter_500Medium" },
-  uploadSub:  { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+  uploadText: {
+    fontSize: 13.5,
+    fontFamily: "Inter_500Medium",
+    color: CORAL,
+  },
+  uploadSub: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
+    color: "rgba(255,255,255,0.3)",
+  },
 
   // ── Trimmer modal ──────────────────────────────────────────────────────────
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0,0,0,0.42)",
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
   modalSheet: {
     borderTopLeftRadius: 28,
@@ -1007,32 +755,58 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: Platform.OS === "ios" ? 36 : 24,
     gap: 14,
+    backgroundColor: "#0A0205",
   },
   sheetHandle: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#D0D0D0",
+    backgroundColor: "rgba(255,255,255,0.15)",
     alignSelf: "center",
     marginBottom: 4,
   },
-  trimTitle:    { fontSize: 18, fontFamily: "Inter_700Bold" },
-  trimSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18, marginTop: -4 },
+  trimTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "rgba(255,255,255,0.9)",
+  },
+  trimSubtitle: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 18,
+    marginTop: -4,
+    color: "rgba(255,255,255,0.38)",
+  },
 
   trimStats: {
     flexDirection: "row",
     borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     overflow: "hidden",
   },
   trimStat: { flex: 1, alignItems: "center", paddingVertical: 10, gap: 2 },
-  trimStatLabel: { fontSize: 10, fontFamily: "Inter_400Regular" },
-  trimStatValue: { fontSize: 16, fontFamily: "Inter_700Bold" },
-  trimStatDivider: { width: StyleSheet.hairlineWidth },
+  trimStatLabel: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.38)",
+  },
+  trimStatValue: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "rgba(255,255,255,0.9)",
+  },
+  trimStatDivider: {
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: "rgba(255,255,255,0.1)",
+  },
 
   waveformContainer: {
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
@@ -1082,7 +856,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#000",
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.3,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
@@ -1092,9 +866,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 6,
   },
-  timelineLabel: { fontSize: 10, fontFamily: "Inter_400Regular" },
+  timelineLabel: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.38)",
+  },
 
-  trimHint: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "center" },
+  trimHint: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    color: CORAL,
+  },
 
   trimPreviewBtn: {
     flexDirection: "row",
@@ -1103,9 +886,15 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     paddingVertical: 11,
   },
-  trimPreviewText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  trimPreviewText: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.9)",
+  },
 
   trimActions: { flexDirection: "row", gap: 10 },
   trimCancelBtn: {
@@ -1114,9 +903,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 12,
     borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.1)",
     paddingVertical: 13,
   },
-  trimCancelText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  trimCancelText: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.4)",
+  },
   trimConfirmBtn: {
     flex: 2,
     alignItems: "center",

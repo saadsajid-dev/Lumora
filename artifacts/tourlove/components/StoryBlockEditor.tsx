@@ -13,8 +13,11 @@ import {
   View,
 } from "react-native";
 
-import { useColors } from "@/hooks/useColors";
 import { uploadMedia } from "@/utils/uploadMedia";
+
+const CORAL  = "#E84855";
+const GOLD   = "#FF9F1C";
+const VIOLET = "rgba(150,100,200,0.85)";
 
 export type StoryBlockType = "text" | "image" | "audio" | "video";
 
@@ -27,10 +30,10 @@ export interface StoryBlockInput {
 
 interface Props {
   blocks: StoryBlockInput[];
-  onAdd: (block: StoryBlockInput) => void;
+  onAdd:    (block: StoryBlockInput) => void;
   onUpdate: (id: string, changes: Partial<StoryBlockInput>) => void;
   onRemove: (id: string) => void;
-  onMove: (id: string, direction: "up" | "down") => void;
+  onMove:   (id: string, direction: "up" | "down") => void;
 }
 
 function generateId(): string {
@@ -38,26 +41,39 @@ function generateId(): string {
 }
 
 const TYPE_ICON: Record<StoryBlockType, React.ComponentProps<typeof Feather>["name"]> = {
-  text: "type",
+  text:  "type",
   image: "image",
   audio: "mic",
   video: "film",
 };
+
 const TYPE_LABEL: Record<StoryBlockType, string> = {
-  text: "Text",
+  text:  "Text",
   image: "Photo",
   audio: "Voice",
   video: "Video",
 };
 
-export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, onMove }: Props) {
-  const colors = useColors();
-  const [uploadingCount, setUploadingCount] = useState(0);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+const TYPE_COLOR: Record<StoryBlockType, string> = {
+  text:  "rgba(255,255,255,0.6)",
+  image: CORAL,
+  audio: GOLD,
+  video: VIOLET,
+};
 
+const TYPE_TINT: Record<StoryBlockType, string> = {
+  text:  "rgba(255,255,255,0.06)",
+  image: "rgba(232,72,85,0.12)",
+  audio: "rgba(255,159,28,0.12)",
+  video: "rgba(150,100,200,0.12)",
+};
+
+export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, onMove }: Props) {
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [uploadError,    setUploadError]    = useState<string | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
   const [isRecording, setIsRecording] = useState(false);
-  const [recSeconds, setRecSeconds] = useState(0);
+  const [recSeconds,  setRecSeconds]  = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -188,23 +204,18 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
   return (
     <View style={styles.container}>
       {blocks.length === 0 ? (
-        <View style={[styles.emptyHint, { borderColor: colors.border }]}>
-          <Feather name="layers" size={18} color={colors.mutedForeground} />
-          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-            Build your story — add text, photos, voice memos, or video below
-          </Text>
+        <View style={styles.emptyHint}>
+          <Feather name="layers" size={15} color="rgba(255,255,255,0.25)" />
+          <Text style={styles.emptyText}>Add text, photos, voice, or video below</Text>
         </View>
       ) : (
         <View style={styles.blockList}>
           {blocks.map((block, index) => (
-            <View
-              key={block.id}
-              style={[styles.blockCard, { backgroundColor: colors.background, borderColor: colors.border }]}
-            >
+            <View key={block.id} style={styles.blockCard}>
               <View style={styles.blockTypeRow}>
-                <View style={[styles.blockTypePill, { backgroundColor: colors.secondary }]}>
-                  <Feather name={TYPE_ICON[block.type]} size={11} color={colors.primary} />
-                  <Text style={[styles.blockTypeLabel, { color: colors.primary }]}>
+                <View style={[styles.blockTypePill, { backgroundColor: TYPE_TINT[block.type] }]}>
+                  <Feather name={TYPE_ICON[block.type]} size={11} color={TYPE_COLOR[block.type]} />
+                  <Text style={[styles.blockTypeLabel, { color: TYPE_COLOR[block.type] }]}>
                     {TYPE_LABEL[block.type]}
                   </Text>
                 </View>
@@ -217,7 +228,7 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
                     <Feather
                       name="chevron-up"
                       size={18}
-                      color={index === 0 ? colors.border : colors.mutedForeground}
+                      color={index === 0 ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.35)"}
                     />
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -228,26 +239,27 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
                     <Feather
                       name="chevron-down"
                       size={18}
-                      color={index === blocks.length - 1 ? colors.border : colors.mutedForeground}
+                      color={
+                        index === blocks.length - 1
+                          ? "rgba(255,255,255,0.1)"
+                          : "rgba(255,255,255,0.35)"
+                      }
                     />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => onRemove(block.id)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Feather name="trash-2" size={16} color={colors.destructive} />
+                    <Feather name="trash-2" size={15} color="rgba(232,72,85,0.55)" />
                   </TouchableOpacity>
                 </View>
               </View>
 
               {block.type === "text" ? (
                 <TextInput
-                  style={[
-                    styles.textBlockInput,
-                    { color: colors.foreground, borderColor: colors.border },
-                  ]}
-                  placeholder="Write something here..."
-                  placeholderTextColor={colors.mutedForeground}
+                  style={styles.textBlockInput}
+                  placeholder="Write something here…"
+                  placeholderTextColor="rgba(255,255,255,0.2)"
                   value={block.text ?? ""}
                   onChangeText={(v) => onUpdate(block.id, { text: v })}
                   multiline
@@ -256,12 +268,10 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
                   maxLength={1000}
                 />
               ) : (
-                <View style={[styles.mediaPreview, { backgroundColor: colors.secondary }]}>
-                  <Feather name={TYPE_ICON[block.type]} size={16} color={colors.primary} />
-                  <Text style={[styles.mediaPreviewLabel, { color: colors.mutedForeground }]}>
-                    {TYPE_LABEL[block.type]} ready to share
-                  </Text>
-                  <Feather name="check-circle" size={14} color={colors.success} />
+                <View style={styles.mediaPreview}>
+                  <Feather name={TYPE_ICON[block.type]} size={14} color={TYPE_COLOR[block.type]} />
+                  <Text style={styles.mediaPreviewLabel}>{TYPE_LABEL[block.type]} ready</Text>
+                  <Feather name="check-circle" size={12} color="rgba(52,199,89,0.7)" />
                 </View>
               )}
             </View>
@@ -270,61 +280,52 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
       )}
 
       {uploadingCount > 0 && (
-        <View style={[styles.uploadingRow, { backgroundColor: colors.secondary }]}>
-          <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={[styles.uploadingText, { color: colors.primary }]}>
-            Uploading{uploadingCount > 1 ? ` ${uploadingCount} files` : ""}...
+        <View style={styles.uploadingRow}>
+          <ActivityIndicator size="small" color={CORAL} />
+          <Text style={styles.uploadingText}>
+            Uploading{uploadingCount > 1 ? ` ${uploadingCount} files` : ""}…
           </Text>
         </View>
       )}
 
-      {uploadError && (
-        <Text style={[styles.errorText, { color: colors.destructive }]}>{uploadError}</Text>
-      )}
+      {uploadError && <Text style={styles.errorText}>{uploadError}</Text>}
 
       {isRecording ? (
-        <TouchableOpacity
-          style={[styles.recordingStopBtn, { backgroundColor: colors.destructive }]}
-          onPress={handleStopRecording}
-        >
-          <Feather name="square" size={16} color="#fff" />
+        <TouchableOpacity style={styles.recordingStopBtn} onPress={handleStopRecording}>
+          <Feather name="square" size={15} color="#fff" />
           <Text style={styles.recordingStopText}>
-            Stop Recording — {Math.floor(recSeconds / 60)}:
-            {String(recSeconds % 60).padStart(2, "0")}
+            Stop — {Math.floor(recSeconds / 60)}:{String(recSeconds % 60).padStart(2, "0")}
           </Text>
         </TouchableOpacity>
       ) : (
         <View style={styles.addButtons}>
-          <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: colors.secondary }]}
-            onPress={handleAddText}
-          >
-            <Feather name="type" size={15} color={colors.foreground} />
-            <Text style={[styles.addBtnLabel, { color: colors.foreground }]}>Text</Text>
+          <TouchableOpacity style={[styles.addBtn, styles.addBtnText]} onPress={handleAddText}>
+            <Feather name="type" size={14} color="rgba(255,255,255,0.5)" />
+            <Text style={[styles.addBtnLabel, { color: "rgba(255,255,255,0.5)" }]}>Text</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: "#FFF0EE" }]}
+            style={[styles.addBtn, styles.addBtnPhoto]}
             onPress={handleAddPhoto}
             disabled={uploadingCount > 0}
           >
-            <Feather name="image" size={15} color={colors.primary} />
-            <Text style={[styles.addBtnLabel, { color: colors.primary }]}>Photo</Text>
+            <Feather name="image" size={14} color={CORAL} />
+            <Text style={[styles.addBtnLabel, { color: CORAL }]}>Photo</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: "#FFF8EC" }]}
+            style={[styles.addBtn, styles.addBtnVoice]}
             onPress={handleStartRecording}
             disabled={uploadingCount > 0}
           >
-            <Feather name="mic" size={15} color={colors.accent} />
-            <Text style={[styles.addBtnLabel, { color: colors.accent }]}>Voice</Text>
+            <Feather name="mic" size={14} color={GOLD} />
+            <Text style={[styles.addBtnLabel, { color: GOLD }]}>Voice</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: "#EEF4FF" }]}
+            style={[styles.addBtn, styles.addBtnVideo]}
             onPress={handleAddVideo}
             disabled={uploadingCount > 0}
           >
-            <Feather name="film" size={15} color="#4A7FFF" />
-            <Text style={[styles.addBtnLabel, { color: "#4A7FFF" }]}>Video</Text>
+            <Feather name="film" size={14} color="rgba(150,100,200,0.9)" />
+            <Text style={[styles.addBtnLabel, { color: "rgba(150,100,200,0.9)" }]}>Video</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -334,25 +335,31 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
 
 const styles = StyleSheet.create({
   container: { gap: 10 },
+
   emptyHint: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    padding: 14,
-    borderWidth: 1.5,
+    padding: 13,
+    borderWidth: 1,
     borderStyle: "dashed",
-    borderRadius: 12,
+    borderRadius: 10,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   emptyText: {
+    flex: 1,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    flex: 1,
     lineHeight: 18,
+    color: "rgba(255,255,255,0.32)",
   },
+
   blockList: { gap: 8 },
   blockCard: {
-    borderRadius: 12,
+    borderRadius: 11,
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255,255,255,0.03)",
     padding: 10,
     gap: 8,
   },
@@ -370,59 +377,84 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   blockTypeLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
-  blockControls: { flexDirection: "row", alignItems: "center", gap: 12 },
+  blockControls:  { flexDirection: "row", alignItems: "center", gap: 12 },
+
   textBlockInput: {
     borderWidth: 1,
     borderRadius: 8,
+    borderColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255,255,255,0.04)",
     padding: 10,
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    minHeight: 68,
+    color: "rgba(255,255,255,0.88)",
+    minHeight: 64,
     lineHeight: 20,
   },
+
   mediaPreview: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    backgroundColor: "rgba(255,255,255,0.04)",
   },
   mediaPreviewLabel: {
     flex: 1,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.45)",
   },
+
   uploadingRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     padding: 10,
     borderRadius: 10,
+    backgroundColor: "rgba(232,72,85,0.08)",
   },
-  uploadingText: { fontSize: 13, fontFamily: "Inter_500Medium" },
-  errorText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  uploadingText: { fontSize: 13, fontFamily: "Inter_500Medium", color: CORAL },
+  errorText:     { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(232,72,85,0.8)" },
+
   recordingStopBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 13,
+    backgroundColor: CORAL,
   },
-  recordingStopText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    color: "#fff",
-  },
-  addButtons: { flexDirection: "row", gap: 8 },
+  recordingStopText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#fff" },
+
+  addButtons: { flexDirection: "row", gap: 7 },
   addBtn: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    borderRadius: 12,
-    paddingVertical: 12,
+    borderRadius: 11,
+    paddingVertical: 11,
+    borderWidth: 1,
+  },
+  addBtnText: {
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderColor: "rgba(255,255,255,0.1)",
+  },
+  addBtnPhoto: {
+    backgroundColor: "rgba(232,72,85,0.08)",
+    borderColor: "rgba(232,72,85,0.2)",
+  },
+  addBtnVoice: {
+    backgroundColor: "rgba(255,159,28,0.08)",
+    borderColor: "rgba(255,159,28,0.2)",
+  },
+  addBtnVideo: {
+    backgroundColor: "rgba(150,100,200,0.08)",
+    borderColor: "rgba(150,100,200,0.2)",
   },
   addBtnLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
 });

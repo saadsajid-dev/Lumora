@@ -30,7 +30,6 @@ import {
 import type { Waypoint } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { useColors } from "@/hooks/useColors";
 import TourMap from "@/components/TourMap";
 import StoryBlockEditor, { type StoryBlockInput, type StoryBlockType } from "@/components/StoryBlockEditor";
 import { SoundtrackSelector } from "@/components/SoundtrackSelector";
@@ -70,7 +69,6 @@ function parsePlaceName(result: NominatimResult): { primary: string; secondary: 
 
 
 export default function WaypointsScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { tourId, tourCode, isEditMode: isEditModeParam, returnToWaiting } =
     useLocalSearchParams<{ tourId: string; tourCode: string; isEditMode?: string; returnToWaiting?: string }>();
@@ -536,10 +534,10 @@ export default function WaypointsScreen() {
       : Math.min(waypoints.length, MAX_VISIBLE_STOPS) * STOP_ROW_HEIGHT;
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: "#0A0205" }]}>
       {isLoading ? (
         <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} size="large" />
+          <ActivityIndicator color="#E84855" size="large" />
         </View>
       ) : (
         <>
@@ -587,17 +585,17 @@ export default function WaypointsScreen() {
                 </View>
               )}
 
-              <View style={[styles.searchCard, { backgroundColor: colors.card }]}>
+              <View style={[styles.searchCard, { backgroundColor: "rgba(10,2,5,0.88)" }]}>
                 <Feather
                   name="search"
                   size={17}
-                  color={searchQuery ? colors.primary : colors.mutedForeground}
+                  color={searchQuery ? "#E84855" : "rgba(255,255,255,0.35)"}
                 />
                 <TextInput
                   ref={searchInputRef}
-                  style={[styles.searchInput, { color: colors.foreground }]}
+                  style={[styles.searchInput, { color: "rgba(255,255,255,0.9)" }]}
                   placeholder="Search places, landmarks, cafes…"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholderTextColor="rgba(255,255,255,0.32)"
                   value={searchQuery}
                   onChangeText={handleSearchChange}
                   returnKeyType="search"
@@ -606,19 +604,19 @@ export default function WaypointsScreen() {
                   autoCapitalize="none"
                 />
                 {isSearching ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
+                  <ActivityIndicator size="small" color="#E84855" />
                 ) : searchQuery.length > 0 ? (
                   <TouchableOpacity
                     onPress={clearSearch}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Feather name="x-circle" size={17} color={colors.mutedForeground} />
+                    <Feather name="x-circle" size={17} color="rgba(255,255,255,0.35)" />
                   </TouchableOpacity>
                 ) : null}
               </View>
 
               {searchResults.length > 0 && (
-                <View style={[styles.resultsCard, { backgroundColor: colors.card }]}>
+                <View style={[styles.resultsCard, { backgroundColor: "rgba(10,2,5,0.94)" }]}>
                   {searchResults.map((result, idx) => {
                     const { primary, secondary } = parsePlaceName(result);
                     return (
@@ -628,25 +626,25 @@ export default function WaypointsScreen() {
                           styles.resultRow,
                           idx < searchResults.length - 1 && {
                             borderBottomWidth: StyleSheet.hairlineWidth,
-                            borderBottomColor: colors.border,
+                            borderBottomColor: "rgba(255,255,255,0.08)",
                           },
                         ]}
                         onPress={() => handleSelectResult(result)}
                         activeOpacity={0.7}
                       >
-                        <View style={[styles.resultIcon, { backgroundColor: "#FFF0EE" }]}>
-                          <Feather name="map-pin" size={13} color={colors.primary} />
+                        <View style={[styles.resultIcon, { backgroundColor: "rgba(232,72,85,0.15)" }]}>
+                          <Feather name="map-pin" size={13} color="#E84855" />
                         </View>
                         <View style={styles.resultTextGroup}>
                           <Text
-                            style={[styles.resultPrimary, { color: colors.foreground }]}
+                            style={[styles.resultPrimary, { color: "rgba(255,255,255,0.9)" }]}
                             numberOfLines={1}
                           >
                             {primary}
                           </Text>
                           {secondary ? (
                             <Text
-                              style={[styles.resultSecondary, { color: colors.mutedForeground }]}
+                              style={[styles.resultSecondary, { color: "rgba(255,255,255,0.42)" }]}
                               numberOfLines={1}
                             >
                               {secondary}
@@ -663,28 +661,28 @@ export default function WaypointsScreen() {
             {/* Locate Me button */}
             {Platform.OS !== "web" && (
               <TouchableOpacity
-                style={[styles.locateMeBtn, { backgroundColor: colors.card, shadowColor: "#000" }]}
+                style={[styles.locateMeBtn, { backgroundColor: "rgba(10,2,5,0.82)", shadowColor: "#000" }]}
                 onPress={handleLocateMe}
                 activeOpacity={0.8}
               >
-                <Feather name="navigation" size={18} color={colors.primary} />
+                <Feather name="navigation" size={18} color="#E84855" />
               </TouchableOpacity>
             )}
 
             {/* Selected place banner */}
             {searchedPlace && !isPanelOpen && (
-              <View style={[styles.selectedBanner, { backgroundColor: colors.card }]}>
-                <View style={[styles.selectedIconWrap, { backgroundColor: "#FFF0EE" }]}>
-                  <Feather name="map-pin" size={16} color={colors.primary} />
+              <View style={[styles.selectedBanner, { backgroundColor: "rgba(10,2,5,0.92)" }]}>
+                <View style={[styles.selectedIconWrap, { backgroundColor: "rgba(232,72,85,0.15)" }]}>
+                  <Feather name="map-pin" size={16} color="#E84855" />
                 </View>
                 <Text
-                  style={[styles.selectedName, { color: colors.foreground }]}
+                  style={[styles.selectedName, { color: "rgba(255,255,255,0.9)" }]}
                   numberOfLines={1}
                 >
                   {searchedPlace.name}
                 </Text>
                 <TouchableOpacity
-                  style={[styles.pinHereBtn, { backgroundColor: colors.primary }]}
+                  style={[styles.pinHereBtn, { backgroundColor: "#E84855" }]}
                   onPress={handlePinSearchedPlace}
                   activeOpacity={0.85}
                 >
@@ -719,52 +717,52 @@ export default function WaypointsScreen() {
             style={[
               styles.bottomPanel,
               {
-                backgroundColor: colors.background,
+                backgroundColor: "#0A0205",
                 paddingBottom,
-                borderTopColor: colors.border,
+                borderTopColor: "rgba(232,72,85,0.12)",
               },
             ]}
           >
             {/* ── Memory info (edit mode) ── */}
             {isEditMode && !isPanelOpen && (
-              <View style={[styles.memoryInfoSection, { borderColor: colors.border, backgroundColor: colors.card }]}>
+              <View style={[styles.memoryInfoSection, { borderColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.04)" }]}>
                 {isMemoryInfoEditing ? (
                   <View style={styles.memoryInfoEditForm}>
                     <TextInput
                       style={[
                         styles.memoryInfoInput,
-                        { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
+                        { color: "rgba(255,255,255,0.9)", borderColor: "rgba(232,72,85,0.35)", backgroundColor: "rgba(30,10,14,0.8)" },
                       ]}
                       value={editTourTitle}
                       onChangeText={setEditTourTitle}
                       placeholder="Memory title"
-                      placeholderTextColor={colors.mutedForeground}
+                      placeholderTextColor="rgba(255,255,255,0.28)"
                       maxLength={60}
                     />
                     <TextInput
                       style={[
                         styles.memoryInfoInput,
-                        { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
+                        { color: "rgba(255,255,255,0.9)", borderColor: "rgba(232,72,85,0.35)", backgroundColor: "rgba(30,10,14,0.8)" },
                       ]}
                       value={editCreatorName}
                       onChangeText={setEditCreatorName}
                       placeholder="Your name"
-                      placeholderTextColor={colors.mutedForeground}
+                      placeholderTextColor="rgba(255,255,255,0.28)"
                       maxLength={40}
                     />
                     <View style={styles.memoryInfoSaveRow}>
                       <TouchableOpacity
-                        style={[styles.memoryInfoCancelBtn, { borderColor: colors.border }]}
+                        style={[styles.memoryInfoCancelBtn, { borderColor: "rgba(255,255,255,0.12)" }]}
                         onPress={() => setIsMemoryInfoEditing(false)}
                       >
-                        <Text style={[styles.memoryInfoCancelText, { color: colors.mutedForeground }]}>
+                        <Text style={[styles.memoryInfoCancelText, { color: "rgba(255,255,255,0.42)" }]}>
                           Cancel
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[
                           styles.memoryInfoSaveBtn,
-                          { backgroundColor: editTourTitle.trim() ? colors.primary : colors.muted },
+                          { backgroundColor: editTourTitle.trim() ? "#E84855" : "rgba(255,255,255,0.1)" },
                         ]}
                         onPress={handleSaveMemoryInfo}
                         disabled={!editTourTitle.trim() || updateTour.isPending}
@@ -775,7 +773,7 @@ export default function WaypointsScreen() {
                           <Text
                             style={[
                               styles.memoryInfoSaveBtnText,
-                              { color: editTourTitle.trim() ? "#fff" : colors.mutedForeground },
+                              { color: editTourTitle.trim() ? "#fff" : "rgba(255,255,255,0.38)" },
                             ]}
                           >
                             Save
@@ -794,17 +792,17 @@ export default function WaypointsScreen() {
                     <View style={[styles.memoryInfoAccentBar, { backgroundColor: lifecycleAccent }]} />
                     <View style={styles.memoryInfoText}>
                       <Text
-                        style={[styles.memoryInfoTitle, { color: colors.foreground }]}
+                        style={[styles.memoryInfoTitle, { color: "rgba(255,255,255,0.9)" }]}
                         numberOfLines={1}
                       >
                         {tour?.title}
                       </Text>
-                      <Text style={[styles.memoryInfoSub, { color: colors.mutedForeground }]}>
+                      <Text style={[styles.memoryInfoSub, { color: "rgba(255,255,255,0.42)" }]}>
                         by {tour?.creatorName}
                       </Text>
                     </View>
                     {!isEditLocked && (
-                      <Feather name="edit-2" size={14} color={colors.mutedForeground} style={{ opacity: 0.5 }} />
+                      <Feather name="edit-2" size={14} color="rgba(255,255,255,0.35)" style={{ opacity: 0.7 }} />
                     )}
                   </TouchableOpacity>
                 )}
@@ -815,7 +813,7 @@ export default function WaypointsScreen() {
             {waypoints.length > 0 && (
               <View style={styles.stopsHeader}>
                 <View style={[styles.stopsHeaderAccent, { backgroundColor: lifecycleAccent }]} />
-                <Text style={[styles.stopsHeaderTitle, { color: colors.foreground }]}>
+                <Text style={[styles.stopsHeaderTitle, { color: "rgba(255,255,255,0.9)" }]}>
                   The Journey
                 </Text>
                 <View style={[styles.stopsHeaderBadge, { backgroundColor: lifecycleAccentFaint }]}>
@@ -850,7 +848,7 @@ export default function WaypointsScreen() {
                       </View>
 
                       {/* Card */}
-                      <View style={[styles.timelineCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                      <View style={[styles.timelineCard, { backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)" }]}>
                         {/* Left: tappable edit area */}
                         <TouchableOpacity
                           style={styles.timelineCardBody}
@@ -858,11 +856,11 @@ export default function WaypointsScreen() {
                           activeOpacity={0.72}
                           disabled={isEditMode && isEditLocked}
                         >
-                          <Text style={[styles.timelineCardTitle, { color: colors.foreground }]} numberOfLines={1}>
+                          <Text style={[styles.timelineCardTitle, { color: "rgba(255,255,255,0.9)" }]} numberOfLines={1}>
                             {wp.title}
                           </Text>
                           {wp.locationRef ? (
-                            <Text style={[styles.timelineCardSub, { color: colors.mutedForeground }]} numberOfLines={1}>
+                            <Text style={[styles.timelineCardSub, { color: "rgba(255,255,255,0.42)" }]} numberOfLines={1}>
                               {wp.locationRef}
                             </Text>
                           ) : blocks.length > 0 ? (
@@ -875,25 +873,25 @@ export default function WaypointsScreen() {
                                 </View>
                               ))}
                               {blocks.length > 3 && (
-                                <Text style={[styles.timelineBlockMore, { color: colors.mutedForeground }]}>+{blocks.length - 3}</Text>
+                                <Text style={[styles.timelineBlockMore, { color: "rgba(255,255,255,0.38)" }]}>+{blocks.length - 3}</Text>
                               )}
                             </View>
                           ) : (
-                            <Text style={[styles.timelineCardEmpty, { color: colors.mutedForeground }]}>
+                            <Text style={[styles.timelineCardEmpty, { color: "rgba(255,255,255,0.3)" }]}>
                               nothing left here yet…
                             </Text>
                           )}
                         </TouchableOpacity>
 
                         {/* Right: reorder + delete */}
-                        <View style={[styles.timelineCardActions, { borderLeftColor: colors.border }]}>
+                        <View style={[styles.timelineCardActions, { borderLeftColor: "rgba(255,255,255,0.08)" }]}>
                           <TouchableOpacity
                             onPress={() => handleReorderWaypoint(wp, "up")}
                             disabled={isFirst || updateWaypoint.isPending}
                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                             style={{ opacity: isFirst ? 0.18 : 0.55 }}
                           >
-                            <Feather name="chevron-up" size={16} color={colors.foreground} />
+                            <Feather name="chevron-up" size={16} color="rgba(255,255,255,0.8)" />
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={() => handleReorderWaypoint(wp, "down")}
@@ -901,14 +899,14 @@ export default function WaypointsScreen() {
                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                             style={{ opacity: isLast ? 0.18 : 0.55 }}
                           >
-                            <Feather name="chevron-down" size={16} color={colors.foreground} />
+                            <Feather name="chevron-down" size={16} color="rgba(255,255,255,0.8)" />
                           </TouchableOpacity>
-                          <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
+                          <View style={[styles.actionDivider, { backgroundColor: "rgba(255,255,255,0.08)" }]} />
                           <TouchableOpacity
                             onPress={() => handleDeleteWaypoint(wp)}
                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           >
-                            <Feather name="trash-2" size={14} color={colors.mutedForeground} style={{ opacity: 0.55 }} />
+                            <Feather name="trash-2" size={14} color="rgba(232,72,85,0.5)" />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -920,7 +918,7 @@ export default function WaypointsScreen() {
 
             {/* ── Empty state ── */}
             {waypoints.length === 0 && (
-              <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
+              <Text style={[styles.emptyHint, { color: "rgba(255,255,255,0.35)" }]}>
                 Search or tap the map to place your first moment.
               </Text>
             )}
@@ -939,9 +937,9 @@ export default function WaypointsScreen() {
               </TouchableOpacity>
             )}
             {waypoints.length >= MAX_STOPS && (
-              <View style={[styles.maxStopsNotice, { borderColor: colors.border }]}>
-                <Feather name="info" size={14} color={colors.mutedForeground} />
-                <Text style={[styles.maxStopsText, { color: colors.mutedForeground }]}>
+              <View style={[styles.maxStopsNotice, { borderColor: "rgba(255,255,255,0.08)" }]}>
+                <Feather name="info" size={14} color="rgba(255,255,255,0.35)" />
+                <Text style={[styles.maxStopsText, { color: "rgba(255,255,255,0.35)" }]}>
                   Support for more than {MAX_STOPS} stops is coming in a future update.
                 </Text>
               </View>
@@ -954,10 +952,10 @@ export default function WaypointsScreen() {
                   styles.editsRemainingRow,
                   {
                     backgroundColor: isEditLocked
-                      ? "rgba(0,0,0,0.05)"
+                      ? "rgba(255,255,255,0.03)"
                       : "rgba(232,72,85,0.07)",
                     borderColor: isEditLocked
-                      ? colors.border
+                      ? "rgba(255,255,255,0.08)"
                       : "rgba(232,72,85,0.2)",
                   },
                 ]}
@@ -965,15 +963,13 @@ export default function WaypointsScreen() {
                 <Feather
                   name={isEditLocked ? "lock" : "edit-2"}
                   size={13}
-                  color={isEditLocked ? colors.mutedForeground : colors.primary}
+                  color={isEditLocked ? "rgba(255,255,255,0.35)" : "#E84855"}
                 />
                 <Text
                   style={[
                     styles.editsRemainingText,
                     {
-                      color: isEditLocked
-                        ? colors.mutedForeground
-                        : colors.primary,
+                      color: isEditLocked ? "rgba(255,255,255,0.35)" : "#E84855",
                     },
                   ]}
                 >
@@ -1001,9 +997,9 @@ export default function WaypointsScreen() {
 
             {/* ── CTA — Preview Journey (lifecycle-aware) ── */}
             {isEditMode && isEditLocked ? (
-              <View style={[styles.finishButton, { backgroundColor: colors.muted, shadowColor: "transparent" }]}>
-                <Feather name="lock" size={18} color={colors.mutedForeground} />
-                <Text style={[styles.finishText, { color: colors.mutedForeground }]}>
+              <View style={[styles.finishButton, { backgroundColor: "rgba(255,255,255,0.08)", shadowColor: "transparent" }]}>
+                <Feather name="lock" size={18} color="rgba(255,255,255,0.35)" />
+                <Text style={[styles.finishText, { color: "rgba(255,255,255,0.35)" }]}>
                   Editing Unavailable
                 </Text>
               </View>
@@ -1021,8 +1017,8 @@ export default function WaypointsScreen() {
                   style={[
                     styles.finishButton,
                     {
-                      backgroundColor: canFinish ? colors.primary : colors.muted,
-                      shadowColor: colors.primary,
+                      backgroundColor: canFinish ? "#E84855" : "rgba(255,255,255,0.08)",
+                      shadowColor: "#E84855",
                     },
                   ]}
                   onPress={handleGoToPreview}
@@ -1033,7 +1029,7 @@ export default function WaypointsScreen() {
                     <ActivityIndicator color="#fff" />
                   ) : (
                     <>
-                      <Text style={[styles.finishText, { color: canFinish ? "#fff" : colors.mutedForeground }]}>
+                      <Text style={[styles.finishText, { color: canFinish ? "#fff" : "rgba(255,255,255,0.35)" }]}>
                         {!canFinish
                           ? "Add a stop to continue"
                           : isEditMode && tour?.isPublished
@@ -1063,7 +1059,7 @@ export default function WaypointsScreen() {
         style={[
           styles.addPanel,
           {
-            backgroundColor: colors.card,
+            backgroundColor: "#0A0205",
             transform: [{ translateY: panelTranslate }],
             shadowColor: "#000",
             bottom: keyboardHeight,
@@ -1074,37 +1070,23 @@ export default function WaypointsScreen() {
         pointerEvents={isPanelOpen ? "auto" : "none"}
       >
         <View style={styles.panelHandle} />
-        <Text style={[styles.panelTitle, { color: colors.foreground }]}>
+        <Text style={styles.panelTitle}>
           {isEditStopMode ? "Edit Stop" : "New Stop"}
         </Text>
         <TextInput
           ref={panelTitleInputRef}
-          style={[
-            styles.panelInput,
-            {
-              borderColor: colors.border,
-              color: colors.foreground,
-              backgroundColor: colors.background,
-            },
-          ]}
-          placeholder="Name (e.g. Where it all started)"
-          placeholderTextColor={colors.mutedForeground}
+          style={styles.panelInput}
+          placeholder="Name this moment…"
+          placeholderTextColor="rgba(255,255,255,0.28)"
           value={currentPanelTitle}
           onChangeText={isEditStopMode ? setEditWaypointTitle : setWaypointTitle}
           returnKeyType="next"
           maxLength={60}
         />
         <TextInput
-          style={[
-            styles.panelLocationRefInput,
-            {
-              borderColor: colors.border,
-              color: colors.mutedForeground,
-              backgroundColor: colors.background,
-            },
-          ]}
+          style={styles.panelLocationRefInput}
           placeholder="Where (e.g. Sydney Opera House)"
-          placeholderTextColor={colors.border}
+          placeholderTextColor="rgba(255,255,255,0.2)"
           value={isEditStopMode ? editWaypointLocationRef : pendingLocationRef}
           onChangeText={isEditStopMode ? setEditWaypointLocationRef : setPendingLocationRef}
           returnKeyType="done"
@@ -1157,17 +1139,15 @@ export default function WaypointsScreen() {
 
         <View style={styles.panelActions}>
           <TouchableOpacity
-            style={[styles.panelCancel, { borderColor: colors.border }]}
+            style={styles.panelCancel}
             onPress={handleCancelPanel}
           >
-            <Text style={[styles.panelCancelText, { color: colors.mutedForeground }]}>
-              Cancel
-            </Text>
+            <Text style={styles.panelCancelText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
               styles.panelConfirm,
-              { backgroundColor: currentPanelTitle.trim() ? colors.primary : colors.muted },
+              { backgroundColor: currentPanelTitle.trim() ? "#E84855" : "rgba(255,255,255,0.08)" },
             ]}
             onPress={isEditStopMode ? handleSaveEditStop : handleAddWaypoint}
             disabled={
@@ -1181,7 +1161,7 @@ export default function WaypointsScreen() {
               <Text
                 style={[
                   styles.panelConfirmText,
-                  { color: currentPanelTitle.trim() ? "#fff" : colors.mutedForeground },
+                  { color: currentPanelTitle.trim() ? "#fff" : "rgba(255,255,255,0.32)" },
                 ]}
               >
                 {isEditStopMode ? "Save Stop" : "Add Stop"}
@@ -1470,11 +1450,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#D0D0D0",
+    backgroundColor: "rgba(255,255,255,0.15)",
     alignSelf: "center",
     marginBottom: 4,
   },
-  panelTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  panelTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "rgba(255,255,255,0.9)",
+  },
   panelInput: {
     borderWidth: 1.5,
     borderRadius: 12,
@@ -1482,6 +1466,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
+    borderColor: "rgba(232,72,85,0.35)",
+    backgroundColor: "rgba(30,10,14,0.8)",
+    color: "rgba(255,255,255,0.9)",
   },
   panelLocationRefInput: {
     borderWidth: 1,
@@ -1490,8 +1477,10 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    marginTop: 6,
-    opacity: 0.85,
+    marginTop: 2,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.04)",
+    color: "rgba(255,255,255,0.65)",
   },
   panelScroll: { flexShrink: 1 },
   panelActions: { flexDirection: "row", gap: 10 },
@@ -1502,8 +1491,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
     paddingVertical: 13,
+    borderColor: "rgba(255,255,255,0.12)",
   },
-  panelCancelText: { fontSize: 15, fontFamily: "Inter_500Medium" },
+  panelCancelText: {
+    fontSize: 15,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.42)",
+  },
   panelConfirm: {
     flex: 2,
     alignItems: "center",

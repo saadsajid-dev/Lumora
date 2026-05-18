@@ -1,0 +1,190 @@
+The creator workflow still visually breaks Lumora’s identity after the naming screen.
+
+Right now the app has two conflicting visual systems:
+
+1. The cinematic emotional identity
+
+* landing page
+* memory cards
+* naming screen
+* concept draft/waiting/sealed screens
+
+2. The old utility/prototype identity
+
+* stop editor
+* add stop modal
+* map workflow
+* media attachment area
+* atmosphere section
+* white cards
+* light surfaces
+* generic form UI
+
+The naming screen finally feels like Lumora.
+
+But the moment the user proceeds into the actual creation flow, the experience visually collapses back into a generic app.
+
+That should not happen.
+
+The ENTIRE creator workflow should inherit the same cinematic visual language as:
+
+* the landing page
+* the memory cards
+* the naming screen
+* the draft/waiting/sealed concepts
+
+The creator workflow should feel emotionally premium from start to finish.
+
+Specifically:
+
+1. Remove the light generic surfaces entirely
+
+The current:
+
+* white cards
+* pale backgrounds
+* light modals
+* default form styling
+
+break the emotional atmosphere immediately.
+
+The entire creation flow should adopt:
+
+* dark cinematic backgrounds
+* atmospheric gradients
+* subtle glows
+* premium depth
+* warm coral highlights
+* elegant borders
+* soft transparency
+* layered shadows
+* moody lighting
+
+similar to the landing page and naming screen.
+
+2. The stop creation modal needs a full redesign
+
+The current “New Stop” modal still feels like:
+a default mobile form popup.
+
+It should instead feel like:
+you are placing a meaningful memory into the world.
+
+The fields should visually resemble the naming page:
+
+* same dark surface
+* same border treatment
+* same typography hierarchy
+* same glow language
+* same cinematic spacing
+
+The modal should feel immersive and emotional, not technical.
+
+3. The map experience still feels utilitarian
+
+The map currently feels disconnected from the cinematic identity.
+
+I want:
+
+* darker map treatment if possible
+* atmospheric overlays
+* cinematic blur/glow layers
+* emotionally integrated search field styling
+* floating cinematic UI
+* map + route + stops visually connected
+
+The creator should feel like they are shaping a living emotional path, not pinning coordinates.
+
+4. Remove built-in soundtrack cards completely
+
+I no longer want the built-in soundtrack presets.
+
+Even reduced, they still visually consume space and weaken the premium emotional feel.
+
+Only creator-uploaded soundtrack should remain.
+
+The soundtrack section should become:
+minimal,
+cinematic,
+and elegant.
+
+Not a music marketplace.
+
+5. All creator input fields should inherit naming-screen styling
+
+The naming page fields are finally beautiful:
+
+* dark
+* glowing
+* premium
+* cinematic
+
+That exact styling language should apply to:
+
+* stop name
+* “Where” field
+* text blocks
+* story inputs
+* soundtrack upload section
+* map search field
+* edit fields
+* edit stop modal
+* all creator surfaces
+
+Everything should feel unified.
+
+6. The landing page should become the visual anchor for the app
+
+The landing page now feels:
+premium,
+cinematic,
+and emotionally branded.
+
+The creator workflow should visually evolve FROM that page naturally.
+
+Right now they feel like different products.
+
+The same:
+
+* colour language
+* border language
+* glow treatment
+* typography hierarchy
+* depth system
+* atmosphere
+
+should exist throughout the app.
+
+7. Prioritise cinematic layout over dense utility layouts
+
+The current creator flow still feels too much like:
+stacked forms and panels.
+
+Instead:
+
+* breathing room
+* emotional pacing
+* layered composition
+* cinematic focus
+* map prominence
+* intentional hierarchy
+
+should guide the experience.
+
+8. The goal
+
+I do not want:
+“a functional creation interface with dark colours.”
+
+I want:
+a cinematic emotional memory-building experience.
+
+The creator flow should feel:
+beautiful,
+immersive,
+premium,
+intentional,
+and emotionally alive.
+
+The user should feel like they are crafting a meaningful journey,
+not filling forms inside an app.
