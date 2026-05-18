@@ -15,6 +15,8 @@ export default function CreateLayout() {
       <Stack.Screen name="index" options={{ title: "New Memory" }} />
       <Stack.Screen name="waypoints" options={{ title: "Add Stops" }} />
       <Stack.Screen name="share" options={{ title: "Share Your Memory", headerLeft: () => null }} />
+      <Stack.Screen name="waiting" options={{ headerShown: false }} />
+      <Stack.Screen name="archive" options={{ headerShown: false }} />
     </Stack>
   );
 }

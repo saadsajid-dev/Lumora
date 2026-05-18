@@ -78,8 +78,8 @@ function stopColor(index: number, total: number): string {
 export default function WaypointsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { tourId, tourCode, isEditMode: isEditModeParam } =
-    useLocalSearchParams<{ tourId: string; tourCode: string; isEditMode?: string }>();
+  const { tourId, tourCode, isEditMode: isEditModeParam, returnToWaiting } =
+    useLocalSearchParams<{ tourId: string; tourCode: string; isEditMode?: string; returnToWaiting?: string }>();
   const id = parseInt(tourId ?? "0", 10);
   const isEditMode = isEditModeParam === "true";
   const queryClient = useQueryClient();
@@ -485,24 +485,34 @@ export default function WaypointsScreen() {
   const editsRemaining = EDIT_LIMIT - editsUsed;
   const isEditLocked = !!(tour?.isLocked || (tour?.isPublished && editsRemaining <= 0));
 
-  function handleSaveChanges() {
+  function handleGoToPreview() {
     if (!id) return;
-    incrementEdit.mutate(
-      { id },
-      {
-        onSuccess: () => {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          router.dismissAll();
-          router.replace("/(tabs)");
-        },
-        onError: () => {
-          Alert.alert(
-            "Unable to Save",
-            "This memory may have been experienced or has reached its edit limit. No changes were recorded."
-          );
-        },
-      }
-    );
+    if (isEditMode && (returnToWaiting === "true" || tour?.isPublished)) {
+      // Published memory: increment edit count before going to preview to mark session used
+      incrementEdit.mutate(
+        { id },
+        {
+          onSuccess: () => {
+            router.push({
+              pathname: "/(tabs)/create/preview",
+              params: { tourCode, tourId, returnToWaiting: "true" },
+            });
+          },
+          onError: () => {
+            Alert.alert(
+              "Unable to Preview",
+              "This memory may have reached its edit limit or has already been experienced."
+            );
+          },
+        }
+      );
+    } else {
+      // Draft or create mode — no increment needed
+      router.push({
+        pathname: "/(tabs)/create/preview",
+        params: { tourCode, tourId },
+      });
+    }
   }
 
   const panelTranslate = panelAnim.interpolate({
@@ -903,8 +913,8 @@ export default function WaypointsScreen() {
               </View>
             )}
 
-            {/* ── Edit mode: edits remaining / locked notice ── */}
-            {isEditMode && (
+            {/* ── Edit mode: edits remaining / locked notice (only relevant post-publish) ── */}
+            {isEditMode && (tour?.isPublished || tour?.isLocked) && (
               <View
                 style={[
                   styles.editsRemainingRow,
@@ -955,78 +965,52 @@ export default function WaypointsScreen() {
               />
             )}
 
-            {/* ── Save Changes (edit mode) / Share Memory (create mode) ── */}
-            {isEditMode ? (
-              <TouchableOpacity
-                style={[
-                  styles.finishButton,
-                  {
-                    backgroundColor:
-                      canFinish && !isEditLocked
-                        ? colors.primary
-                        : colors.muted,
-                    shadowColor: colors.primary,
-                  },
-                ]}
-                onPress={handleSaveChanges}
-                disabled={!canFinish || isEditLocked || incrementEdit.isPending}
-                activeOpacity={0.85}
-              >
-                {incrementEdit.isPending ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <>
-                    <Text
-                      style={[
-                        styles.finishText,
-                        {
-                          color:
-                            canFinish && !isEditLocked
-                              ? "#fff"
-                              : colors.mutedForeground,
-                        },
-                      ]}
-                    >
-                      {isEditLocked
-                        ? "Editing Unavailable"
-                        : canFinish
-                        ? "Save Changes"
-                        : "Add a stop to continue"}
-                    </Text>
-                    {canFinish && !isEditLocked && (
-                      <Feather name="check" size={18} color="#fff" />
-                    )}
-                  </>
-                )}
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={[
-                  styles.finishButton,
-                  {
-                    backgroundColor: canFinish ? colors.primary : colors.muted,
-                    shadowColor: colors.primary,
-                  },
-                ]}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(tabs)/create/preview",
-                    params: { tourCode, tourId },
-                  })
-                }
-                disabled={!canFinish}
-                activeOpacity={0.85}
-              >
-                <Text
-                  style={[
-                    styles.finishText,
-                    { color: canFinish ? "#fff" : colors.mutedForeground },
-                  ]}
-                >
-                  {canFinish ? "Preview Journey" : "Add a stop to continue"}
+            {/* ── CTA — Preview Journey (lifecycle-aware) ── */}
+            {isEditMode && isEditLocked ? (
+              <View style={[styles.finishButton, { backgroundColor: colors.muted, shadowColor: "transparent" }]}>
+                <Feather name="lock" size={18} color={colors.mutedForeground} />
+                <Text style={[styles.finishText, { color: colors.mutedForeground }]}>
+                  Editing Unavailable
                 </Text>
-                {canFinish && <Feather name="play" size={18} color="#fff" />}
-              </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                {isEditMode && tour?.isPublished && (
+                  <View style={styles.repreviewBanner}>
+                    <Feather name="alert-circle" size={13} color="rgba(255,159,28,0.85)" />
+                    <Text style={styles.repreviewBannerText}>
+                      Preview and re-approve before changes go live again.
+                    </Text>
+                  </View>
+                )}
+                <TouchableOpacity
+                  style={[
+                    styles.finishButton,
+                    {
+                      backgroundColor: canFinish ? colors.primary : colors.muted,
+                      shadowColor: colors.primary,
+                    },
+                  ]}
+                  onPress={handleGoToPreview}
+                  disabled={!canFinish || incrementEdit.isPending}
+                  activeOpacity={0.85}
+                >
+                  {incrementEdit.isPending ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <>
+                      <Text style={[styles.finishText, { color: canFinish ? "#fff" : colors.mutedForeground }]}>
+                        {!canFinish
+                          ? "Add a stop to continue"
+                          : isEditMode && tour?.isPublished
+                          ? "Preview to Re-approve"
+                          : "Preview Journey"}
+                      </Text>
+                      {canFinish && <Feather name="play" size={18} color="#fff" />}
+                    </>
+                  )}
+                </TouchableOpacity>
+              </>
             )}
           </View>
         </>
@@ -1569,6 +1553,26 @@ const styles = StyleSheet.create({
   memoryInfoSaveBtnText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
+  },
+
+  // Re-preview required banner (Waiting mode edit)
+  repreviewBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(255,159,28,0.07)",
+    borderWidth: 1,
+    borderColor: "rgba(255,159,28,0.22)",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  repreviewBannerText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,159,28,0.85)",
+    lineHeight: 17,
   },
 
   // Auto-draft save indicator

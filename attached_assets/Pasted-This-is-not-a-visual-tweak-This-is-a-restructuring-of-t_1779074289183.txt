@@ -1,0 +1,207 @@
+This is not a visual tweak. This is a restructuring of the entire memory lifecycle architecture and emotional flow of Lumora. Right now the app technically has “states”, but behaviorally and emotionally all memories still behave almost the same. That is causing confusion, clutter, and inconsistent editing logic.
+
+I need you to redesign the memory lifecycle system itself — not just labels or icons.
+
+The current issue:
+
+* Draft memories
+* Published/waiting memories
+* Begun/locked memories
+
+all currently open almost identical screens and behave similarly. The app visually labels them differently, but the actual UX flow, editing behavior, CTA structure, and emotional meaning are not separated properly.
+
+This needs to become a true lifecycle system.
+
+The architecture should become:
+
+1. DRAFT
+    A memory still being built.
+    Private.
+    Unfinished.
+    Unlimited edits.
+    Unlimited preview.
+    No code generated yet.
+    No sharing yet.
+
+This should feel like:
+creative workspace / memory in progress.
+
+If creator exits midway, it auto-saves as draft.
+
+Tapping a Draft card should NOT open the same cluttered editing screen currently used everywhere. It should feel softer and unfinished.
+
+Draft actions should become things like:
+
+* Continue Building
+* Preview Journey
+* Release Memory
+
+NOT “Save Changes”.
+
+Most importantly:
+Draft should ONLY transition into the next state after:
+
+* preview is watched
+* creator approves
+* code is generated
+
+That is the true publish moment.
+
+Only then should it stop being Draft.
+
+⸻
+
+2. WAITING
+    Published but not yet experienced.
+
+This is the emotional “out in the world waiting for someone” state.
+
+Conditions:
+
+* code generated
+* preview approved
+* receiver has NOT started journey yet
+
+This should NOT still show “Draft”.
+
+This should become a completely separate emotional mode.
+
+This state still allows ONE final edit before someone begins the journey.
+
+But tapping the card should NOT instantly reopen raw editing.
+
+Instead:
+it should open a dedicated intermediate “memory released” screen.
+
+That screen should feel cinematic and emotionally intentional.
+
+It should show:
+
+* memory title
+* soundtrack indicator
+* stop count
+* generated code
+* status indicator
+* creation/update date
+* maybe subtle artwork/background
+
+And actions:
+
+* Preview Again
+* Copy Code
+* Share Memory
+* Make Final Changes
+
+“Make Final Changes” temporarily reopens editing mode.
+
+But after edits:
+creator MUST re-preview and re-approve before returning to Waiting state again.
+
+Changes should not silently save and exit anymore.
+
+Because:
+the already-published memory changed.
+
+This state should feel:
+anticipatory, delicate, already released into the world.
+
+⸻
+
+3. BEGUN
+    Someone has already started the journey.
+
+Conditions:
+
+* receiver has opened/started experience
+
+This state should become fully locked.
+
+No editing UI at all.
+No editable stop interface.
+No soundtrack editing.
+No map editing.
+
+The memory should now behave like:
+a preserved emotional archive.
+
+Tapping the card should open a revisiting/archive style experience instead:
+
+* replay journey
+* recap
+* scrapbook
+* revisit stops
+* emotional preservation features
+
+NOT editing.
+
+This should feel:
+“this memory already became part of someone’s life.”
+
+⸻
+
+IMPORTANT:
+The current “Save Changes” behavior is fundamentally wrong because it behaves identically across all states.
+
+That needs restructuring.
+
+Correct flow should become:
+
+DRAFT:
+Save Progress
+→ remains Draft
+
+Preview Journey
+→ immersive preview
+
+Approve + Generate Code
+→ transitions to Waiting
+
+WAITING:
+Make Final Changes
+→ temporary editing session
+
+After editing:
+→ mandatory re-preview
+→ mandatory re-approval
+→ returns to Waiting
+
+BEGUN:
+No editing path exists anymore.
+
+⸻
+
+UI / CARD RESTRUCTURING
+
+The current cards are also emotionally inconsistent.
+
+The lifecycle states should feel visually different and meaningful.
+
+Draft:
+unfinished / soft / private
+
+Waiting:
+released / anticipatory / glowing subtly
+
+Begun:
+preserved / archival / emotionally complete
+
+The current labels are incorrect because:
+published memories still show Draft.
+
+That logic must be fixed properly at the architecture level, not patched visually.
+
+⸻
+
+IMPORTANT:
+Do not implement this as superficial UI changes.
+
+This requires:
+
+* proper state modeling
+* proper lifecycle transitions
+* proper CTA restructuring
+* proper routing behavior
+* different entry experiences per state
+* different emotional tone per state
+
+Please deeply analyze the current memory architecture and redesign the lifecycle system holistically so the emotional flow of Lumora feels intentional, cinematic, and coherent.

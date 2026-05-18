@@ -332,7 +332,12 @@ function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName:
 export default function CreatorPreviewScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { tourId, tourCode } = useLocalSearchParams<{ tourId: string; tourCode: string }>();
+  const { tourId, tourCode, returnToWaiting, archiveMode } = useLocalSearchParams<{
+    tourId: string;
+    tourCode: string;
+    returnToWaiting?: string;
+    archiveMode?: string;
+  }>();
   const id = parseInt(tourId ?? "0", 10);
 
   const { data: tour, isLoading, isError } = useGetTour(id);
@@ -483,7 +488,7 @@ export default function CreatorPreviewScreen() {
       {
         onSuccess: () => {
           router.replace({
-            pathname: "/(tabs)/create/share",
+            pathname: "/(tabs)/create/waiting",
             params: { tourCode, tourId: String(id) },
           });
         },
@@ -532,26 +537,37 @@ export default function CreatorPreviewScreen() {
         </View>
 
         <View style={styles.completeCTAs}>
-          <TouchableOpacity
-            style={[styles.approveBtn, publishMutation.isPending && { opacity: 0.7 }]}
-            onPress={handleApprove}
-            disabled={publishMutation.isPending}
-            activeOpacity={0.85}
-          >
-            {publishMutation.isPending ? (
-              <ActivityIndicator color="#1A0508" size="small" />
-            ) : (
-              <>
-                <Feather name="send" size={18} color="#1A0508" />
-                <Text style={styles.approveBtnText}>Approve & Share</Text>
-              </>
-            )}
-          </TouchableOpacity>
+          {archiveMode === "true" ? (
+            <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
+              <Feather name="arrow-left" size={16} color="rgba(255,255,255,0.65)" />
+              <Text style={styles.editBtnText}>Back to Archive</Text>
+            </TouchableOpacity>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.approveBtn, publishMutation.isPending && { opacity: 0.7 }]}
+                onPress={handleApprove}
+                disabled={publishMutation.isPending}
+                activeOpacity={0.85}
+              >
+                {publishMutation.isPending ? (
+                  <ActivityIndicator color="#1A0508" size="small" />
+                ) : (
+                  <>
+                    <Feather name="send" size={18} color="#1A0508" />
+                    <Text style={styles.approveBtnText}>
+                      {returnToWaiting === "true" ? "Re-approve & Release" : "Approve & Release"}
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
 
-          <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
-            <Feather name="edit-2" size={16} color="rgba(255,255,255,0.65)" />
-            <Text style={styles.editBtnText}>Continue Editing</Text>
-          </TouchableOpacity>
+              <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
+                <Feather name="edit-2" size={16} color="rgba(255,255,255,0.65)" />
+                <Text style={styles.editBtnText}>Continue Editing</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </LinearGradient>
     );

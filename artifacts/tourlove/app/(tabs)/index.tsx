@@ -95,10 +95,20 @@ function CreatedCard({
   const lifecycleKey = item.isLocked ? "begun" : item.isPublished ? "waiting" : "draft";
   const lc = LIFECYCLE[lifecycleKey];
 
+  function handleCardPress() {
+    if (lifecycleKey === "waiting") {
+      router.push({ pathname: "/(tabs)/create/waiting", params: { tourId: item.id, tourCode: item.code } });
+    } else if (lifecycleKey === "begun") {
+      router.push({ pathname: "/(tabs)/create/archive", params: { tourId: item.id, tourCode: item.code } });
+    } else {
+      router.push({ pathname: "/(tabs)/create/waypoints", params: { tourId: item.id, tourCode: item.code, isEditMode: "true" } });
+    }
+  }
+
   return (
     <TouchableOpacity
       style={styles.createdCard}
-      onPress={() => router.push({ pathname: "/(tabs)/create/waypoints", params: { tourId: item.id, tourCode: item.code, isEditMode: "true" } })}
+      onPress={handleCardPress}
       activeOpacity={0.88}
     >
       <LinearGradient colors={grad as [string, string]} style={styles.createdCardGrad}>
