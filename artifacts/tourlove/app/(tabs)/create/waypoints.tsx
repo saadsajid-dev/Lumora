@@ -1,5 +1,4 @@
 import { Feather } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
@@ -7,7 +6,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Animated,
   Keyboard,
   Platform,
   StyleSheet,
@@ -20,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useGetTour,
   useDeleteWaypoint,
+  useUpdateWaypoint,
   getGetTourQueryKey,
 } from "@workspace/api-client-react";
 import type { Waypoint } from "@workspace/api-client-react";
@@ -46,7 +45,6 @@ type NominatimResult = {
 };
 
 const MAX_STOPS = 2;
-const STOP_COLORS = ["#E84855", "#FF9F1C"];
 
 function parsePlaceName(result: NominatimResult): { primary: string; secondary: string } {
   const parts = result.display_name.split(", ");
@@ -76,6 +74,7 @@ export default function WaypointsScreen() {
   });
 
   const deleteWaypoint = useDeleteWaypoint();
+  const updateWaypoint = useUpdateWaypoint();
 
   const [initialRegion, setInitialRegion] = useState<FlyToRegion | null>(null);
   const [flyTo, setFlyTo] = useState<FlyToRegion | null>(null);
@@ -97,19 +96,6 @@ export default function WaypointsScreen() {
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<TextInput>(null);
 
-  // Floating animation for the empty-state label
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, { toValue: -8, duration: 2600, useNativeDriver: true }),
-        Animated.timing(floatAnim, { toValue: 0,  duration: 2600, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [floatAnim]);
-
   useEffect(() => {
     if (Platform.OS === "web") return;
     (async () => {
@@ -121,8 +107,8 @@ export default function WaypointsScreen() {
       const region = {
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
-        latitudeDelta: 0.012,
-        longitudeDelta: 0.012,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
       };
       setInitialRegion(region);
       setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
@@ -178,7 +164,8 @@ export default function WaypointsScreen() {
   }
 
   function handlePinSearchedPlace() {
-    if (!searchedPlace || waypoints.length >= MAX_STOPS) return;
+    if (!searchedPlace) return;
+    if (waypoints.length >= MAX_STOPS) return;
     setPendingCoord({ latitude: searchedPlace.latitude, longitude: searchedPlace.longitude });
     setPendingTitle(searchedPlace.name);
     setPendingLocationRef(searchedPlace.locationRef);
@@ -190,12 +177,14 @@ export default function WaypointsScreen() {
     if (Platform.OS === "web") return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const loc = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
       const region = {
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
-        latitudeDelta: 0.012,
-        longitudeDelta: 0.012,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
       };
       setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
       setFlyTo({ ...region });
@@ -204,8 +193,8 @@ export default function WaypointsScreen() {
         setFlyTo({
           latitude: userLocation.latitude,
           longitude: userLocation.longitude,
-          latitudeDelta: 0.012,
-          longitudeDelta: 0.012,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
         });
       }
     }
@@ -230,6 +219,7 @@ export default function WaypointsScreen() {
     setPendingLocationRef("");
   }
 
+  // ─── Navigate to Moment Composer ──────────────────────────────────────────
   function handleGoToNewStop() {
     if (!pendingCoord) return;
     const params: Record<string, string> = {
@@ -263,13 +253,13 @@ export default function WaypointsScreen() {
 
   function handleWaypointPress(wp: Waypoint) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert(wp.title || "Unnamed stop", wp.locationRef || undefined, [
+    Alert.alert(wp.title, wp.locationRef || undefined, [
       { text: "Edit this stop", onPress: () => handleOpenEditStop(wp) },
       {
         text: "Remove stop",
         style: "destructive",
         onPress: () =>
-          Alert.alert("Remove moment?", `Remove "${wp.title || "this stop"}" from the journey?`, [
+          Alert.alert("Remove moment?", `Remove "${wp.title}" from the journey?`, [
             { text: "Cancel", style: "cancel" },
             {
               text: "Remove",
@@ -292,6 +282,7 @@ export default function WaypointsScreen() {
     ]);
   }
 
+  // ─── Navigate to Soundtrack ───────────────────────────────────────────────
   function handleGoToSoundtrack() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push({
@@ -307,11 +298,10 @@ export default function WaypointsScreen() {
 
   // ─── Derived ──────────────────────────────────────────────────────────────
   const waypoints = tour?.waypoints ?? [];
-  const namedWaypoints = waypoints.filter((wp) => !!wp.title);
-  const showBottomStrip = namedWaypoints.length > 0 && !pendingCoord;
+  const canContinue = waypoints.length >= 1 && !pendingCoord;
   const atLimit = waypoints.length >= MAX_STOPS;
 
-  const paddingBottom = Platform.OS === "web" ? 24 : insets.bottom + 8;
+  const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   return (
     <View style={styles.container}>
@@ -333,63 +323,50 @@ export default function WaypointsScreen() {
             />
           </View>
 
-          {/* ── Unified dark glass header ── */}
-          <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-            {/* Title row: back orb + memory name */}
-            <View style={styles.headerTitleRow}>
+          {/* ── Floating top overlay: back + search ── */}
+          <View style={[styles.topOverlay, { top: insets.top + 10 }]}>
+            {/* Search row: back + input */}
+            <View style={styles.searchRow}>
               <TouchableOpacity
-                style={styles.backBtn}
+                style={styles.backOrb}
                 onPress={() => router.back()}
                 activeOpacity={0.8}
               >
-                <Feather name="arrow-left" size={16} color="rgba(255,255,255,0.7)" />
+                <Feather name="arrow-left" size={17} color="rgba(255,255,255,0.7)" />
               </TouchableOpacity>
-              <Text style={styles.headerTitle} numberOfLines={1}>
-                {tour?.title ?? ""}
-              </Text>
+
+              <View style={styles.searchCard}>
+                <Feather
+                  name="search"
+                  size={15}
+                  color={searchQuery ? "#E84855" : "rgba(255,255,255,0.3)"}
+                />
+                <TextInput
+                  ref={searchInputRef}
+                  style={styles.searchInput}
+                  placeholder="Search places…"
+                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  value={searchQuery}
+                  onChangeText={handleSearchChange}
+                  returnKeyType="search"
+                  onSubmitEditing={() => fetchSearchResults(searchQuery)}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                />
+                {isSearching ? (
+                  <ActivityIndicator size="small" color="#E84855" />
+                ) : searchQuery.length > 0 ? (
+                  <TouchableOpacity
+                    onPress={clearSearch}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Feather name="x-circle" size={15} color="rgba(255,255,255,0.3)" />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
             </View>
 
-            {/* Status line */}
-            {tour && (
-              <Text style={styles.headerStatus}>
-                {waypoints.length === 0
-                  ? "DRAFT"
-                  : `DRAFT · ${waypoints.length} MOMENT${waypoints.length === 1 ? "" : "S"} PLACED`}
-              </Text>
-            )}
-
-            {/* Search bar */}
-            <View style={styles.searchBar}>
-              <Feather
-                name="search"
-                size={14}
-                color={searchQuery ? "#E84855" : "rgba(255,255,255,0.3)"}
-              />
-              <TextInput
-                ref={searchInputRef}
-                style={styles.searchInput}
-                placeholder="Search places, landmarks…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
-                value={searchQuery}
-                onChangeText={handleSearchChange}
-                returnKeyType="search"
-                onSubmitEditing={() => fetchSearchResults(searchQuery)}
-                autoCorrect={false}
-                autoCapitalize="none"
-              />
-              {isSearching ? (
-                <ActivityIndicator size="small" color="#E84855" />
-              ) : searchQuery.length > 0 ? (
-                <TouchableOpacity
-                  onPress={clearSearch}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                >
-                  <Feather name="x" size={14} color="rgba(255,255,255,0.3)" />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            {/* Search results dropdown */}
+            {/* Search results */}
             {searchResults.length > 0 && (
               <View style={styles.resultsCard}>
                 {searchResults.map((result, idx) => {
@@ -405,7 +382,7 @@ export default function WaypointsScreen() {
                       activeOpacity={0.7}
                     >
                       <View style={styles.resultIcon}>
-                        <Feather name="map-pin" size={10} color="#E84855" />
+                        <Feather name="map-pin" size={11} color="#E84855" />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.resultPrimary} numberOfLines={1}>{primary}</Text>
@@ -422,7 +399,7 @@ export default function WaypointsScreen() {
             {/* Selected place banner */}
             {searchedPlace && !pendingCoord && (
               <View style={styles.selectedBanner}>
-                <Feather name="map-pin" size={12} color="#E84855" />
+                <Feather name="map-pin" size={13} color="#E84855" />
                 <Text style={styles.selectedName} numberOfLines={1}>
                   {searchedPlace.name}
                 </Text>
@@ -433,49 +410,29 @@ export default function WaypointsScreen() {
                   disabled={atLimit}
                 >
                   <Text style={styles.pinHereText}>
-                    {atLimit ? "Limit reached" : "Pin here"}
+                    {atLimit ? "Limit reached" : "Pin Here"}
                   </Text>
-                  {!atLimit && <Feather name="arrow-right" size={11} color="#fff" />}
+                  {!atLimit && <Feather name="arrow-right" size={12} color="#fff" />}
                 </TouchableOpacity>
               </View>
             )}
           </View>
 
-          {/* Header → map gradient fade */}
-          <LinearGradient
-            colors={["rgba(6,1,3,0.0)", "transparent"]}
-            style={styles.headerFade}
-            pointerEvents="none"
-          />
-
-          {/* ── Empty-state floating animated label ── */}
-          {waypoints.length === 0 && !pendingCoord && !searchedPlace && (
-            <Animated.View
-              style={[
-                styles.emptyFloatLabel,
-                { transform: [{ translateY: floatAnim }] },
-              ]}
-              pointerEvents="none"
-            >
-              <Text style={styles.emptyLine1}>DROP A PIN</Text>
-              <Text style={styles.emptyLine2}>let's create this journey together</Text>
-            </Animated.View>
-          )}
-
-          {/* ── Locate-me orb (right side, mid-map) ── */}
+          {/* ── Locate-me orb (bottom right of map) ── */}
           {Platform.OS !== "web" && (
             <TouchableOpacity
-              style={styles.locateOrb}
+              style={[styles.locateOrb, { bottom: paddingBottom + 80 }]}
               onPress={handleLocateMe}
               activeOpacity={0.85}
             >
-              <Feather name="navigation" size={16} color="#E84855" />
+              <Feather name="navigation" size={18} color="#E84855" />
             </TouchableOpacity>
           )}
 
-          {/* ── Ghost compose CTA (pin placed, not yet composed) ── */}
-          {pendingCoord && (
-            <View style={[styles.bottomArea, { paddingBottom }]}>
+          {/* ── Floating bottom CTA ── */}
+          <View style={[styles.ctaContainer, { paddingBottom }]}>
+            {pendingCoord ? (
+              /* Ghost note CTA — compose this pin */
               <View style={styles.ghostCtaRow}>
                 <TouchableOpacity
                   style={styles.ghostComposeCta}
@@ -484,70 +441,54 @@ export default function WaypointsScreen() {
                 >
                   <View style={styles.ghostCtaDot} />
                   <Text style={styles.ghostComposeText}>
-                    {pendingTitle || "Leave something here"}
+                    {pendingTitle ? pendingTitle : "Leave something here"}
                   </Text>
-                  <Feather name="arrow-right" size={13} color="#E84855" />
+                  <Feather name="arrow-right" size={14} color="#E84855" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.ghostDismissBtn}
                   onPress={clearPendingCoord}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Feather name="x" size={14} color="rgba(255,255,255,0.3)" />
+                  <Feather name="x" size={15} color="rgba(255,255,255,0.35)" />
                 </TouchableOpacity>
               </View>
-            </View>
-          )}
-
-          {/* ── Bottom glass memory strip ── */}
-          {showBottomStrip && (
-            <View style={[styles.bottomArea, { paddingBottom }]}>
-              <View style={styles.bottomStrip}>
-                {/* Stop indicators + names */}
-                <View style={styles.stopRow}>
-                  {waypoints.map((wp, i) => {
-                    if (!wp.title) return null;
-                    const color = STOP_COLORS[i] ?? "#E84855";
-                    const isLast = i === namedWaypoints.length - 1;
-                    return (
-                      <React.Fragment key={wp.id}>
-                        <TouchableOpacity
-                          style={styles.stopItem}
-                          onPress={() => handleOpenEditStop(wp)}
-                          activeOpacity={0.7}
-                        >
-                          <View style={[styles.stopDot, { backgroundColor: color }]}>
-                            <Text style={styles.stopDotNum}>{i + 1}</Text>
-                          </View>
-                          <Text style={styles.stopName} numberOfLines={1}>
-                            {wp.title}
-                          </Text>
-                        </TouchableOpacity>
-                        {!isLast && namedWaypoints.length > 1 && (
-                          <Text style={styles.stopSep}>·</Text>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </View>
-
-                {/* Atmosphere CTA */}
-                <TouchableOpacity
-                  style={styles.atmosphereCta}
-                  onPress={handleGoToSoundtrack}
-                  activeOpacity={0.85}
+            ) : (
+              /* Main CTA — progress to soundtrack */
+              <TouchableOpacity
+                style={[
+                  styles.mainCta,
+                  {
+                    backgroundColor: canContinue
+                      ? "rgba(10,2,5,0.92)"
+                      : "rgba(10,2,5,0.55)",
+                    borderColor: canContinue
+                      ? "rgba(232,72,85,0.35)"
+                      : "rgba(255,255,255,0.08)",
+                  },
+                ]}
+                onPress={canContinue ? handleGoToSoundtrack : undefined}
+                disabled={!canContinue}
+                activeOpacity={0.9}
+              >
+                <Text
+                  style={[
+                    styles.mainCtaText,
+                    { color: canContinue ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.3)" },
+                  ]}
                 >
-                  <LinearGradient
-                    colors={["rgba(232,72,85,0.08)", "rgba(232,72,85,0.04)"]}
-                    style={styles.atmosphereCtaInner}
-                  >
-                    <Text style={styles.atmosphereCtaText}>Shape the Atmosphere</Text>
-                    <Feather name="arrow-right" size={13} color="rgba(232,72,85,0.8)" />
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
-            </View>
-          )}
+                  {canContinue
+                    ? "Shape the Atmosphere"
+                    : waypoints.length === 0
+                    ? "Place a moment first"
+                    : "Composing…"}
+                </Text>
+                {canContinue && (
+                  <Feather name="arrow-right" size={15} color="rgba(232,72,85,0.9)" />
+                )}
+              </TouchableOpacity>
+            )}
+          </View>
         </>
       )}
     </View>
@@ -555,108 +496,89 @@ export default function WaypointsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#06010a" },
+  container: { flex: 1, backgroundColor: "#0A0205" },
   loading: { flex: 1, alignItems: "center", justifyContent: "center" },
 
-  // ── Unified dark glass header ──────────────────────────────────────────────
-  header: {
+  // Top overlay
+  topOverlay: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 30,
-    backgroundColor: "rgba(6,1,3,0.92)",
-    paddingHorizontal: 14,
-    paddingBottom: 12,
+    left: 12,
+    right: 12,
+    zIndex: 20,
     gap: 7,
   },
-  headerTitleRow: {
+  searchRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
   },
-  backBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "rgba(255,255,255,0.09)",
+  backOrb: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(10,2,5,0.85)",
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.1)",
     flexShrink: 0,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
-  headerTitle: {
+  searchCard: {
     flex: 1,
-    fontSize: 20,
-    fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.92)",
-    letterSpacing: -0.4,
-  },
-  headerStatus: {
-    paddingLeft: 46,
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    color: "#E84855",
-    letterSpacing: 1.6,
-  },
-
-  // Search bar — inside the header glass
-  searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: "rgba(10,2,5,0.88)",
     borderRadius: 22,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    gap: 10,
+    gap: 9,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.1)",
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   searchInput: {
     flex: 1,
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.88)",
+    color: "rgba(255,255,255,0.9)",
     paddingVertical: 0,
-  },
-
-  // Header → map fade
-  headerFade: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    height: 28,
-    zIndex: 29,
-    top: 0, // will be offset by the header height dynamically, but as a subtle blend
   },
 
   // Search results
   resultsCard: {
-    backgroundColor: "rgba(6,1,3,0.98)",
-    borderRadius: 14,
+    backgroundColor: "rgba(10,2,5,0.96)",
+    borderRadius: 16,
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.08)",
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    borderColor: "rgba(255,255,255,0.09)",
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
   resultRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 13,
-    paddingVertical: 10,
+    paddingVertical: 11,
     gap: 10,
   },
   resultRowBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.06)",
+    borderBottomColor: "rgba(255,255,255,0.07)",
   },
   resultIcon: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    backgroundColor: "rgba(232,72,85,0.1)",
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "rgba(232,72,85,0.12)",
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
@@ -664,12 +586,12 @@ const styles = StyleSheet.create({
   resultPrimary: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.88)",
+    color: "rgba(255,255,255,0.9)",
   },
   resultSecondary: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.38)",
+    color: "rgba(255,255,255,0.4)",
     marginTop: 1,
   },
 
@@ -677,220 +599,123 @@ const styles = StyleSheet.create({
   selectedBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    backgroundColor: "rgba(10,2,5,0.88)",
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
     gap: 9,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(232,72,85,0.18)",
+    borderColor: "rgba(232,72,85,0.2)",
   },
   selectedName: {
     flex: 1,
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-    color: "rgba(255,255,255,0.82)",
+    color: "rgba(255,255,255,0.88)",
   },
   pinHereBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 5,
     backgroundColor: "#E84855",
-    borderRadius: 8,
+    borderRadius: 10,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 7,
   },
   pinHereText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
-  // ── Empty-state floating label ─────────────────────────────────────────────
-  emptyFloatLabel: {
-    position: "absolute",
-    top: "44%",
-    alignSelf: "center",
-    zIndex: 20,
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(6,1,3,0.84)",
-    borderRadius: 20,
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,159,28,0.28)",
-    shadowColor: "#000",
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
-  },
-  emptyLine1: {
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.38)",
-    letterSpacing: 3,
-  },
-  emptyLine2: {
-    fontSize: 22,
-    fontFamily: "Caveat_400Regular",
-    color: "#FF9F1C",
-    lineHeight: 28,
-  },
-
-  // ── Locate-me orb ─────────────────────────────────────────────────────────
+  // Locate-me orb
   locateOrb: {
     position: "absolute",
     right: 14,
-    bottom: 200,
-    zIndex: 20,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "rgba(6,1,3,0.9)",
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "rgba(10,2,5,0.88)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(232,72,85,0.3)",
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
+    zIndex: 10,
   },
 
-  // ── Bottom area wrapper ────────────────────────────────────────────────────
-  bottomArea: {
+  // Floating CTA (bottom)
+  ctaContainer: {
     position: "absolute",
     bottom: 0,
-    left: 14,
-    right: 14,
-    zIndex: 25,
+    left: 16,
+    right: 16,
+    zIndex: 20,
   },
-
-  // Ghost compose CTA
   ghostCtaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 10,
   },
   ghostComposeCta: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "rgba(6,1,3,0.94)",
-    borderRadius: 20,
-    paddingHorizontal: 16,
+    backgroundColor: "rgba(10,2,5,0.9)",
+    borderRadius: 22,
+    paddingHorizontal: 18,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: "rgba(232,72,85,0.35)",
-    shadowColor: "#E84855",
-    shadowOpacity: 0.15,
+    borderColor: "rgba(232,72,85,0.4)",
+    shadowOpacity: 0.2,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
+    shadowColor: "#E84855",
     elevation: 5,
   },
   ghostCtaDot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
     backgroundColor: "#E84855",
-    shadowColor: "#E84855",
-    shadowOpacity: 0.9,
-    shadowRadius: 5,
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
+    shadowColor: "#E84855",
   },
   ghostComposeText: {
     flex: 1,
     fontSize: 14,
     fontFamily: "Inter_500Medium",
-    color: "rgba(255,255,255,0.82)",
+    color: "rgba(255,255,255,0.88)",
   },
   ghostDismissBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "rgba(6,1,3,0.9)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(10,2,5,0.85)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderColor: "rgba(255,255,255,0.1)",
   },
-
-  // ── Bottom glass memory strip ──────────────────────────────────────────────
-  bottomStrip: {
-    backgroundColor: "rgba(6,1,3,0.9)",
-    borderRadius: 20,
+  mainCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    borderRadius: 22,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
-
-  stopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 13,
-    paddingBottom: 11,
-    gap: 8,
-    flexWrap: "nowrap",
-  },
-  stopItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  stopDot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 3,
-  },
-  stopDotNum: {
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
-    lineHeight: 14,
-  },
-  stopName: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    color: "rgba(255,255,255,0.78)",
-    flexShrink: 1,
-  },
-  stopSep: {
-    fontSize: 13,
-    color: "rgba(255,255,255,0.22)",
-    fontFamily: "Inter_400Regular",
-    flexShrink: 0,
-  },
-
-  atmosphereCta: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255,255,255,0.07)",
-  },
-  atmosphereCtaInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  atmosphereCtaText: {
-    fontSize: 14,
+  mainCtaText: {
+    fontSize: 15,
     fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.8)",
-    letterSpacing: -0.1,
+    letterSpacing: -0.2,
   },
 });
