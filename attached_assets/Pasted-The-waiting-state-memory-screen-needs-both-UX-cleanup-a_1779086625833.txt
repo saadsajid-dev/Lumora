@@ -1,0 +1,104 @@
+The waiting-state memory screen needs both UX cleanup and state-awareness improvements.
+
+Current problems:
+- There are multiple actions doing essentially the same thing:
+  - code display with copy label
+  - share memory button
+  - another copy code button
+- This creates redundancy and weakens the premium cinematic feel.
+
+The screen should feel intentional and emotionally guided, not utility-heavy.
+
+Refine the waiting-state action hierarchy.
+
+Suggested structure:
+1. Large elegant memory code display
+   - tappable to copy automatically
+   - subtle “copied” feedback animation
+   - no separate duplicate copy button
+
+2. Primary CTA:
+   “Share Journey”
+   - opens native share sheet
+   - includes code automatically
+   - this becomes the emotional main action
+
+3. Secondary CTA:
+   “Preview Journey”
+   - lets creator experience the journey again
+
+4. Conditional editing action:
+   ONLY show editing action if edit is still available.
+
+Current bug/problem:
+Even after the single allowed edit has already been used,
+the UI still shows:
+“Make final changes”
+
+But clicking it opens an interface that immediately says edits are exhausted.
+
+That flow feels broken and misleading.
+
+Correct behavior:
+- If edit is available:
+  show:
+  “Make final changes”
+
+- If edit limit has been exhausted:
+  completely remove the editing CTA
+  and replace it with a passive status label instead.
+
+Examples:
+- “Final revision already used”
+- “Edit limit reached”
+- “This memory is now waiting to be discovered”
+- “No more revisions remain”
+
+Also:
+there is already a subtle informational note about the single-edit rule:
+“You’ll preview and re-approve before it goes live.”
+
+Currently this note incorrectly remains visible even after the edit limit has already been exhausted.
+
+That note should also become state-aware.
+
+Correct behavior:
+- If final edit is still available:
+  show the existing informational note about preview/re-approval.
+
+- If final edit has already been used:
+  replace that note with:
+  a subtle exhausted-state message instead.
+
+The screen should visually acknowledge lifecycle progression properly instead of continuing to reference actions that are no longer possible.
+
+Coral guide issue:
+The coral guide on this waiting-memory screen is currently incorrect.
+It still shows onboarding/naming-page guidance about “naming your adventure.”
+
+That guidance belongs ONLY to the initial creation screen.
+
+The waiting-state guide should instead explain:
+- how to share the journey
+- that the code unlocks the memory
+- that preview is available
+- whether the final edit is still available or exhausted
+
+The tone should remain poetic and cinematic,
+but contextually accurate to this screen.
+
+Example direction:
+“This journey is now waiting for someone to arrive.
+Share the code to let them begin.
+You may preview it anytime before it is discovered.
+Once your final revision is used, the memory becomes fixed.”
+
+Most important principle:
+Coral guidance should always describe:
+- the current screen
+- the current state
+- the current available actions
+
+Never future steps.
+Never unrelated onboarding text.
+Never reused generic guidance.

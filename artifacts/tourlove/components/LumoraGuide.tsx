@@ -45,13 +45,15 @@ const GUIDE_POSITIONS: Record<string, GuidePosition> = {
   waypoints:    "top-right",
   "edit-entry": "top-right",
   choose:       "top-right",
-  preview:      "hidden",
-  "preview-camera": "hidden",
-  share:        "bottom-right",
-  receive:      "bottom-right",
-  navigate:     "hidden",
-  reopen:       "bottom-right",
-  default:      "bottom-right",
+  preview:             "hidden",
+  "preview-camera":   "hidden",
+  waiting:             "hidden",
+  "waiting-exhausted": "hidden",
+  share:               "bottom-right",
+  receive:             "bottom-right",
+  navigate:            "hidden",
+  reopen:              "bottom-right",
+  default:             "bottom-right",
 };
 
 // ─── Guide content per screen ─────────────────────────────────────────────────
@@ -87,6 +89,16 @@ const GUIDE: Record<string, GuideEntry> = {
     headline: "The camera experience",
     body: "This is what receivers see in Camera mode — the directional compass overlaid on the real world.\n\nPoint the camera toward the next stop and follow the arrow. The memory unlocks the same way: arrive, tap 'I'm Here', and it opens.\n\nSwitch back to Map for the full overhead view.",
     note: "AR compass works best outdoors with open sky.",
+  },
+  waiting: {
+    headline: "Waiting to be discovered",
+    body: "This journey is out in the world, ready for someone to arrive.\n\nShare the code to let them begin — the six letters unlock everything you left at each stop.\n\nYou can preview the journey at any time before it's discovered. One final edit is still available if you need to change something.",
+    note: "The code never expires. They can begin whenever they're ready.",
+  },
+  "waiting-exhausted": {
+    headline: "This memory is fixed",
+    body: "This journey is out in the world, and your final revision has been used.\n\nYou can still preview it anytime and share the code whenever you're ready.\n\nThe memory is now exactly as it will be discovered.",
+    note: "Share the code whenever the moment feels right.",
   },
   share: {
     headline: "Your journey is live",
@@ -124,6 +136,7 @@ function getGuideKey(pathname: string): string {
     ["waypoints",   "waypoints"],
     ["edit-entry",  "edit-entry"],
     ["choose",      "choose"],
+    ["waiting",     "waiting"],
     ["share",       "share"],
     ["preview",     "preview"],
     ["navigate",    "navigate"],
