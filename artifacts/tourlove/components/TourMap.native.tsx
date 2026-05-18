@@ -33,16 +33,7 @@ function stopColor(index: number): string {
 function GlowMarker({ number, color, label }: { number: number; color: string; label?: string }) {
   return (
     <View style={markerStyles.root}>
-      {/* Outer glow ring */}
-      <View
-        style={[
-          markerStyles.outerGlow,
-          { backgroundColor: color.replace(/[\d.]+\)$/, "0.18)").replace(/^#/, "rgba(").replace(/(..)(..)(..)$/, (_, r, g, b) => `${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},0.18)`) },
-        ]}
-      />
-      {/* Middle ring */}
-      <View style={[markerStyles.midRing, { borderColor: color }]} />
-      {/* Inner numbered circle */}
+      {/* Numbered circle */}
       <View style={[markerStyles.inner, { backgroundColor: color }]}>
         <Text style={markerStyles.num}>{number}</Text>
       </View>
@@ -62,9 +53,6 @@ function GlowMarker({ number, color, label }: { number: number; color: string; l
 function PendingMarker() {
   return (
     <View style={markerStyles.root}>
-      {/* Amber glow */}
-      <View style={[markerStyles.outerGlow, { backgroundColor: "rgba(255,159,28,0.22)" }]} />
-      <View style={[markerStyles.midRing, { borderColor: "rgba(255,159,28,0.7)" }]} />
       <View style={[markerStyles.inner, { backgroundColor: "#FF9F1C" }]}>
         <Feather name="plus" size={14} color="#fff" />
       </View>
@@ -193,24 +181,6 @@ const markerStyles = StyleSheet.create({
   root: {
     alignItems: "center",
     paddingBottom: 6,
-  },
-  outerGlow: {
-    position: "absolute",
-    top: -7,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: "rgba(232,72,85,0.18)",
-  },
-  midRing: {
-    position: "absolute",
-    top: -3,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: "rgba(232,72,85,0.35)",
-    backgroundColor: "transparent",
   },
   inner: {
     width: 32,
