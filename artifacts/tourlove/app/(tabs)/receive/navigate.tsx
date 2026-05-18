@@ -348,16 +348,18 @@ function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] 
 
   if (blocks.length === 1) {
     return (
-      <Image
-        source={{ uri: urls[0] }}
-        style={[styles.carouselImage, { width: SCREEN_WIDTH }]}
-        resizeMode="cover"
-      />
+      <View style={styles.carouselWrap}>
+        <Image
+          source={{ uri: urls[0] }}
+          style={[styles.carouselImage, { width: SCREEN_WIDTH - 32 }]}
+          resizeMode="cover"
+        />
+      </View>
     );
   }
 
   return (
-    <View>
+    <View style={styles.carouselWrap}>
       <FlatList
         data={urls}
         horizontal
@@ -367,12 +369,12 @@ function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] 
         renderItem={({ item }) => (
           <Image
             source={{ uri: item }}
-            style={[styles.carouselImage, { width: SCREEN_WIDTH }]}
+            style={[styles.carouselImage, { width: SCREEN_WIDTH - 32 }]}
             resizeMode="cover"
           />
         )}
         onMomentumScrollEnd={(e) => {
-          setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH));
+          setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - 32)));
         }}
       />
       <View style={styles.carouselDots}>
@@ -398,13 +400,13 @@ function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName:
       <View style={styles.textStackInner}>
         {blocks.map((block, i) => (
           <View key={block.id}>
-            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: "rgba(255,255,255,0.08)" }]} />}
-            <Text style={[styles.textContent, { color: "rgba(255,255,255,0.92)" }]}>
+            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: "rgba(232,72,85,0.14)" }]} />}
+            <Text style={styles.textContent}>
               {block.text || "…"}
             </Text>
           </View>
         ))}
-        <Text style={[styles.textFrom, { color: "rgba(255,255,255,0.38)" }]}>— {creatorName}</Text>
+        <Text style={styles.textFrom}>— {creatorName}</Text>
       </View>
     </View>
   );
@@ -1161,32 +1163,63 @@ const styles = StyleSheet.create({
   },
   nextStopText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
-  // Text stack
+  // Text stack — premium glass memory card
   textStack: {
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    position: "relative",
+    marginHorizontal: 16,
+    marginVertical: 8,
+    backgroundColor: "rgba(232,72,85,0.04)",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.22)",
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 24,
+    shadowColor: "#E84855",
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   textQuoteMark: {
-    fontSize: 72,
+    fontSize: 68,
     color: "#E84855",
-    opacity: 0.2,
+    opacity: 0.35,
     fontFamily: "Inter_700Bold",
-    lineHeight: 72,
-    marginBottom: -20,
+    lineHeight: 68,
+    marginBottom: -18,
     marginLeft: -4,
   },
-  textStackInner: { gap: 12 },
+  textStackInner: { gap: 14 },
   textSeparator: { height: 1, marginVertical: 4 },
   textContent: {
     fontSize: 19,
     fontFamily: "Inter_400Regular",
-    lineHeight: 30,
+    lineHeight: 31,
     letterSpacing: 0.2,
+    color: "rgba(255,255,255,0.92)",
   },
-  textFrom: { fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 8, opacity: 0.6 },
+  textFrom: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    marginTop: 10,
+    color: "rgba(255,255,255,0.35)",
+  },
 
-  // Image carousel
+  // Image carousel — glass memory card
+  carouselWrap: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255,159,28,0.25)",
+    backgroundColor: "rgba(255,159,28,0.04)",
+    shadowColor: "#FF9F1C",
+    shadowOpacity: 0.12,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   carouselImage: { height: 300 },
   carouselDots: {
     flexDirection: "row",
@@ -1194,8 +1227,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     paddingVertical: 10,
+    backgroundColor: "rgba(0,0,0,0.45)",
   },
-  carouselDot: { height: 6, borderRadius: 3, backgroundColor: "#E84855" },
+  carouselDot: { height: 6, borderRadius: 3, backgroundColor: "#FF9F1C" },
 
   // Audio player
   audioCard: {
@@ -1279,14 +1313,21 @@ const styles = StyleSheet.create({
   skipLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "rgba(232,72,85,0.65)" },
   audioError: { fontSize: 13, color: "#E84855", textAlign: "center" },
 
-  // Video
+  // Video — glass memory card
   videoWrap: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginVertical: 8,
     height: 220,
-    borderRadius: 18,
+    borderRadius: 22,
     overflow: "hidden",
     backgroundColor: "#000",
+    borderWidth: 1,
+    borderColor: "rgba(150,100,200,0.28)",
+    shadowColor: "rgba(150,100,200,0.6)",
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   videoInner: { width: "100%", height: "100%" },
 

@@ -28,7 +28,6 @@ import MiniMap from "@/components/MiniMap";
 import { SoundtrackPill } from "@/components/SoundtrackPill";
 import { InlineGuideButton } from "@/components/LumoraGuide";
 import { useSoundtrack } from "@/context/SoundtrackContext";
-import { useColors } from "@/hooks/useColors";
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -284,21 +283,26 @@ function VideoPlayer({ url }: { url: string }) {
 
 function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const cardWidth = SCREEN_WIDTH - 32;
 
   if (blocks.length === 1) {
-    return <Image source={{ uri: urls[0] }} style={[styles.carouselImage, { width: SCREEN_WIDTH }]} resizeMode="cover" />;
+    return (
+      <View style={styles.carouselWrap}>
+        <Image source={{ uri: urls[0] }} style={[styles.carouselImage, { width: cardWidth }]} resizeMode="cover" />
+      </View>
+    );
   }
 
   return (
-    <View>
+    <View style={styles.carouselWrap}>
       <FlatList
         data={urls}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         keyExtractor={(_, i) => String(i)}
-        renderItem={({ item }) => <Image source={{ uri: item }} style={[styles.carouselImage, { width: SCREEN_WIDTH }]} resizeMode="cover" />}
-        onMomentumScrollEnd={(e) => { setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH)); }}
+        renderItem={({ item }) => <Image source={{ uri: item }} style={[styles.carouselImage, { width: cardWidth }]} resizeMode="cover" />}
+        onMomentumScrollEnd={(e) => { setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / cardWidth)); }}
       />
       <View style={styles.carouselDots}>
         {urls.map((_, i) => <View key={i} style={[styles.carouselDot, { opacity: i === activeIdx ? 1 : 0.3, width: i === activeIdx ? 18 : 6 }]} />)}
@@ -310,18 +314,17 @@ function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] 
 // ─── Text stack ───────────────────────────────────────────────────────────────
 
 function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName: string }) {
-  const colors = useColors();
   return (
     <View style={styles.textStack}>
       <Text style={styles.textQuoteMark}>"</Text>
       <View style={styles.textStackInner}>
         {blocks.map((block, i) => (
           <View key={block.id}>
-            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: colors.border }]} />}
-            <Text style={[styles.textContent, { color: colors.foreground }]}>{block.text || "…"}</Text>
+            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: "rgba(255,255,255,0.08)" }]} />}
+            <Text style={[styles.textContent, { color: "rgba(255,255,255,0.92)" }]}>{block.text || "…"}</Text>
           </View>
         ))}
-        <Text style={[styles.textFrom, { color: colors.mutedForeground }]}>— {creatorName}</Text>
+        <Text style={[styles.textFrom, { color: "rgba(255,255,255,0.38)" }]}>— {creatorName}</Text>
       </View>
     </View>
   );
@@ -330,7 +333,6 @@ function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName:
 // ─── Main preview screen ──────────────────────────────────────────────────────
 
 export default function CreatorPreviewScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { tourId, tourCode, returnToWaiting, archiveMode } = useLocalSearchParams<{
     tourId: string;
@@ -416,20 +418,20 @@ export default function CreatorPreviewScreen() {
 
   if (isLoading) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} size="large" />
-        <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Loading your memory…</Text>
+      <View style={[styles.center, { backgroundColor: "#0A0205" }]}>
+        <ActivityIndicator color="#E84855" size="large" />
+        <Text style={[styles.loadingText, { color: "rgba(255,255,255,0.42)" }]}>Loading your memory…</Text>
       </View>
     );
   }
 
   if (isError || !tour) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Feather name="alert-circle" size={32} color={colors.mutedForeground} />
-        <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Could not load memory.</Text>
+      <View style={[styles.center, { backgroundColor: "#0A0205" }]}>
+        <Feather name="alert-circle" size={32} color="rgba(255,255,255,0.35)" />
+        <Text style={[styles.loadingText, { color: "rgba(255,255,255,0.42)" }]}>Could not load memory.</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={[styles.backLink, { color: colors.primary }]}>Go back</Text>
+          <Text style={[styles.backLink, { color: "#E84855" }]}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -579,7 +581,7 @@ export default function CreatorPreviewScreen() {
   // ── Main navigation screen ────────────────────────────────────────────────────
 
   return (
-    <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : colors.background }]}>
+    <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : "#0A0205" }]}>
 
       {/* Camera immersion — full overlay, handles both nav and memory phases */}
       {cameraActive && (
@@ -613,21 +615,20 @@ export default function CreatorPreviewScreen() {
           styles.header,
           {
             paddingTop: paddingTop + 10,
-            borderBottomColor: cameraActive ? "transparent" : colors.border,
-            backgroundColor: cameraActive ? "transparent" : colors.background,
+            borderBottomColor: cameraActive ? "transparent" : "rgba(255,255,255,0.07)",
+            backgroundColor: cameraActive ? "transparent" : "#0A0205",
           },
         ]}
       >
         <TouchableOpacity onPress={handleEdit} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Feather name="x" size={20} color={cameraActive ? "rgba(255,255,255,0.8)" : colors.mutedForeground} />
+          <Feather name="x" size={20} color="rgba(255,255,255,0.5)" />
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
           <View style={styles.headerTitleRow}>
-            <Text style={[styles.headerTitle, { color: cameraActive ? "#fff" : colors.foreground }]} numberOfLines={1}>
+            <Text style={[styles.headerTitle, { color: "#fff" }]} numberOfLines={1}>
               {tour.title}
             </Text>
-            {/* Subtle preview badge — inline, never overlaps */}
             <View style={styles.previewBadge}>
               <Text style={styles.previewBadgeText}>preview</Text>
             </View>
@@ -640,9 +641,9 @@ export default function CreatorPreviewScreen() {
                   styles.progressPill,
                   {
                     backgroundColor:
-                      i < waypointIndex ? colors.success
-                      : i === waypointIndex ? colors.primary
-                      : cameraActive ? "rgba(255,255,255,0.28)" : colors.border,
+                      i < waypointIndex ? "rgba(52,199,89,0.65)"
+                      : i === waypointIndex ? "#E84855"
+                      : "rgba(255,255,255,0.15)",
                     flex: i === waypointIndex ? 2 : 1,
                   },
                 ]}
@@ -660,15 +661,15 @@ export default function CreatorPreviewScreen() {
             style={[
               styles.viewToggle,
               {
-                backgroundColor: cameraActive ? "rgba(255,255,255,0.16)" : colors.secondary,
-                borderColor: cameraActive ? "rgba(255,255,255,0.22)" : colors.border,
+                backgroundColor: "rgba(255,255,255,0.08)",
+                borderColor: "rgba(255,255,255,0.14)",
               },
             ]}
             onPress={() => setIsCameraMode((v) => !v)}
             activeOpacity={0.75}
           >
-            <Feather name={isCameraMode ? "map" : "camera"} size={13} color={cameraActive ? "#fff" : colors.foreground} />
-            <Text style={[styles.viewToggleText, { color: cameraActive ? "#fff" : colors.foreground }]}>
+            <Feather name={isCameraMode ? "map" : "camera"} size={13} color="rgba(255,255,255,0.75)" />
+            <Text style={[styles.viewToggleText, { color: "rgba(255,255,255,0.75)" }]}>
               {isCameraMode ? "Map" : "Camera"}
             </Text>
           </TouchableOpacity>
@@ -678,7 +679,6 @@ export default function CreatorPreviewScreen() {
       {/* ── Navigation state — standard map view ── */}
       {navState === "navigating" && !isCameraMode && (
         <View style={styles.navBody}>
-          {/* MiniMap always shown in preview — centered on stop since no GPS needed */}
           <MiniMap
             currentPos={currentPos}
             target={waypointTarget}
@@ -686,27 +686,25 @@ export default function CreatorPreviewScreen() {
           />
 
           <View style={styles.destinationBlock}>
-            <Text style={[styles.headingLabel, { color: colors.mutedForeground }]}>HEADING TO</Text>
-            <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
+            <Text style={[styles.headingLabel, { color: "rgba(255,255,255,0.38)" }]}>HEADING TO</Text>
+            <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
               {currentWaypoint.title}
             </Text>
-            {/* Distance pill — only if we have real GPS */}
             {distance !== null && (
-              <View style={[styles.distancePill, { backgroundColor: colors.secondary }]}>
-                <Feather name="navigation" size={12} color={colors.primary} />
-                <Text style={[styles.distanceText, { color: colors.primary }]}>
+              <View style={[styles.distancePill, { backgroundColor: "rgba(232,72,85,0.1)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(232,72,85,0.25)" }]}>
+                <Feather name="navigation" size={12} color="#E84855" />
+                <Text style={[styles.distanceText, { color: "#E84855" }]}>
                   {distance < 1000 ? `${Math.round(distance)} m away` : `${(distance / 1000).toFixed(1)} km away`}
                 </Text>
               </View>
             )}
           </View>
 
-          {/* Compass — uses real GPS if available, simulated (bearing=0) otherwise */}
           <CompassArrow bearing={bearing} heading={heading} distance={distance} />
 
           {/* "I'm Here!" is ALWAYS enabled in preview — no proximity check */}
           <TouchableOpacity
-            style={[styles.arrivedBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+            style={[styles.arrivedBtn, { backgroundColor: "#E84855", shadowColor: "#E84855" }]}
             onPress={handleArrived}
             activeOpacity={0.85}
           >
@@ -714,7 +712,7 @@ export default function CreatorPreviewScreen() {
             <Text style={[styles.arrivedText, { color: "#fff" }]}>I'm Here!</Text>
           </TouchableOpacity>
 
-          <Text style={[styles.navCredit, { color: colors.mutedForeground, paddingBottom: paddingBottom + 4 }]}>
+          <Text style={[styles.navCredit, { color: "rgba(255,255,255,0.3)", paddingBottom: paddingBottom + 4 }]}>
             A memory crafted by {tour.creatorName}
           </Text>
         </View>
@@ -723,11 +721,11 @@ export default function CreatorPreviewScreen() {
       {/* ── Revealed state — standard scroll (suppressed when camera handles it) ── */}
       {navState === "revealed" && !cameraActive && (
         <>
-          <View style={[styles.revealHeader, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.revealMemoryNum, { color: colors.primary }]}>
+          <View style={[styles.revealHeader, { borderBottomColor: "rgba(255,255,255,0.07)" }]}>
+            <Text style={[styles.revealMemoryNum, { color: "#E84855" }]}>
               Memory {waypointIndex + 1} of {sortedWaypoints.length}
             </Text>
-            <Text style={[styles.revealTitle, { color: colors.foreground }]}>
+            <Text style={[styles.revealTitle, { color: "#fff" }]}>
               {currentWaypoint.title}
             </Text>
           </View>
@@ -754,9 +752,9 @@ export default function CreatorPreviewScreen() {
             </ScrollView>
           </Animated.View>
 
-          <View style={[styles.revealFooter, { paddingBottom, borderTopColor: colors.border }]}>
+          <View style={[styles.revealFooter, { paddingBottom, borderTopColor: "rgba(255,255,255,0.07)" }]}>
             <TouchableOpacity
-              style={[styles.nextStopBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+              style={[styles.nextStopBtn, { backgroundColor: "#E84855", shadowColor: "#E84855" }]}
               onPress={handleNext}
               activeOpacity={0.85}
             >
@@ -908,23 +906,52 @@ const styles = StyleSheet.create({
   },
   nextStopText: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
-  // Text stack
-  textStack: { paddingHorizontal: 20, paddingVertical: 20, position: "relative" },
+  // Text stack — premium glass memory card
+  textStack: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    backgroundColor: "rgba(232,72,85,0.04)",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.22)",
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 24,
+    shadowColor: "#E84855",
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   textQuoteMark: {
-    fontSize: 72,
+    fontSize: 68,
     color: "#E84855",
-    opacity: 0.2,
+    opacity: 0.35,
     fontFamily: "Inter_700Bold",
-    lineHeight: 72,
-    marginBottom: -20,
+    lineHeight: 68,
+    marginBottom: -18,
     marginLeft: -4,
   },
-  textStackInner: { gap: 12 },
+  textStackInner: { gap: 14 },
   textSeparator: { height: 1, marginVertical: 4 },
-  textContent: { fontSize: 19, fontFamily: "Inter_400Regular", lineHeight: 30, letterSpacing: 0.2 },
-  textFrom: { fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 8, opacity: 0.6 },
+  textContent: { fontSize: 19, fontFamily: "Inter_400Regular", lineHeight: 31, letterSpacing: 0.2, color: "rgba(255,255,255,0.92)" },
+  textFrom: { fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 10, color: "rgba(255,255,255,0.35)" },
 
-  // Image carousel
+  // Image carousel — glass memory card
+  carouselWrap: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255,159,28,0.25)",
+    backgroundColor: "rgba(255,159,28,0.04)",
+    shadowColor: "#FF9F1C",
+    shadowOpacity: 0.12,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   carouselImage: { height: 300 },
   carouselDots: {
     flexDirection: "row",
@@ -932,17 +959,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     paddingVertical: 10,
+    backgroundColor: "rgba(0,0,0,0.45)",
   },
-  carouselDot: { height: 6, borderRadius: 3, backgroundColor: "#E84855" },
+  carouselDot: { height: 6, borderRadius: 3, backgroundColor: "#FF9F1C" },
 
-  // Audio player
+  // Audio player — glass memory card
   audioCard: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginVertical: 8,
-    backgroundColor: "#FFF0EE",
-    borderRadius: 20,
+    backgroundColor: "rgba(232,72,85,0.05)",
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.2)",
     padding: 20,
     gap: 10,
+    shadowColor: "#E84855",
+    shadowOpacity: 0.10,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   waveformRow: { flexDirection: "row", alignItems: "center", gap: 2, height: 40 },
   waveBar: { flex: 1, borderRadius: 2, minWidth: 2 },
@@ -983,14 +1018,21 @@ const styles = StyleSheet.create({
   skipLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "rgba(232,72,85,0.65)" },
   audioError: { fontSize: 13, color: "#E84855", textAlign: "center" },
 
-  // Video
+  // Video — glass memory card
   videoWrap: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginVertical: 8,
     height: 220,
-    borderRadius: 18,
+    borderRadius: 22,
     overflow: "hidden",
     backgroundColor: "#000",
+    borderWidth: 1,
+    borderColor: "rgba(150,100,200,0.28)",
+    shadowColor: "rgba(150,100,200,0.6)",
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   videoInner: { width: "100%", height: "100%" },
 

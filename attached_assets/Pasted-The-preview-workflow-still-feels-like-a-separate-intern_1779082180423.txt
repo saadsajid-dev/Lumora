@@ -1,0 +1,145 @@
+The preview workflow still feels like a separate internal testing mode instead of a true cinematic replay of the receiver experience.
+
+At this point, preview should no longer feel like:
+“creator tools pretending to be the experience.”
+
+It should feel almost identical to the actual receiver journey.
+
+The creator should emotionally experience what the receiver will feel.
+
+Right now:
+- preview still visually diverges
+- layout inconsistencies exist
+- duplicated coral guide icon appears
+- preview lacks the same immersive emotional atmosphere as the receiver flow
+- some containers and navigation elements still feel utilitarian instead of cinematic
+
+I want the preview workflow to evolve into a near 1:1 recreation of the receiver experience.
+
+Important direction:
+
+1. Preview should visually mirror the receiver experience
+
+The preview flow should inherit:
+- the same dark atmospheric styling
+- same cinematic overlays
+- same layout hierarchy
+- same transitions
+- same glass treatment
+- same typography behaviour
+- same spacing
+- same navigation aesthetic
+- same camera/standard view parity
+
+The creator should feel:
+“This is exactly what they will experience.”
+
+The only differences should be:
+- no actual GPS validation
+- subtle preview indicators where necessary
+- creator-only controls if absolutely needed
+
+But visually and emotionally:
+preview and receiver experience should feel unified.
+
+2. Remove duplicated coral guide icon in preview
+
+Right now the coral guide icon appears in multiple places inside preview.
+
+It should only exist where it exists in the real receiver experience:
+inside the top UI system.
+
+Do not duplicate it elsewhere.
+
+The guide should feel embedded into the interface,
+not floating randomly over it.
+
+3. The receiver experience itself can now evolve further aesthetically
+
+The receiver flow already has stronger atmosphere now, but it still has some remnants of prototype-style utility UI.
+
+I want the memory/media containers to evolve into something more emotionally premium.
+
+Right now:
+- text blocks
+- image containers
+- audio blocks
+- video blocks
+
+still feel too flat and generic.
+
+I want them to visually resemble the premium memory cards from the landing page:
+- subtle coloured glass borders
+- atmospheric glow
+- cinematic transparency
+- soft layered depth
+- emotional accent lighting
+- elegant rounded edges
+- premium spacing
+
+The memory itself should feel precious.
+
+Not like content embedded inside cards.
+
+4. Navigation arrow section needs redesign
+
+The navigation arrow experience still feels visually disconnected from the new cinematic identity.
+
+Both preview mode and receiver experience should evolve here.
+
+The arrow container itself should become:
+- glass-like
+- atmospheric
+- emotionally lit
+- premium
+- layered
+- cinematic
+
+The directional UI should feel:
+alive,
+immersive,
+and emotionally guided.
+
+Not like a utility compass.
+
+The arrow itself can also evolve visually:
+- subtle glow
+- layered transparency
+- depth
+- motion softness
+- colour integration with memory state
+
+5. Apply everything consistently to BOTH standard and camera view
+
+This is critical.
+
+Every aesthetic improvement should apply consistently across:
+- standard view
+- camera view
+- preview mode
+- receiver mode
+
+No mode should feel visually unfinished compared to another.
+
+Camera mode especially should feel:
+premium,
+immersive,
+cinematic,
+and emotionally atmospheric.
+
+6. The overall goal
+
+The entire receiver + preview experience should now feel like:
+a cinematic emotional world,
+not screens layered over a camera/map system.
+
+The app should feel emotionally designed at every moment:
+- navigation
+- discovering
+- revealing memories
+- reading text
+- hearing voice notes
+- viewing photos
+- revisiting journeys
+
+Everything should feel intentional, immersive, and premium.

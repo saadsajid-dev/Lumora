@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, View, StyleSheet, Text } from "react-native";
-import { useColors } from "@/hooks/useColors";
+
+const CORAL = "#E84855";
 
 interface CompassArrowProps {
   bearing: number;
@@ -9,12 +10,14 @@ interface CompassArrowProps {
 }
 
 export function CompassArrow({ bearing, heading, distance }: CompassArrowProps) {
-  const colors = useColors();
   const rotationAnim = useRef(new Animated.Value(0)).current;
   const currentRotation = useRef(0);
+  const glowAnim = useRef(new Animated.Value(0.4)).current;
+  const ringAnim = useRef(new Animated.Value(0)).current;
 
   const relativeAngle = (bearing - heading + 360) % 360;
 
+  // Arrow rotation spring
   useEffect(() => {
     let delta = relativeAngle - currentRotation.current;
     if (delta > 180) delta -= 360;
@@ -30,33 +33,75 @@ export function CompassArrow({ bearing, heading, distance }: CompassArrowProps) 
     }).start();
   }, [relativeAngle]);
 
+  // Glow pulse
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, { toValue: 1, duration: 1600, useNativeDriver: true }),
+        Animated.timing(glowAnim, { toValue: 0.3, duration: 1600, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, []);
+
+  // Expanding ring
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ringAnim, { toValue: 1, duration: 2400, useNativeDriver: true }),
+        Animated.delay(600),
+        Animated.timing(ringAnim, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, []);
+
   const rotate = rotationAnim.interpolate({
     inputRange: [-720, 720],
     outputRange: ["-720deg", "720deg"],
   });
 
+  const ringScale = ringAnim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 2.1] });
+  const ringOpacity = ringAnim.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.7, 0.3, 0] });
+
   function formatDistance(d: number | null): string {
-    if (d === null) return "Locating...";
+    if (d === null) return "Locating…";
     if (d < 1000) return `${Math.round(d)} m`;
     return `${(d / 1000).toFixed(1)} km`;
   }
 
   return (
     <View style={styles.container}>
-      <View style={[styles.outerRing, { borderColor: colors.border }]}>
-        <View style={[styles.innerCircle, { backgroundColor: colors.muted }]}>
+      {/* Atmospheric glass ring */}
+      <View style={styles.outerRing}>
+        {/* Pulsing background ring */}
+        <Animated.View
+          style={[
+            styles.pulsingRing,
+            { opacity: ringOpacity, transform: [{ scale: ringScale }] },
+          ]}
+        />
+
+        {/* Glow blob */}
+        <Animated.View style={[styles.glowBlob, { opacity: glowAnim }]} />
+
+        {/* Inner glass disc */}
+        <View style={styles.innerDisc}>
+          {/* Arrow */}
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <View style={[styles.arrow, { borderBottomColor: colors.primary }]} />
-            <View style={[styles.arrowTail, { backgroundColor: colors.primary }]} />
+            <View style={styles.arrowWrap}>
+              <View style={styles.arrowHead} />
+              <View style={styles.arrowStem} />
+            </View>
           </Animated.View>
         </View>
       </View>
-      <Text style={[styles.distance, { color: colors.text }]}>
-        {formatDistance(distance)}
-      </Text>
-      <Text style={[styles.distanceLabel, { color: colors.mutedForeground }]}>
-        to next stop
-      </Text>
+
+      {/* Distance readout */}
+      <Text style={styles.distance}>{formatDistance(distance)}</Text>
+      <Text style={styles.distanceLabel}>to next stop</Text>
     </View>
   );
 }
@@ -64,48 +109,97 @@ export function CompassArrow({ bearing, heading, distance }: CompassArrowProps) 
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    gap: 12,
+    gap: 14,
   },
+
   outerRing: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    borderWidth: 2,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.35)",
+    backgroundColor: "rgba(232,72,85,0.05)",
     alignItems: "center",
     justifyContent: "center",
-    padding: 12,
+    shadowColor: CORAL,
+    shadowOpacity: 0.18,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 6,
   },
-  innerCircle: {
-    width: 176,
-    height: 176,
-    borderRadius: 88,
+
+  pulsingRing: {
+    position: "absolute",
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    borderWidth: 1.5,
+    borderColor: "rgba(232,72,85,0.65)",
+  },
+
+  glowBlob: {
+    position: "absolute",
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: "rgba(232,72,85,0.15)",
+  },
+
+  innerDisc: {
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: "rgba(15,5,10,0.72)",
+    borderWidth: 0.5,
+    borderColor: "rgba(255,255,255,0.10)",
     alignItems: "center",
     justifyContent: "center",
   },
-  arrow: {
+
+  arrowWrap: {
+    alignItems: "center",
+  },
+  arrowHead: {
     width: 0,
     height: 0,
-    borderLeftWidth: 22,
-    borderRightWidth: 22,
-    borderBottomWidth: 44,
+    borderLeftWidth: 18,
+    borderRightWidth: 18,
+    borderBottomWidth: 38,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    alignSelf: "center",
+    borderBottomColor: CORAL,
+    shadowColor: CORAL,
+    shadowOpacity: 0.75,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
   },
-  arrowTail: {
-    width: 14,
-    height: 30,
-    alignSelf: "center",
+  arrowStem: {
+    width: 10,
+    height: 24,
+    backgroundColor: CORAL,
     borderBottomLeftRadius: 4,
     borderBottomRightRadius: 4,
+    shadowColor: CORAL,
+    shadowOpacity: 0.55,
+    shadowRadius: 8,
+    elevation: 4,
   },
+
   distance: {
-    fontSize: 32,
+    fontSize: 34,
     fontFamily: "Inter_700Bold",
+    color: "#fff",
     letterSpacing: -0.5,
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   distanceLabel: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.42)",
+    letterSpacing: 0.3,
+    marginTop: -8,
   },
 });
