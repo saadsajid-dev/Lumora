@@ -5,7 +5,7 @@
  */
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
@@ -171,6 +171,7 @@ function CreatedCard({
 function ReceivedRow({
   item,
   onLongPress,
+  isSpotlit,
 }: {
   item: {
     id: number;
@@ -180,8 +181,18 @@ function ReceivedRow({
     receivedAt: string;
   };
   onLongPress: () => void;
+  isSpotlit?: boolean;
 }) {
   const pal = getSenderPalette(item.tour.creatorName);
+  const spotlightAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!isSpotlit) return;
+    Animated.sequence([
+      Animated.timing(spotlightAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(spotlightAnim, { toValue: 0, duration: 2200, useNativeDriver: true }),
+    ]).start();
+  }, [isSpotlit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <TouchableOpacity
@@ -196,6 +207,10 @@ function ReceivedRow({
       delayLongPress={420}
       activeOpacity={0.82}
     >
+      <Animated.View
+        style={[StyleSheet.absoluteFill, styles.spotlightGlow, { opacity: spotlightAnim }]}
+        pointerEvents="none"
+      />
       {/* Sender identity avatar — dark surface + accent glow ring + readable initials */}
       <View
         style={[
@@ -244,6 +259,7 @@ function ReceivedRow({
 function InProgressRow({
   item,
   onLongPress,
+  isSpotlit,
 }: {
   item: {
     id: number;
@@ -254,9 +270,11 @@ function InProgressRow({
     startedAt?: string | null;
   };
   onLongPress: () => void;
+  isSpotlit?: boolean;
 }) {
   const pal = getSenderPalette(item.tour.creatorName);
   const pulseAnim = useRef(new Animated.Value(0)).current;
+  const spotlightAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.loop(
@@ -266,6 +284,14 @@ function InProgressRow({
       ])
     ).start();
   }, []);
+
+  useEffect(() => {
+    if (!isSpotlit) return;
+    Animated.sequence([
+      Animated.timing(spotlightAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(spotlightAnim, { toValue: 0, duration: 2200, useNativeDriver: true }),
+    ]).start();
+  }, [isSpotlit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const borderOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.28, 0.62] });
   const glowOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.06, 0.16] });
@@ -291,6 +317,10 @@ function InProgressRow({
       >
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: pal.surface, borderRadius: 14, opacity: glowOpacity }]}
+          pointerEvents="none"
+        />
+        <Animated.View
+          style={[StyleSheet.absoluteFill, styles.spotlightGlow, { opacity: spotlightAnim }]}
           pointerEvents="none"
         />
 
@@ -327,6 +357,8 @@ type SheetState = {
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
+  const { spotlight } = useLocalSearchParams<{ spotlight?: string }>();
+  const spotlitId = spotlight ? Number(spotlight) : null;
 
   const { data: created, isLoading: loadingCreated, refetch: refetchCreated } = useGetLibraryCreated();
   const { data: received, isLoading: loadingReceived, refetch: refetchReceived } = useGetLibraryReceived();
@@ -535,6 +567,7 @@ export default function LibraryScreen() {
                       key={item.id}
                       item={item}
                       onLongPress={() => openReceivedSheet(item)}
+                      isSpotlit={item.id === spotlitId}
                     />
                   ))}
                 </>
@@ -554,6 +587,7 @@ export default function LibraryScreen() {
                       key={item.id}
                       item={item}
                       onLongPress={() => openReceivedSheet(item)}
+                      isSpotlit={item.id === spotlitId}
                     />
                   ))}
                 </>
@@ -573,6 +607,7 @@ export default function LibraryScreen() {
                       key={item.id}
                       item={item}
                       onLongPress={() => openReceivedSheet(item)}
+                      isSpotlit={item.id === spotlitId}
                     />
                   ))}
                 </>
@@ -846,6 +881,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     letterSpacing: 0.6,
     textTransform: "uppercase",
+  },
+
+  // Spotlight glow — coral flash that fades when navigating from receive screen
+  spotlightGlow: {
+    borderRadius: 14,
+    backgroundColor: "rgba(232,72,85,0.22)",
   },
 
   // In-progress row

@@ -19,7 +19,11 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGetTourByCode, getGetTourByCodeQueryKey } from "@workspace/api-client-react";
+import {
+  useGetTourByCode,
+  useGetLibraryReceived,
+  getGetTourByCodeQueryKey,
+} from "@workspace/api-client-react";
 import type { Tour } from "@workspace/api-client-react";
 
 import { useTour } from "@/context/TourContext";
@@ -31,8 +35,13 @@ export default function ReceiveScreen() {
   const { setReceivedTour } = useTour();
   const [code, setCode] = useState("");
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+  const [recognitionInfo, setRecognitionInfo] = useState<{ message: string } | null>(null);
   const inputRef = useRef<TextInput>(null);
   const screenOpacity = useRef(new Animated.Value(1)).current;
+  const recognitionAnim = useRef(new Animated.Value(0)).current;
+  const hasHandledRef = useRef(false);
+
+  const { data: received } = useGetLibraryReceived();
 
   const { data: tour, isLoading, isError } = useGetTourByCode(
     submittedCode ?? "",
@@ -60,13 +69,52 @@ export default function ReceiveScreen() {
     });
   }
 
-  // Auto-navigate into the invitation experience as soon as the tour loads.
-  // No inline card reveal — the invitation screen IS the reveal moment.
+  // Reset handling guard whenever the user submits a new code
   useEffect(() => {
-    if (tour && submittedCode) {
+    hasHandledRef.current = false;
+    setRecognitionInfo(null);
+    recognitionAnim.setValue(0);
+  }, [submittedCode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When both the tour and library data are ready, decide which path to take:
+  // — tour already in library → cinematic recognition overlay → navigate to library
+  // — new discovery → fade to invitation (the sealed reveal moment)
+  useEffect(() => {
+    if (!tour || !submittedCode) return;
+    if (received === undefined) return; // wait for library data
+    if (hasHandledRef.current) return;
+    hasHandledRef.current = true;
+
+    const existing = received.find((r) => r.tourId === tour.id);
+    if (existing) {
+      // Memory is already known — guide gently back to the library
+      const state: "unopened" | "in_progress" | "completed" = existing.isCompleted
+        ? "completed"
+        : existing.startedAt
+        ? "in_progress"
+        : "unopened";
+      const messages: Record<typeof state, string> = {
+        unopened: "Already waiting for you.",
+        in_progress: "This journey is already unfolding.",
+        completed: "You've walked this path before.",
+      };
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setRecognitionInfo({ message: messages[state] });
+      Animated.timing(recognitionAnim, { toValue: 1, duration: 420, useNativeDriver: true }).start(() => {
+        setTimeout(() => {
+          Animated.timing(screenOpacity, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
+            router.replace({
+              pathname: "/(tabs)",
+              params: { spotlight: String(existing.id) },
+            } as never);
+          });
+        }, 1600);
+      });
+    } else {
+      // New discovery — invitation is the reveal moment
       handleStart(tour);
     }
-  }, [tour]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tour, received]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isReady = code.trim().length >= 4;
 
@@ -172,6 +220,26 @@ export default function ReceiveScreen() {
       <View
         style={[styles.homeIndicator, { marginBottom: insets.bottom > 0 ? insets.bottom - 4 : 10 }]}
       />
+
+      {/* Recognition overlay — shown when the tour is already in the library */}
+      {recognitionInfo && (
+        <Animated.View
+          style={[styles.recognitionOverlay, { opacity: recognitionAnim }]}
+          pointerEvents="none"
+        >
+          <LinearGradient
+            colors={["#100A14", "#0A0710", "#070508"]}
+            locations={[0, 0.5, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.recognitionGlow} pointerEvents="none" />
+          <View style={styles.recognitionContent}>
+            <Text style={styles.recognitionGlyph}>✦</Text>
+            <Text style={styles.recognitionMessage}>{recognitionInfo.message}</Text>
+            <Text style={styles.recognitionSub}>Opening your library…</Text>
+          </View>
+        </Animated.View>
+      )}
     </Animated.View>
   );
 }
@@ -293,6 +361,45 @@ const styles = StyleSheet.create({
   },
   ctaText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
   ctaTextDimmed: { color: "rgba(255,255,255,0.25)" },
+
+  // Recognition overlay — cinematic "already known" state
+  recognitionOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  recognitionGlow: {
+    position: "absolute",
+    alignSelf: "center",
+    top: "38%",
+    width: 300,
+    height: 220,
+    borderRadius: 150,
+    backgroundColor: "rgba(232,72,85,0.12)",
+    transform: [{ scaleY: 0.55 }],
+  },
+  recognitionContent: {
+    alignItems: "center",
+    gap: 14,
+  },
+  recognitionGlyph: {
+    fontSize: 26,
+    color: "rgba(232,72,85,0.65)",
+    marginBottom: 4,
+  },
+  recognitionMessage: {
+    fontFamily: "Caveat_600SemiBold",
+    fontSize: 34,
+    color: "rgba(255,255,255,0.9)",
+    textAlign: "center",
+    letterSpacing: -0.3,
+  },
+  recognitionSub: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.22)",
+    letterSpacing: 0.5,
+  },
 
   homeIndicator: {
     alignSelf: "center",

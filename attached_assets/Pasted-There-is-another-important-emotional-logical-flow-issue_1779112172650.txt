@@ -1,0 +1,162 @@
+There is another important emotional + logical flow issue in the receiver experience.
+
+────────────────────
+CURRENT PROBLEM
+────────────────────
+
+Right now:
+
+If a user:
+- already began a journey
+OR
+- already saved it for later
+
+and then:
+enters the same code again in the search screen,
+
+the app still shows:
+the full invitation page again with:
+- “Begin Now”
+- “Save For Later”
+
+This no longer makes sense.
+
+That memory is already part of:
+the user’s personal library.
+
+The invitation flow should only exist:
+the FIRST time a journey is discovered.
+
+────────────────────
+DESIRED BEHAVIOUR
+────────────────────
+
+The app should detect:
+
+1. if the journey already exists in:
+- Saved For Later
+OR
+- Currently Unfolding
+OR
+- Completed Journeys
+
+and if so:
+
+DO NOT show:
+the invitation screen again.
+
+Instead:
+transition the user into a more intelligent emotional flow.
+
+────────────────────
+NEW FLOW
+────────────────────
+
+When an already-known code is entered:
+
+The app should:
+recognize the memory immediately.
+
+Then instead of showing:
+“Begin Now” and “Save For Later”
+
+the interface should elegantly communicate:
+
+“This memory already lives in your library.”
+
+────────────────────
+NEW EXPERIENCE DESIGN
+────────────────────
+
+After code validation:
+
+Show:
+a cinematic transition state.
+
+Then:
+softly guide the user toward the correct library section.
+
+Example behaviours:
+- subtly highlight/glow the existing journey card
+- auto-scroll toward it
+- pulse the relevant subsection
+- animate the journey card into focus
+- display a small atmospheric status message
+
+Examples:
+- “Already waiting for you.”
+- “You saved this for later.”
+- “This journey is already unfolding.”
+- “You’ve walked this path before.”
+
+────────────────────
+STATE-SPECIFIC BEHAVIOUR
+────────────────────
+
+If memory is:
+UNOPENED / SAVED FOR LATER
+→ navigate to:
+Saved For Later subsection
+→ softly spotlight the card
+
+If memory is:
+IN PROGRESS
+→ navigate to:
+Currently Unfolding subsection
+→ spotlight active card
+
+If memory is:
+COMPLETED
+→ navigate to:
+Completed Journeys subsection
+→ spotlight revisitable card
+
+────────────────────
+IMPORTANT UX REQUIREMENT
+────────────────────
+
+This should NOT feel like:
+an error state.
+
+It should feel:
+intelligent,
+emotional,
+alive,
+and aware.
+
+The app should feel like:
+it remembers the relationship between the user and the journey.
+
+────────────────────
+VISUAL / MOTION DIRECTION
+────────────────────
+
+Maintain:
+- cinematic dark atmosphere
+- immersive transitions
+- glowing card highlights
+- smooth camera-like movement
+- emotional UI pacing
+
+Avoid:
+- alerts
+- popups
+- technical wording
+- “already exists” type messages
+
+Everything should feel:
+gentle,
+cinematic,
+and premium.
+
+────────────────────
+VERY IMPORTANT
+────────────────────
+
+This change applies ONLY to:
+receiver-side code discovery flow.
+
+Do NOT alter:
+creator memory flows,
+editing flows,
+or memory state logic for creator-owned memories.
