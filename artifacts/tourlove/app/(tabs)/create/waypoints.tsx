@@ -68,12 +68,6 @@ function parsePlaceName(result: NominatimResult): { primary: string; secondary: 
   return { primary, secondary };
 }
 
-function stopColor(index: number, total: number): string {
-  if (total === 1) return "#E84855";
-  if (index === 0) return "#34C759";
-  if (index === total - 1) return "#E84855";
-  return "#007AFF";
-}
 
 export default function WaypointsScreen() {
   const colors = useColors();

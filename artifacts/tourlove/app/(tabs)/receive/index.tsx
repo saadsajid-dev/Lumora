@@ -1,10 +1,15 @@
+/**
+ * Receive screen — entering a share code to discover a memory.
+ * Emotional tone: discovery, anticipation, a gift from someone.
+ */
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   StyleSheet,
   Text,
@@ -16,19 +21,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGetTourByCode, getGetTourByCodeQueryKey } from "@workspace/api-client-react";
 import type { Tour } from "@workspace/api-client-react";
 
-import { useColors } from "@/hooks/useColors";
 import { useTour } from "@/context/TourContext";
 
+const CORAL = "#E84855";
+
 export default function ReceiveScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { setReceivedTour } = useTour();
   const [code, setCode] = useState("");
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
   const inputRef = useRef<TextInput>(null);
-
-  const paddingTop = Platform.OS === "web" ? 67 : insets.top + 20;
-  const paddingBottom = Platform.OS === "web" ? 34 : insets.bottom + 24;
 
   const { data: tour, isLoading, isError } = useGetTourByCode(
     submittedCode ?? "",
@@ -54,177 +56,313 @@ export default function ReceiveScreen() {
     router.push("/(tabs)/receive/navigate");
   }
 
+  const isReady = code.trim().length >= 4;
+
   return (
-    <View style={[styles.container, { backgroundColor: colors.background, paddingTop, paddingBottom }]}>
-      <View style={styles.hero}>
-        <View style={[styles.giftIcon, { backgroundColor: "#FFF8EC" }]}>
-          <Feather name="gift" size={36} color={colors.accent} />
-        </View>
-        <Text style={[styles.title, { color: colors.foreground }]}>You got a tour!</Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Enter the code someone shared with you to begin your adventure
-        </Text>
+    <View style={styles.root}>
+      <LinearGradient
+        colors={["#100A14", "#0A0710", "#070508"]}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Ambient glow */}
+      <View style={styles.ambientGlow} pointerEvents="none" />
+
+      {/* Top bar */}
+      <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Feather name="arrow-left" size={18} color="rgba(255,255,255,0.5)" />
+        </TouchableOpacity>
       </View>
 
-      <View style={styles.inputSection}>
-        <TextInput
-          ref={inputRef}
-          style={[
-            styles.codeInput,
-            {
-              backgroundColor: colors.card,
-              borderColor: submittedCode && isError ? colors.destructive : colors.border,
-              color: colors.primary,
-            },
-          ]}
-          placeholder="ABCD12"
-          placeholderTextColor={colors.mutedForeground}
-          value={code}
-          onChangeText={(t) => {
-            setCode(t.toUpperCase());
-            setSubmittedCode(null);
-          }}
-          autoCapitalize="characters"
-          maxLength={8}
-          returnKeyType="go"
-          onSubmitEditing={handleSubmit}
-          autoCorrect={false}
-          autoFocus
-        />
+      <KeyboardAvoidingView
+        style={styles.body}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
+      >
+        {/* Hero */}
+        <View style={styles.hero}>
+          <View style={styles.eyebrow}>
+            <View style={styles.eyebrowLine} />
+            <Text style={styles.eyebrowText}>someone made this for you</Text>
+          </View>
+          <Text style={styles.headline}>A memory{"\n"}awaits you.</Text>
+          <Text style={styles.subline}>
+            Enter the code someone shared with you{"\n"}to step into their journey.
+          </Text>
+        </View>
 
+        {/* Code input */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.inputLabel}>Share code</Text>
+          <TextInput
+            ref={inputRef}
+            style={[
+              styles.codeInput,
+              isReady && styles.codeInputReady,
+              submittedCode && isError && styles.codeInputError,
+            ]}
+            placeholder="ABCD12"
+            placeholderTextColor="rgba(255,255,255,0.15)"
+            value={code}
+            onChangeText={(t) => {
+              setCode(t.toUpperCase());
+              setSubmittedCode(null);
+            }}
+            autoCapitalize="characters"
+            maxLength={8}
+            returnKeyType="go"
+            onSubmitEditing={handleSubmit}
+            autoCorrect={false}
+            selectionColor={CORAL}
+          />
+          {submittedCode && isError && (
+            <View style={styles.errorRow}>
+              <Feather name="alert-circle" size={14} color="rgba(232,72,85,0.7)" />
+              <Text style={styles.errorText}>
+                No memory found with that code. Try again.
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Reveal CTA */}
         <TouchableOpacity
-          style={[
-            styles.searchButton,
-            { backgroundColor: code.trim().length >= 4 ? colors.primary : colors.muted },
-          ]}
+          style={[styles.cta, !isReady && styles.ctaDimmed]}
           onPress={handleSubmit}
-          disabled={code.trim().length < 4 || isLoading}
+          disabled={!isReady || isLoading}
           activeOpacity={0.85}
         >
           {isLoading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={isReady ? "#fff" : "rgba(255,255,255,0.3)"} />
           ) : (
             <>
-              <Text
-                style={[
-                  styles.searchText,
-                  { color: code.trim().length >= 4 ? "#fff" : colors.mutedForeground },
-                ]}
-              >
-                Find Tour
+              <Text style={[styles.ctaText, !isReady && styles.ctaTextDimmed]}>
+                Reveal the journey
               </Text>
               <Feather
-                name="search"
+                name="compass"
                 size={18}
-                color={code.trim().length >= 4 ? "#fff" : colors.mutedForeground}
+                color={isReady ? "#fff" : "rgba(255,255,255,0.22)"}
               />
             </>
           )}
         </TouchableOpacity>
 
-        {submittedCode && isError && (
-          <View style={styles.errorRow}>
-            <Feather name="alert-circle" size={16} color={colors.destructive} />
-            <Text style={[styles.errorText, { color: colors.destructive }]}>
-              No tour found with that code. Double-check and try again.
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {tour && (
-        <View style={[styles.tourCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <LinearGradient
-            colors={["#FFE0E4", "#FFF9F8"]}
-            style={styles.tourCardGradient}
-          >
-            <View style={styles.tourCardHeader}>
-              <Feather name="map-pin" size={20} color={colors.primary} />
-              <Text style={[styles.tourCardFrom, { color: colors.mutedForeground }]}>
-                From {tour.creatorName}
-              </Text>
+        {/* Tour reveal card */}
+        {tour && !isLoading && (
+          <View style={styles.tourReveal}>
+            {/* Subtle top glow line */}
+            <View style={[styles.revealGlowBar, { backgroundColor: CORAL }]} />
+            <View style={styles.revealHeader}>
+              <Feather name="map-pin" size={13} color="rgba(232,72,85,0.6)" />
+              <Text style={styles.revealFrom}>from {tour.creatorName}</Text>
             </View>
-            <Text style={[styles.tourCardTitle, { color: colors.foreground }]}>
-              {tour.title}
+            <Text style={styles.revealTitle} numberOfLines={2}>{tour.title}</Text>
+            <Text style={styles.revealMeta}>
+              {tour.waypoints.length} {tour.waypoints.length === 1 ? "stop" : "stops"} along the way
             </Text>
-            <Text style={[styles.tourCardStops, { color: colors.mutedForeground }]}>
-              {tour.waypoints.length} stop{tour.waypoints.length !== 1 ? "s" : ""} along the way
-            </Text>
-
             <TouchableOpacity
-              style={[styles.startButton, { backgroundColor: colors.primary }]}
+              style={styles.beginBtn}
               onPress={() => handleStart(tour)}
               activeOpacity={0.85}
             >
-              <Text style={styles.startText}>Begin the Journey</Text>
-              <Feather name="compass" size={20} color="#fff" />
+              <Text style={styles.beginText}>Begin the Journey</Text>
+              <Feather name="compass" size={18} color="#fff" />
             </TouchableOpacity>
-          </LinearGradient>
-        </View>
-      )}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+
+      {/* Home indicator */}
+      <View
+        style={[styles.homeIndicator, { marginBottom: insets.bottom > 0 ? insets.bottom - 4 : 10 }]}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 24, gap: 32 },
-  hero: { alignItems: "center", gap: 10, paddingTop: 8 },
-  giftIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 26,
+  root: { flex: 1 },
+
+  ambientGlow: {
+    position: "absolute",
+    alignSelf: "center",
+    top: -60,
+    width: 300,
+    height: 220,
+    borderRadius: 150,
+    backgroundColor: "rgba(232,72,85,0.1)",
+    transform: [{ scaleY: 0.6 }],
+  },
+
+  topBar: { paddingHorizontal: 20 },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: "rgba(255,255,255,0.07)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
   },
-  title: { fontSize: 26, fontFamily: "Inter_700Bold", textAlign: "center" },
-  subtitle: {
-    fontSize: 15,
+
+  body: {
+    flex: 1,
+    paddingHorizontal: 28,
+    justifyContent: "center",
+    paddingBottom: 24,
+    gap: 24,
+  },
+
+  // Hero
+  hero: { gap: 10 },
+  eyebrow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
+  eyebrowLine: { width: 18, height: 1, backgroundColor: "rgba(232,72,85,0.45)" },
+  eyebrowText: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(232,72,85,0.65)",
+    letterSpacing: 1.8,
+    textTransform: "uppercase",
+  },
+  headline: {
+    fontFamily: "Caveat_600SemiBold",
+    fontSize: 44,
+    color: "rgba(255,255,255,0.92)",
+    lineHeight: 52,
+    letterSpacing: -0.5,
+  },
+  subline: {
+    fontSize: 13.5,
     fontFamily: "Inter_400Regular",
-    textAlign: "center",
-    lineHeight: 22,
-    maxWidth: 280,
+    color: "rgba(255,255,255,0.3)",
+    lineHeight: 21,
   },
-  inputSection: { gap: 12 },
+
+  // Input
+  inputGroup: { gap: 10 },
+  inputLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.3)",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+  },
   codeInput: {
-    borderWidth: 2,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.08)",
     borderRadius: 16,
     paddingHorizontal: 20,
     paddingVertical: 18,
-    fontSize: 28,
+    fontSize: 32,
     fontFamily: "Inter_700Bold",
     textAlign: "center",
-    letterSpacing: 6,
+    letterSpacing: 8,
+    color: "rgba(255,255,255,0.85)",
   },
-  searchButton: {
+  codeInputReady: {
+    borderColor: "rgba(232,72,85,0.35)",
+    backgroundColor: "rgba(232,72,85,0.05)",
+    color: "#E84855",
+  },
+  codeInputError: {
+    borderColor: "rgba(232,72,85,0.5)",
+  },
+  errorRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  errorText: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(232,72,85,0.65)",
+    flex: 1,
+  },
+
+  // CTA
+  cta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 10,
+    backgroundColor: CORAL,
+    borderRadius: 16,
+    paddingVertical: 17,
+    shadowColor: CORAL,
+    shadowOpacity: 0.32,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 7,
+  },
+  ctaDimmed: {
+    backgroundColor: "rgba(255,255,255,0.07)",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  ctaText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  ctaTextDimmed: { color: "rgba(255,255,255,0.25)" },
+
+  // Tour reveal
+  tourReveal: {
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.18)",
+    overflow: "hidden",
+    padding: 20,
+    gap: 8,
+  },
+  revealGlowBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1.5,
+    opacity: 0.4,
+  },
+  revealHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
+  revealFrom: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(232,72,85,0.6)",
+  },
+  revealTitle: {
+    fontFamily: "Caveat_600SemiBold",
+    fontSize: 26,
+    color: "rgba(255,255,255,0.88)",
+    lineHeight: 32,
+  },
+  revealMeta: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.3)",
+    marginBottom: 4,
+  },
+  beginBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: CORAL,
     borderRadius: 14,
     paddingVertical: 15,
-    gap: 8,
+    marginTop: 4,
+    shadowColor: CORAL,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 5,
   },
-  searchText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
-  errorRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  errorText: { fontSize: 14, fontFamily: "Inter_400Regular", flex: 1 },
-  tourCard: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    overflow: "hidden",
+  beginText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
+
+  homeIndicator: {
+    alignSelf: "center",
+    width: 120,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(255,255,255,0.15)",
   },
-  tourCardGradient: { padding: 20, gap: 8 },
-  tourCardHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  tourCardFrom: { fontSize: 14, fontFamily: "Inter_500Medium" },
-  tourCardTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
-  tourCardStops: { fontSize: 14, fontFamily: "Inter_400Regular" },
-  startButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-    paddingVertical: 14,
-    gap: 8,
-    marginTop: 8,
-  },
-  startText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
 });

@@ -1,6 +1,7 @@
 /**
  * Memory Library — the heart of Lumora.
- * Shows the authenticated user's created memories and received journeys.
+ * Cinematic dark design: each memory card breathes its lifecycle state
+ * through color temperature rather than random gradients.
  */
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,16 +24,6 @@ import {
   useGetLibraryReceived,
 } from "@workspace/api-client-react";
 import { useAuth } from "@/context/AuthContext";
-import { useColors } from "@/hooks/useColors";
-
-function initials(name: string): string {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 function timeAgo(iso: string): string {
   const ms = Date.now() - new Date(iso).getTime();
@@ -45,33 +36,40 @@ function timeAgo(iso: string): string {
   return `${Math.floor(days / 365)}y ago`;
 }
 
-const CARD_GRADIENTS: [string, string][] = [
-  ["#E84855", "#C2185B"],
-  ["#FF7043", "#E64A19"],
-  ["#7E57C2", "#512DA8"],
-  ["#26A69A", "#00796B"],
-  ["#42A5F5", "#1565C0"],
-];
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
 
-// Emotional lifecycle states — each card communicates where the memory currently lives.
+// Lifecycle state carries the emotional temperature of each memory
 const LIFECYCLE = {
   draft: {
-    label: "Draft",
-    icon: null as null | "lock",
-    bg: "rgba(255,255,255,0.11)",
-    fg: "rgba(255,255,255,0.52)",
+    label: "becoming",
+    accent: "#E84855",
+    accentFaint: "rgba(232,72,85,0.09)",
+    accentBorder: "rgba(232,72,85,0.22)",
+    gradColors: ["#1C0A0D", "#100507"] as [string, string],
+    glowColor: "rgba(232,72,85,0.18)",
   },
   waiting: {
-    label: "Waiting",
-    icon: null as null | "lock",
-    bg: "rgba(255,159,28,0.22)",
-    fg: "rgba(255,214,130,0.92)",
+    label: "waiting",
+    accent: "#FF9F1C",
+    accentFaint: "rgba(255,159,28,0.09)",
+    accentBorder: "rgba(255,159,28,0.22)",
+    gradColors: ["#1C1000", "#100900"] as [string, string],
+    glowColor: "rgba(255,159,28,0.18)",
   },
   begun: {
-    label: "Begun",
-    icon: "lock" as null | "lock",
-    bg: "rgba(255,255,255,0.09)",
-    fg: "rgba(255,255,255,0.42)",
+    label: "sealed",
+    accent: "rgba(160,115,220,0.85)",
+    accentFaint: "rgba(140,90,200,0.09)",
+    accentBorder: "rgba(140,90,200,0.22)",
+    gradColors: ["#100A1C", "#080510"] as [string, string],
+    glowColor: "rgba(130,80,200,0.18)",
   },
 } as const;
 
@@ -91,7 +89,6 @@ function CreatedCard({
   };
   index: number;
 }) {
-  const grad = CARD_GRADIENTS[index % CARD_GRADIENTS.length];
   const lifecycleKey = item.isLocked ? "begun" : item.isPublished ? "waiting" : "draft";
   const lc = LIFECYCLE[lifecycleKey];
 
@@ -107,34 +104,47 @@ function CreatedCard({
 
   return (
     <TouchableOpacity
-      style={styles.createdCard}
+      style={[
+        styles.createdCard,
+        {
+          shadowColor: lc.accent,
+          borderColor: lc.accentBorder,
+        },
+      ]}
       onPress={handleCardPress}
-      activeOpacity={0.88}
+      activeOpacity={0.82}
     >
-      <LinearGradient colors={grad as [string, string]} style={styles.createdCardGrad}>
-        {/* Top-right: soundtrack indicator only */}
-        <View style={styles.createdCardTop}>
+      <LinearGradient
+        colors={lc.gradColors}
+        style={styles.createdCardGrad}
+      >
+        {/* Ambient glow overlay */}
+        <View style={[styles.cardGlow, { backgroundColor: lc.glowColor }]} pointerEvents="none" />
+
+        {/* Top row: state dot + optional music indicator */}
+        <View style={styles.cardTop}>
+          <View style={[styles.stateDot, { backgroundColor: lc.accent }]} />
+          <Text style={[styles.stateLabel, { color: lc.accent }]}>{lc.label}</Text>
           {item.soundtrackUrl && (
-            <View style={styles.badgeChip}>
-              <Feather name="music" size={10} color="rgba(255,255,255,0.85)" />
+            <View style={[styles.musicBadge, { backgroundColor: lc.accentFaint }]}>
+              <Feather name="music" size={9} color={lc.accent} />
             </View>
           )}
         </View>
 
-        {/* Bottom: title, meta, lifecycle pill */}
-        <View style={styles.createdCardBottom}>
-          <Text style={styles.createdCardTitle} numberOfLines={2}>
+        {/* Memory title — emotional centrepiece */}
+        <View style={styles.cardMiddle}>
+          <Text style={styles.cardTitle} numberOfLines={3}>
             {item.title}
           </Text>
-          <Text style={styles.createdCardMeta}>
-            {item.waypointCount} {item.waypointCount === 1 ? "stop" : "stops"} · {timeAgo(item.createdAt)}
+        </View>
+
+        {/* Bottom meta */}
+        <View style={styles.cardBottom}>
+          <Text style={[styles.cardMeta, { color: `${lc.accent}80` }]}>
+            {item.waypointCount} {item.waypointCount === 1 ? "moment" : "moments"}
           </Text>
-          <View style={[styles.lifecyclePill, { backgroundColor: lc.bg }]}>
-            {lc.icon && (
-              <Feather name={lc.icon} size={9} color={lc.fg} />
-            )}
-            <Text style={[styles.lifecycleLabel, { color: lc.fg }]}>{lc.label}</Text>
-          </View>
+          <Text style={styles.cardAge}>{timeAgo(item.createdAt)}</Text>
         </View>
       </LinearGradient>
     </TouchableOpacity>
@@ -154,40 +164,42 @@ function ReceivedRow({
   };
   index: number;
 }) {
-  const accent = CARD_GRADIENTS[index % CARD_GRADIENTS.length][0];
-  const colors = useColors();
+  const accentColors = ["#E84855", "#FF9F1C", "rgba(150,100,200,0.85)", "#26A69A", "#42A5F5"];
+  const accent = accentColors[index % accentColors.length];
+
   return (
     <TouchableOpacity
-      style={[styles.receivedRow, { backgroundColor: colors.card }]}
+      style={styles.receivedRow}
       onPress={() =>
         router.push({
           pathname: "/(tabs)/receive/reopen",
           params: { code: item.tour.code, title: item.tour.title },
         })
       }
-      activeOpacity={0.88}
+      activeOpacity={0.82}
     >
-      <View style={[styles.receivedAccent, { backgroundColor: accent }]}>
-        <Text style={styles.receivedInitials}>{initials(item.tour.creatorName)}</Text>
+      {/* Accent initial avatar */}
+      <View style={[styles.receivedAvatar, { backgroundColor: `${accent}18`, borderColor: `${accent}30` }]}>
+        <Text style={[styles.receivedInitials, { color: accent }]}>{initials(item.tour.creatorName)}</Text>
       </View>
+
       <View style={styles.receivedBody}>
-        <Text style={[styles.receivedTitle, { color: colors.foreground }]} numberOfLines={1}>
-          {item.tour.title}
-        </Text>
-        <Text style={[styles.receivedMeta, { color: colors.mutedForeground }]}>
+        <Text style={styles.receivedTitle} numberOfLines={1}>{item.tour.title}</Text>
+        <Text style={styles.receivedMeta}>
           by {item.tour.creatorName} · {timeAgo(item.receivedAt)}
         </Text>
       </View>
+
       <View style={styles.receivedRight}>
         {item.isCompleted ? (
           <View style={styles.statusBadge}>
-            <Feather name="check-circle" size={14} color="#26A69A" />
-            <Text style={[styles.statusText, { color: "#26A69A" }]}>Done</Text>
+            <Feather name="check-circle" size={13} color="rgba(38,166,154,0.7)" />
+            <Text style={[styles.statusText, { color: "rgba(38,166,154,0.7)" }]}>Done</Text>
           </View>
         ) : (
           <View style={styles.statusBadge}>
-            <Feather name="navigation" size={14} color="#E84855" />
-            <Text style={[styles.statusText, { color: "#E84855" }]}>Explore</Text>
+            <Feather name="navigation" size={13} color="rgba(232,72,85,0.8)" />
+            <Text style={[styles.statusText, { color: "rgba(232,72,85,0.8)" }]}>Begin</Text>
           </View>
         )}
       </View>
@@ -197,7 +209,6 @@ function ReceivedRow({
 
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
-  const colors = useColors();
   const { user, logout } = useAuth();
 
   const { data: created, isLoading: loadingCreated, refetch: refetchCreated } = useGetLibraryCreated();
@@ -206,42 +217,54 @@ export default function LibraryScreen() {
   const refreshing = loadingCreated || loadingReceived;
   const onRefresh = useCallback(() => { refetchCreated(); refetchReceived(); }, [refetchCreated, refetchReceived]);
 
-  const pt = Platform.OS === "web" ? 60 : insets.top + 12;
-  const pb = Platform.OS === "web" ? 40 : insets.bottom + 16;
+  const pt = Platform.OS === "web" ? 56 : insets.top + 16;
+  const pb = Platform.OS === "web" ? 40 : insets.bottom + 24;
 
   return (
-    <LinearGradient colors={["#FFE0E4", "#FFF9F8", "#FFF9F8"]} style={[styles.gradient, { paddingTop: pt }]}>
+    <View style={styles.root}>
+      {/* Cinematic dark background */}
+      <LinearGradient
+        colors={["#0D0810", "#0A060C", "#080408"]}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Ambient atmosphere glows */}
+      <View style={[styles.ambientLeft, { top: pt - 20 }]} pointerEvents="none" />
+      <View style={[styles.ambientRight, { top: pt + 60 }]} pointerEvents="none" />
+
       {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.greeting, { color: colors.mutedForeground }]}>Welcome back,</Text>
-          <Text style={[styles.displayName, { color: colors.foreground }]}>{user?.displayName ?? "…"}</Text>
+      <View style={[styles.header, { paddingTop: pt }]}>
+        <View style={styles.headerLeft}>
+          <Text style={styles.wordmark}>lumora</Text>
+          <Text style={styles.headerName}>{user?.displayName ?? "…"}</Text>
         </View>
         <TouchableOpacity
           onPress={() => logout().then(() => router.replace("/(auth)/welcome"))}
           style={styles.logoutBtn}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Feather name="log-out" size={18} color={colors.mutedForeground} />
+          <Feather name="log-out" size={16} color="rgba(255,255,255,0.22)" />
         </TouchableOpacity>
       </View>
 
-      {/* Quick actions */}
-      <View style={styles.actions}>
+      {/* Quick action CTAs */}
+      <View style={styles.ctaRow}>
         <TouchableOpacity
-          style={styles.actionPrimary}
+          style={styles.ctaPrimary}
           onPress={() => router.push("/(tabs)/create")}
-          activeOpacity={0.88}
+          activeOpacity={0.85}
         >
-          <Feather name="map-pin" size={16} color="#fff" />
-          <Text style={styles.actionPrimaryText}>Create memory</Text>
+          <Feather name="plus" size={16} color="#fff" />
+          <Text style={styles.ctaPrimaryText}>Craft a memory</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.actionSecondary, { backgroundColor: colors.card }]}
+          style={styles.ctaSecondary}
           onPress={() => router.push("/(tabs)/receive")}
-          activeOpacity={0.88}
+          activeOpacity={0.82}
         >
-          <Feather name="gift" size={16} color={colors.primary} />
-          <Text style={[styles.actionSecondaryText, { color: colors.primary }]}>Discover</Text>
+          <Feather name="compass" size={15} color="rgba(255,255,255,0.6)" />
+          <Text style={styles.ctaSecondaryText}>Enter a code</Text>
         </TouchableOpacity>
       </View>
 
@@ -249,36 +272,49 @@ export default function LibraryScreen() {
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: pb }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="rgba(232,72,85,0.5)"
+          />
+        }
       >
-        {/* My Memories */}
+        {/* ── My Memories ── */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>My Memories</Text>
+            <View style={styles.sectionAccent} />
+            <Text style={styles.sectionTitle}>My Memories</Text>
             {(created?.length ?? 0) > 0 && (
-              <Text style={[styles.sectionCount, { color: colors.mutedForeground }]}>{created!.length}</Text>
+              <View style={styles.sectionCountBadge}>
+                <Text style={styles.sectionCount}>{created!.length}</Text>
+              </View>
             )}
           </View>
 
           {(created?.length ?? 0) > 0 && (
-            <Text style={[styles.sectionTagline, { color: colors.mutedForeground }]}>
-              Your journeys live here. Tap any card to revisit or refine.
+            <Text style={styles.sectionTagline}>
+              {created!.length === 1
+                ? "One journey lives here."
+                : `${created!.length} journeys live here.`}
             </Text>
           )}
 
           {loadingCreated ? (
-            <ActivityIndicator color={colors.primary} style={{ marginLeft: 24 }} />
+            <ActivityIndicator color="rgba(232,72,85,0.4)" style={{ marginLeft: 24, marginTop: 8 }} />
           ) : (created?.length ?? 0) === 0 ? (
-            <View style={styles.emptyCard}>
-              <Feather name="map" size={28} color={colors.mutedForeground} />
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-                Your first memory is waiting to be made
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyGlyph}>✦</Text>
+              <Text style={styles.emptyText}>
+                Your first memory is waiting{"\n"}to be made.
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/(tabs)/create")}
-                style={[styles.emptyAction, { borderColor: colors.primary }]}
+                style={styles.emptyAction}
+                activeOpacity={0.82}
               >
-                <Text style={[styles.emptyActionText, { color: colors.primary }]}>Create one</Text>
+                <Text style={styles.emptyActionText}>Craft one now</Text>
+                <Feather name="arrow-right" size={13} color="#E84855" />
               </TouchableOpacity>
             </View>
           ) : (
@@ -293,28 +329,33 @@ export default function LibraryScreen() {
           )}
         </View>
 
-        {/* Received Journeys */}
+        {/* ── Received Journeys ── */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Received Journeys</Text>
+            <View style={[styles.sectionAccent, { backgroundColor: "rgba(255,159,28,0.5)" }]} />
+            <Text style={styles.sectionTitle}>Received Journeys</Text>
             {(received?.length ?? 0) > 0 && (
-              <Text style={[styles.sectionCount, { color: colors.mutedForeground }]}>{received!.length}</Text>
+              <View style={[styles.sectionCountBadge, { backgroundColor: "rgba(255,159,28,0.08)" }]}>
+                <Text style={[styles.sectionCount, { color: "rgba(255,159,28,0.7)" }]}>{received!.length}</Text>
+              </View>
             )}
           </View>
 
           {loadingReceived ? (
-            <ActivityIndicator color={colors.primary} style={{ marginLeft: 24 }} />
+            <ActivityIndicator color="rgba(255,159,28,0.4)" style={{ marginLeft: 24, marginTop: 8 }} />
           ) : (received?.length ?? 0) === 0 ? (
-            <View style={styles.emptyCard}>
-              <Feather name="inbox" size={28} color={colors.mutedForeground} />
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-                A journey made for you is out there somewhere
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyGlyph}>✦</Text>
+              <Text style={styles.emptyText}>
+                A journey made for you{"\n"}is out there somewhere.
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/(tabs)/receive")}
-                style={[styles.emptyAction, { borderColor: colors.accent }]}
+                style={[styles.emptyAction, { borderColor: "rgba(255,159,28,0.25)" }]}
+                activeOpacity={0.82}
               >
-                <Text style={[styles.emptyActionText, { color: colors.accent }]}>Enter a code</Text>
+                <Text style={[styles.emptyActionText, { color: "#FF9F1C" }]}>Enter a code</Text>
+                <Feather name="arrow-right" size={13} color="#FF9F1C" />
               </TouchableOpacity>
             </View>
           ) : (
@@ -326,49 +367,267 @@ export default function LibraryScreen() {
           )}
         </View>
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient:           { flex: 1 },
-  header:             { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingHorizontal: 24, paddingBottom: 16 },
-  greeting:           { fontSize: 13, fontFamily: "Inter_400Regular" },
-  displayName:        { fontSize: 24, fontFamily: "Inter_700Bold", letterSpacing: -0.5 },
-  logoutBtn:          { padding: 8, marginTop: 4 },
-  actions:            { flexDirection: "row", gap: 10, paddingHorizontal: 24, marginBottom: 24 },
-  actionPrimary:      { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#E84855", borderRadius: 14, paddingVertical: 14, shadowColor: "#E84855", shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  actionPrimaryText:  { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#fff" },
-  actionSecondary:    { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 14, paddingVertical: 14, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  actionSecondaryText:{ fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  scroll:             { flex: 1 },
-  section:            { marginBottom: 32 },
-  sectionHeader:      { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 24, marginBottom: 6 },
-  sectionTagline:     { fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic", paddingHorizontal: 24, marginBottom: 12, opacity: 0.6 },
-  sectionTitle:       { fontSize: 18, fontFamily: "Inter_700Bold" },
-  sectionCount:       { fontSize: 14, fontFamily: "Inter_400Regular" },
-  horizontalList:     { paddingHorizontal: 24, gap: 12 },
-  createdCard:        { width: 160, height: 210, borderRadius: 20, overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  createdCardGrad:    { flex: 1, padding: 14 },
-  createdCardTop:     { flexDirection: "row", gap: 6, justifyContent: "flex-end" },
-  badgeChip:          { backgroundColor: "rgba(0,0,0,0.2)", borderRadius: 6, padding: 4 },
-  createdCardBottom:  { flex: 1, justifyContent: "flex-end", gap: 4 },
-  createdCardTitle:   { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff", lineHeight: 20 },
-  createdCardMeta:    { fontSize: 11, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)" },
-  lifecyclePill:      { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
-  lifecycleLabel:     { fontSize: 10, fontFamily: "Inter_600SemiBold", letterSpacing: 0.6, textTransform: "uppercase" },
-  receivedList:       { paddingHorizontal: 24, gap: 10 },
-  receivedRow:        { flexDirection: "row", alignItems: "center", borderRadius: 16, overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  receivedAccent:     { width: 52, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
-  receivedInitials:   { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
-  receivedBody:       { flex: 1, paddingVertical: 14, paddingHorizontal: 12, gap: 3 },
-  receivedTitle:      { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  receivedMeta:       { fontSize: 12, fontFamily: "Inter_400Regular" },
-  receivedRight:      { paddingRight: 14 },
-  statusBadge:        { flexDirection: "row", alignItems: "center", gap: 4 },
-  statusText:         { fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  emptyCard:          { marginHorizontal: 24, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.6)", padding: 24, alignItems: "center", gap: 12 },
-  emptyText:          { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
-  emptyAction:        { borderWidth: 1, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 8 },
-  emptyActionText:    { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  root: { flex: 1 },
+
+  // Ambient atmosphere
+  ambientLeft: {
+    position: "absolute",
+    left: -60,
+    width: 220,
+    height: 160,
+    borderRadius: 110,
+    backgroundColor: "rgba(232,72,85,0.07)",
+    transform: [{ scaleY: 0.7 }],
+  },
+  ambientRight: {
+    position: "absolute",
+    right: -40,
+    width: 180,
+    height: 130,
+    borderRadius: 90,
+    backgroundColor: "rgba(255,159,28,0.06)",
+    transform: [{ scaleY: 0.7 }],
+  },
+
+  // Header
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingBottom: 20,
+  },
+  headerLeft: { gap: 2 },
+  wordmark: {
+    fontFamily: "Caveat_600SemiBold",
+    fontSize: 28,
+    color: "rgba(255,255,255,0.88)",
+    letterSpacing: -0.5,
+  },
+  headerName: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.28)",
+  },
+  logoutBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  // CTA row
+  ctaRow: {
+    flexDirection: "row",
+    gap: 10,
+    paddingHorizontal: 24,
+    marginBottom: 32,
+  },
+  ctaPrimary: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#E84855",
+    borderRadius: 14,
+    paddingVertical: 14,
+    shadowColor: "#E84855",
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 5,
+  },
+  ctaPrimaryText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  ctaSecondary: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 14,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.09)",
+  },
+  ctaSecondaryText: { fontSize: 14, fontFamily: "Inter_500Medium", color: "rgba(255,255,255,0.55)" },
+
+  scroll: { flex: 1 },
+
+  // Sections
+  section: { marginBottom: 36 },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 24,
+    marginBottom: 6,
+  },
+  sectionAccent: {
+    width: 3,
+    height: 14,
+    borderRadius: 2,
+    backgroundColor: "rgba(232,72,85,0.5)",
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.82)",
+    flex: 1,
+  },
+  sectionCountBadge: {
+    backgroundColor: "rgba(232,72,85,0.08)",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  sectionCount: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(232,72,85,0.7)",
+  },
+  sectionTagline: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    fontStyle: "italic",
+    color: "rgba(255,255,255,0.22)",
+    paddingHorizontal: 24,
+    marginBottom: 14,
+  },
+
+  // Memory cards (horizontal)
+  horizontalList: { paddingHorizontal: 24, gap: 12 },
+  createdCard: {
+    width: 165,
+    height: 220,
+    borderRadius: 20,
+    overflow: "hidden",
+    borderWidth: 1,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+  createdCardGrad: { flex: 1, padding: 16 },
+  cardGlow: {
+    position: "absolute",
+    top: -30,
+    left: -30,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    transform: [{ scaleY: 0.7 }],
+  },
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginBottom: 2,
+  },
+  stateDot: { width: 5, height: 5, borderRadius: 3 },
+  stateLabel: {
+    fontSize: 10,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 0.8,
+    flex: 1,
+  },
+  musicBadge: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardMiddle: { flex: 1, justifyContent: "center" },
+  cardTitle: {
+    fontFamily: "Caveat_600SemiBold",
+    fontSize: 22,
+    color: "rgba(255,255,255,0.88)",
+    lineHeight: 27,
+    letterSpacing: -0.3,
+  },
+  cardBottom: { gap: 2 },
+  cardMeta: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  cardAge: { fontSize: 10, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.22)" },
+
+  // Received rows
+  receivedList: { paddingHorizontal: 24, gap: 8 },
+  receivedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+  },
+  receivedAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  receivedInitials: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  receivedBody: { flex: 1, gap: 3 },
+  receivedTitle: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.78)",
+  },
+  receivedMeta: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.3)",
+  },
+  receivedRight: {},
+  statusBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
+  statusText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+
+  // Empty states
+  emptyState: {
+    alignItems: "center",
+    paddingVertical: 28,
+    paddingHorizontal: 24,
+    gap: 10,
+  },
+  emptyGlyph: {
+    fontSize: 28,
+    color: "rgba(255,255,255,0.1)",
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.28)",
+    textAlign: "center",
+    lineHeight: 21,
+  },
+  emptyAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.25)",
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    marginTop: 4,
+  },
+  emptyActionText: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    color: "#E84855",
+  },
 });

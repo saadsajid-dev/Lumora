@@ -316,15 +316,11 @@ export function SoundtrackSelector({
           {isSaving && <ActivityIndicator size="small" color="#E84855" />}
         </View>
 
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Music plays softly throughout the journey, fading under voice and video moments.
-        </Text>
-
         {/* ── Active selection banner ── */}
         {selectedUrl && (
           <View style={[styles.selectionBanner, { backgroundColor: "rgba(232,72,85,0.08)", borderColor: "rgba(232,72,85,0.25)" }]}>
             <View style={styles.selectionLeft}>
-              <Feather name="check-circle" size={14} color="#E84855" />
+              <Feather name="check-circle" size={13} color="#E84855" />
               <Text style={styles.selectionLabel} numberOfLines={1}>
                 {selectedBuiltin
                   ? `${selectedBuiltin.emoji}  ${selectedBuiltin.label}`
@@ -361,18 +357,15 @@ export function SoundtrackSelector({
           </View>
         )}
 
-        {/* ── Library ── */}
-        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-          CINEMATIC LIBRARY
-        </Text>
+        {/* ── Atmosphere presets — compact chips ── */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.trackScroll}
+          contentContainerStyle={styles.chipsScroll}
           bounces
         >
           {BUILTIN_SOUNDTRACKS.map((track) => (
-            <TrackCard
+            <TrackChip
               key={track.id}
               track={track}
               isSelected={selectedUrl === track.url}
@@ -380,7 +373,6 @@ export function SoundtrackSelector({
               isSaving={isSaving || isDisabled}
               onSelect={() => handleSelectTrack(track)}
               onPreview={() => handlePreview(track)}
-              colors={colors}
             />
           ))}
         </ScrollView>
@@ -453,9 +445,9 @@ export function SoundtrackSelector({
   );
 }
 
-// ── Track card ─────────────────────────────────────────────────────────────────
-function TrackCard({
-  track, isSelected, isPreviewing, isSaving, onSelect, onPreview, colors,
+// ── Track chip — compact atmosphere pill ───────────────────────────────────────
+function TrackChip({
+  track, isSelected, isPreviewing, isSaving, onSelect, onPreview,
 }: {
   track: BuiltinTrack;
   isSelected: boolean;
@@ -463,29 +455,9 @@ function TrackCard({
   isSaving: boolean;
   onSelect: () => void;
   onPreview: () => void;
-  colors: any;
 }) {
-  const pulseAnim = useRef(new Animated.Value(1)).current;
-  const rippleAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (isPreviewing) {
-      const loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.18, duration: 700, useNativeDriver: true }),
-          Animated.timing(pulseAnim, { toValue: 1,    duration: 700, useNativeDriver: true }),
-        ])
-      );
-      loop.start();
-      return () => loop.stop();
-    } else {
-      pulseAnim.setValue(1);
-    }
-  }, [isPreviewing]);
-
-  // Animated waveform bars for "currently previewing" card
   const barAnims = useRef(
-    Array.from({ length: 5 }, () => new Animated.Value(0.3))
+    Array.from({ length: 3 }, () => new Animated.Value(0.35))
   ).current;
 
   useEffect(() => {
@@ -493,107 +465,57 @@ function TrackCard({
       const loops = barAnims.map((anim, i) =>
         Animated.loop(
           Animated.sequence([
-            Animated.delay(i * 90),
-            Animated.timing(anim, { toValue: 1,   duration: 280 + i * 40, useNativeDriver: true }),
-            Animated.timing(anim, { toValue: 0.2, duration: 300 + i * 40, useNativeDriver: true }),
+            Animated.delay(i * 100),
+            Animated.timing(anim, { toValue: 1,    duration: 260 + i * 50, useNativeDriver: true }),
+            Animated.timing(anim, { toValue: 0.25, duration: 280 + i * 50, useNativeDriver: true }),
           ])
         )
       );
       loops.forEach((l) => l.start());
       return () => loops.forEach((l) => l.stop());
     } else {
-      barAnims.forEach((a) => a.setValue(0.3));
+      barAnims.forEach((a) => a.setValue(0.35));
     }
   }, [isPreviewing]);
 
   return (
     <TouchableOpacity
       style={[
-        styles.card,
+        styles.chip,
         {
-          backgroundColor: isSelected
-            ? track.tint + "33"
-            : colors.card,
-          borderColor: isSelected ? track.tint : colors.border,
-          borderWidth: isSelected ? 2 : StyleSheet.hairlineWidth,
+          borderColor: isSelected ? track.tint : "rgba(255,255,255,0.1)",
+          backgroundColor: isSelected ? track.tint + "22" : "rgba(255,255,255,0.04)",
         },
       ]}
       onPress={onSelect}
       disabled={isSaving}
-      activeOpacity={0.78}
+      activeOpacity={0.75}
     >
-      {/* Tinted wash */}
-      <View
-        style={[
-          styles.cardTint,
-          { backgroundColor: track.tint, opacity: isSelected ? 0.22 : 0.09 },
-        ]}
-        pointerEvents="none"
-      />
-
-      {/* Emoji */}
-      <Text style={styles.cardEmoji}>{track.emoji}</Text>
-
-      {/* Label */}
+      <Text style={styles.chipEmoji}>{track.emoji}</Text>
       <Text
-        style={[
-          styles.cardLabel,
-          { color: isSelected ? "#C23040" : colors.foreground },
-        ]}
-        numberOfLines={2}
+        style={[styles.chipLabel, { color: isSelected ? track.tint : "rgba(255,255,255,0.6)" }]}
+        numberOfLines={1}
       >
         {track.label}
       </Text>
-
-      {/* Description */}
-      <Text
-        style={[styles.cardDesc, { color: colors.mutedForeground }]}
-        numberOfLines={1}
+      <TouchableOpacity
+        onPress={onPreview}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={styles.chipPlay}
       >
-        {track.description}
-      </Text>
-
-      {/* Preview play / animated bars */}
-      <Animated.View
-        style={[styles.previewBtn, { transform: [{ scale: isPreviewing ? pulseAnim : 1 }] }]}
-      >
-        <TouchableOpacity
-          onPress={onPreview}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          style={[
-            styles.previewBtnInner,
-            {
-              backgroundColor: isPreviewing
-                ? "#E84855"
-                : "rgba(232,72,85,0.1)",
-              borderColor: isPreviewing ? "#E84855" : "rgba(232,72,85,0.25)",
-            },
-          ]}
-        >
-          {isPreviewing ? (
-            <View style={styles.barRow}>
-              {barAnims.map((anim, i) => (
-                <Animated.View
-                  key={i}
-                  style={[
-                    styles.bar,
-                    { transform: [{ scaleY: anim }] },
-                  ]}
-                />
-              ))}
-            </View>
-          ) : (
-            <Feather name="play" size={10} color="#E84855" />
-          )}
-        </TouchableOpacity>
-      </Animated.View>
-
-      {/* Selected checkmark */}
-      {isSelected && (
-        <View style={[styles.selectedDot, { backgroundColor: "#E84855" }]}>
-          <Feather name="check" size={8} color="#fff" />
-        </View>
-      )}
+        {isPreviewing ? (
+          <View style={styles.chipBarRow}>
+            {barAnims.map((anim, i) => (
+              <Animated.View
+                key={i}
+                style={[styles.chipBar, { transform: [{ scaleY: anim }], backgroundColor: track.tint }]}
+              />
+            ))}
+          </View>
+        ) : (
+          <Feather name="play" size={9} color={isSelected ? track.tint : "rgba(255,255,255,0.28)"} />
+        )}
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 }
@@ -1010,60 +932,38 @@ const styles = StyleSheet.create({
     color: "#E84855",
   },
 
-  // Section label
-  sectionLabel: {
-    fontSize: 9.5,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.9,
-    paddingHorizontal: 16,
-  },
-
-  // Track scroll
-  trackScroll: {
-    paddingHorizontal: 16,
-    gap: 10,
+  // Chips scroll (compact preset row)
+  chipsScroll: {
+    paddingHorizontal: 14,
+    gap: 8,
     paddingBottom: 2,
-  },
-
-  // Card
-  card: {
-    width: 120,
-    height: 116,
-    borderRadius: 18,
     alignItems: "center",
-    justifyContent: "center",
-    padding: 10,
-    gap: 3,
-    overflow: "hidden",
-    position: "relative",
   },
-  cardTint: { ...StyleSheet.absoluteFillObject },
-  cardEmoji: { fontSize: 28, lineHeight: 34 },
-  cardLabel: { fontSize: 11.5, fontFamily: "Inter_600SemiBold", textAlign: "center", lineHeight: 15 },
-  cardDesc:  { fontSize: 9.5, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 13 },
 
-  previewBtn: { position: "absolute", bottom: 7, right: 7 },
-  previewBtnInner: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+  // Compact chip pill
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    borderRadius: 20,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    height: 34,
   },
-  barRow: { flexDirection: "row", alignItems: "center", gap: 2, height: 12 },
-  bar:    { width: 2, borderRadius: 1, backgroundColor: "#fff", height: "100%" },
-
-  selectedDot: {
-    position: "absolute",
-    top: 7,
-    left: 7,
+  chipEmoji: { fontSize: 13, lineHeight: 16 },
+  chipLabel: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    maxWidth: 78,
+  },
+  chipPlay: {
     width: 16,
-    height: 16,
-    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
+  chipBarRow: { flexDirection: "row", alignItems: "center", gap: 1.5, height: 10 },
+  chipBar:    { width: 2, borderRadius: 1, height: "100%" },
 
   // Or divider
   orRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },

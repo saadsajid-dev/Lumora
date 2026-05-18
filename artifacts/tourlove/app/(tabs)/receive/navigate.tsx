@@ -34,7 +34,7 @@ import MiniMap from "@/components/MiniMap";
 import { SoundtrackPill } from "@/components/SoundtrackPill";
 import { useTour } from "@/context/TourContext";
 import { useSoundtrack } from "@/context/SoundtrackContext";
-import { useColors } from "@/hooks/useColors";
+
 import { getMediaServingUrl } from "@/utils/uploadMedia";
 import { generateMemoirHtml } from "@/utils/memoir";
 import { ScrapbookMemoir } from "@/components/ScrapbookMemoir";
@@ -392,20 +392,19 @@ function ImageCarousel({ blocks, urls }: { blocks: LocalBlock[]; urls: string[] 
 
 // ─── Text stack ───────────────────────────────────────────────────────────
 function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName: string }) {
-  const colors = useColors();
   return (
     <View style={styles.textStack}>
       <Text style={styles.textQuoteMark}>"</Text>
       <View style={styles.textStackInner}>
         {blocks.map((block, i) => (
           <View key={block.id}>
-            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: colors.border }]} />}
-            <Text style={[styles.textContent, { color: colors.foreground }]}>
+            {i > 0 && <View style={[styles.textSeparator, { backgroundColor: "rgba(255,255,255,0.08)" }]} />}
+            <Text style={[styles.textContent, { color: "rgba(255,255,255,0.92)" }]}>
               {block.text || "…"}
             </Text>
           </View>
         ))}
-        <Text style={[styles.textFrom, { color: colors.mutedForeground }]}>— {creatorName}</Text>
+        <Text style={[styles.textFrom, { color: "rgba(255,255,255,0.38)" }]}>— {creatorName}</Text>
       </View>
     </View>
   );
@@ -413,7 +412,6 @@ function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName:
 
 // ─── Main screen ──────────────────────────────────────────────────────────
 export default function NavigateScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { receivedTour } = useTour();
 
@@ -444,7 +442,6 @@ export default function NavigateScreen() {
       const playUrl = (raw.startsWith("http://") || raw.startsWith("https://"))
         ? raw
         : getMediaServingUrl(raw);
-      console.log(`[navigate] soundtrack url resolved: "${playUrl.slice(0, 80)}..."`);
       setSoundtrackUrl(
         playUrl,
         receivedTour?.soundtrackStartMs ?? null,
@@ -517,12 +514,12 @@ export default function NavigateScreen() {
 
   if (!receivedTour) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Text style={[styles.errorText, { color: colors.mutedForeground }]}>
+      <View style={[styles.center, { backgroundColor: "#0A0205" }]}>
+        <Text style={[styles.errorText, { color: "rgba(255,255,255,0.45)" }]}>
           No memory loaded. Please go back and enter a code.
         </Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={[styles.backLink, { color: colors.primary }]}>Go back</Text>
+          <Text style={[styles.backLink, { color: "#E84855" }]}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -755,7 +752,7 @@ export default function NavigateScreen() {
   const cameraActive = isCameraMode && locationGranted === true;
 
   return (
-    <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : colors.background }]}>
+    <View style={[styles.container, { backgroundColor: cameraActive ? "#000" : "#0A0205" }]}>
       {/* ── Camera immersion — handles both nav AND memory phases ── */}
       {cameraActive && (
         <CameraImmersionView
@@ -796,8 +793,8 @@ export default function NavigateScreen() {
           styles.header,
           {
             paddingTop: paddingTop + 10,
-            borderBottomColor: cameraActive ? "transparent" : colors.border,
-            backgroundColor: cameraActive ? "transparent" : colors.background,
+            borderBottomColor: cameraActive ? "transparent" : "rgba(255,255,255,0.07)",
+            backgroundColor: cameraActive ? "transparent" : "#0A0205",
           },
         ]}
       >
@@ -808,13 +805,13 @@ export default function NavigateScreen() {
           <Feather
             name="x"
             size={20}
-            color={cameraActive ? "rgba(255,255,255,0.8)" : colors.mutedForeground}
+            color="rgba(255,255,255,0.5)"
           />
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
           <Text
-            style={[styles.headerTitle, { color: cameraActive ? "#fff" : colors.foreground }]}
+            style={[styles.headerTitle, { color: "#fff" }]}
             numberOfLines={1}
           >
             {receivedTour.title}
@@ -827,9 +824,9 @@ export default function NavigateScreen() {
                   styles.progressPill,
                   {
                     backgroundColor:
-                      i < waypointIndex ? colors.success
-                      : i === waypointIndex ? colors.primary
-                      : cameraActive ? "rgba(255,255,255,0.28)" : colors.border,
+                      i < waypointIndex ? "rgba(52,199,89,0.65)"
+                      : i === waypointIndex ? "#E84855"
+                      : "rgba(255,255,255,0.15)",
                     flex: i === waypointIndex ? 2 : 1,
                   },
                 ]}
@@ -848,12 +845,8 @@ export default function NavigateScreen() {
               style={[
                 styles.viewToggle,
                 {
-                  backgroundColor: cameraActive
-                    ? "rgba(255,255,255,0.16)"
-                    : colors.secondary,
-                  borderColor: cameraActive
-                    ? "rgba(255,255,255,0.22)"
-                    : colors.border,
+                  backgroundColor: "rgba(255,255,255,0.08)",
+                  borderColor: "rgba(255,255,255,0.14)",
                 },
               ]}
               onPress={() => setIsCameraMode((v) => !v)}
@@ -862,12 +855,12 @@ export default function NavigateScreen() {
               <Feather
                 name={isCameraMode ? "map" : "camera"}
                 size={13}
-                color={cameraActive ? "#fff" : colors.foreground}
+                color="rgba(255,255,255,0.75)"
               />
               <Text
                 style={[
                   styles.viewToggleText,
-                  { color: cameraActive ? "#fff" : colors.foreground },
+                  { color: "rgba(255,255,255,0.75)" },
                 ]}
               >
                 {isCameraMode ? "Map" : "Camera"}
@@ -889,27 +882,27 @@ export default function NavigateScreen() {
           )}
 
           <View style={styles.destinationBlock}>
-            <Text style={[styles.headingLabel, { color: colors.mutedForeground }]}>
+            <Text style={[styles.headingLabel, { color: "rgba(255,255,255,0.38)" }]}>
               HEADING TO
             </Text>
             {currentWaypoint.locationRef ? (
               <>
-                <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
+                <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
                   {currentWaypoint.locationRef}
                 </Text>
-                <Text style={[styles.locationRefLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
+                <Text style={[styles.locationRefLabel, { color: "rgba(255,255,255,0.45)" }]} numberOfLines={1}>
                   {currentWaypoint.title}
                 </Text>
               </>
             ) : (
-              <Text style={[styles.destinationName, { color: colors.foreground }]} numberOfLines={2}>
+              <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
                 {currentWaypoint.title}
               </Text>
             )}
             {distance !== null && (
-              <View style={[styles.distancePill, { backgroundColor: colors.secondary }]}>
-                <Feather name="navigation" size={12} color={colors.primary} />
-                <Text style={[styles.distanceText, { color: colors.primary }]}>
+              <View style={[styles.distancePill, { backgroundColor: "rgba(232,72,85,0.1)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(232,72,85,0.25)" }]}>
+                <Feather name="navigation" size={12} color="#E84855" />
+                <Text style={[styles.distanceText, { color: "#E84855" }]}>
                   {distance < 1000
                     ? `${Math.round(distance)} m away`
                     : `${(distance / 1000).toFixed(1)} km away`}
@@ -920,15 +913,15 @@ export default function NavigateScreen() {
 
           {locationGranted === false ? (
             <View style={styles.locationDenied}>
-              <Feather name="map-pin" size={32} color={colors.mutedForeground} />
-              <Text style={[styles.locationDeniedText, { color: colors.mutedForeground }]}>
+              <Feather name="map-pin" size={32} color="rgba(255,255,255,0.28)" />
+              <Text style={[styles.locationDeniedText, { color: "rgba(255,255,255,0.45)" }]}>
                 Location access is required to navigate.{"\n"}Enable it in Settings.
               </Text>
             </View>
           ) : locationGranted === null ? (
             <View style={styles.center}>
-              <ActivityIndicator color={colors.primary} size="large" />
-              <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
+              <ActivityIndicator color="#E84855" size="large" />
+              <Text style={[styles.loadingText, { color: "rgba(255,255,255,0.45)" }]}>
                 Finding your location…
               </Text>
             </View>
@@ -939,19 +932,19 @@ export default function NavigateScreen() {
           <TouchableOpacity
             style={[
               styles.arrivedBtn,
-              { backgroundColor: isNearby ? colors.primary : colors.muted, shadowColor: colors.primary },
+              { backgroundColor: isNearby ? "#E84855" : "rgba(255,255,255,0.07)", shadowColor: "#E84855" },
             ]}
             onPress={handleArrived}
             disabled={!isNearby}
             activeOpacity={0.85}
           >
-            <Feather name="map-pin" size={19} color={isNearby ? "#fff" : colors.mutedForeground} />
-            <Text style={[styles.arrivedText, { color: isNearby ? "#fff" : colors.mutedForeground }]}>
+            <Feather name="map-pin" size={19} color={isNearby ? "#fff" : "rgba(255,255,255,0.3)"} />
+            <Text style={[styles.arrivedText, { color: isNearby ? "#fff" : "rgba(255,255,255,0.3)" }]}>
               {isNearby ? "I'm Here!" : "Get closer to unlock"}
             </Text>
           </TouchableOpacity>
 
-          <Text style={[styles.navCredit, { color: colors.mutedForeground, paddingBottom: paddingBottom + 4 }]}>
+          <Text style={[styles.navCredit, { color: "rgba(255,255,255,0.3)", paddingBottom: paddingBottom + 4 }]}>
             A memory crafted by {receivedTour.creatorName}
           </Text>
         </View>
@@ -961,15 +954,15 @@ export default function NavigateScreen() {
       {navState === "revealed" && !cameraActive && (
         <>
           {/* Stop header */}
-          <View style={[styles.revealHeader, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.revealMemoryNum, { color: colors.primary }]}>
+          <View style={[styles.revealHeader, { borderBottomColor: "rgba(255,255,255,0.07)" }]}>
+            <Text style={[styles.revealMemoryNum, { color: "#E84855" }]}>
               Memory {waypointIndex + 1} of {sortedWaypoints.length}
             </Text>
-            <Text style={[styles.revealTitle, { color: colors.foreground }]}>
+            <Text style={[styles.revealTitle, { color: "#fff" }]}>
               {currentWaypoint.title}
             </Text>
             {currentWaypoint.locationRef ? (
-              <Text style={[styles.revealLocationRef, { color: colors.mutedForeground }]} numberOfLines={1}>
+              <Text style={[styles.revealLocationRef, { color: "rgba(255,255,255,0.42)" }]} numberOfLines={1}>
                 {currentWaypoint.locationRef}
               </Text>
             ) : null}
@@ -1015,9 +1008,9 @@ export default function NavigateScreen() {
           </Animated.View>
 
           {/* Fixed "Next Stop" footer */}
-          <View style={[styles.revealFooter, { paddingBottom, borderTopColor: colors.border }]}>
+          <View style={[styles.revealFooter, { paddingBottom, borderTopColor: "rgba(255,255,255,0.07)" }]}>
             <TouchableOpacity
-              style={[styles.nextStopBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+              style={[styles.nextStopBtn, { backgroundColor: "#E84855", shadowColor: "#E84855" }]}
               onPress={handleNext}
               activeOpacity={0.85}
             >
@@ -1208,8 +1201,10 @@ const styles = StyleSheet.create({
   audioCard: {
     marginHorizontal: 20,
     marginVertical: 8,
-    backgroundColor: "#FFF0EE",
+    backgroundColor: "rgba(232,72,85,0.06)",
     borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(232,72,85,0.18)",
     padding: 20,
     gap: 10,
   },

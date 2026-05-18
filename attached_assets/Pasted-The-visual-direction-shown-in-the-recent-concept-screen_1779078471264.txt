@@ -1,0 +1,150 @@
+The visual direction shown in the recent concept screens is exactly the direction Lumora should evolve into.
+
+The concepts finally feel cinematic, emotional, immersive, premium, and emotionally intentional instead of functional prototype screens with colour overlays.
+
+Right now only the naming screen partially reflects this new design language. The rest of the implemented app still structurally feels like the old UI with minor colour changes.
+
+I want the ENTIRE app to evolve into the visual and interaction language shown in these concept screens.
+
+This is not a reskin.
+This is a full design-system evolution.
+
+The concept screens should become the foundation for:
+
+* creation flow
+* editing flow
+* draft state
+* waiting/released state
+* sealed/begun state
+* landing page
+* memory cards
+* stop editing
+* atmosphere/music selection
+* preview flow
+* memory management
+* revisiting memories
+
+The goal is:
+Lumora should feel like one cinematic emotional product from beginning to end.
+
+Important observations from the concepts that should become core design principles:
+
+1. Cinematic darkness + emotional glow
+
+The dark gradient backgrounds, subtle grids, glowing paths, warm coral/orange/purple lighting, and atmospheric depth make the app finally feel emotional and immersive.
+
+This visual language should become global throughout the app.
+
+Not every screen needs to be dark, but the emotional cinematic atmosphere should remain consistent everywhere.
+
+2. The map-first storytelling approach is MUCH stronger
+
+The draft/waiting/sealed concept screens where the journey path visually exists on the map are significantly better than the current utilitarian stop list UI.
+
+The map should feel alive and emotionally connected to the journey.
+
+The stop cards and the route should visually relate to each other.
+
+3. Different memory states finally feel emotionally distinct
+
+Draft:
+feels unfinished and becoming.
+
+Waiting:
+feels released into the world but untouched.
+
+Sealed:
+feels emotionally frozen and permanent.
+
+This is excellent and should become real throughout the app — not just sample concepts.
+
+The colour palettes, glow behaviour, labels, and interaction restrictions should emotionally communicate state without needing technical explanations.
+
+4. The current “Atmosphere” section still breaks immersion
+
+The built-in soundtrack cards still consume too much visual space and feel generic.
+
+I do NOT want generic music-library UI.
+
+The music system should feel cinematic and subtle.
+
+The uploaded soundtrack should become the primary experience.
+
+Built-in tracks should either:
+
+* be removed entirely,
+    OR
+* become extremely minimal atmospheric presets integrated elegantly into the page instead of giant cards.
+
+The current giant music tiles damage the emotional aesthetic and consume too much vertical space.
+
+5. The draft-style creation screen should become the REAL creation flow
+
+The concept draft screen is significantly better than the currently implemented “Add Stops” screen.
+
+That concept should become:
+
+* the actual creating flow
+* the actual editing flow
+* the actual draft experience
+
+Not just a mockup.
+
+When creating or editing:
+
+* the map should remain visually dominant
+* the route should visually grow
+* stops should feel like connected emotional moments
+* the creator should feel like they are building a journey, not filling forms
+
+6. Landing page should evolve into this same visual language
+
+The “My Memories” and “Received Journeys” page still visually belongs to the older UI system.
+
+That page should also evolve into this cinematic language:
+
+* atmospheric backgrounds
+* emotional depth
+* stronger typography hierarchy
+* elegant memory cards
+* subtle motion
+* emotional state indicators
+* immersive spacing and glow treatment
+
+The app should no longer feel like:
+“normal app screens with pretty colours.”
+
+It should feel like:
+a cinematic memory medium.
+
+7. Editing and creation should remain unified
+
+The new visual language should apply equally to:
+
+* creating new memories
+* editing drafts
+* editing waiting memories
+* viewing sealed memories
+
+The user should always feel like they are interacting with the same living memory system.
+
+Not separate flows stitched together.
+
+8. Prioritise emotional pacing over dense utility layouts
+
+Current issue:
+too many boxed sections,
+too many stacked cards,
+too much “settings-panel energy.”
+
+The concept screens succeed because:
+
+* spacing breathes
+* focus is singular
+* hierarchy is cinematic
+* actions feel intentional
+* the interface emotionally guides attention
+
+That philosophy should now drive the actual implementation.
+
+Please use the concept screens as the actual visual foundation for Lumora moving forward, not as isolated inspiration pieces.

@@ -34,12 +34,6 @@ function timeAgo(iso: string): string {
   return `${Math.floor(days / 365)}y ago`;
 }
 
-function stopColor(index: number, total: number): string {
-  if (total === 1) return "#E84855";
-  if (index === 0) return "#34C759";
-  if (index === total - 1) return "#E84855";
-  return "#7E57C2";
-}
 
 export default function ArchiveScreen() {
   const insets = useSafeAreaInsets();
@@ -150,7 +144,7 @@ export default function ArchiveScreen() {
           const blocks = (wp.storyBlocks as { id: string }[] | null | undefined) ?? [];
           return (
             <View key={wp.id} style={styles.stopRow}>
-              <View style={[styles.stopBadge, { backgroundColor: stopColor(i, stopCount) }]}>
+              <View style={[styles.stopBadge, { backgroundColor: "rgba(140,90,200,0.55)" }]}>
                 <Text style={styles.stopBadgeNum}>{i + 1}</Text>
               </View>
               <View style={styles.stopBody}>

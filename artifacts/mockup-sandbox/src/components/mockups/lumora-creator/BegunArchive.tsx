@@ -105,7 +105,7 @@ export function BegunArchive() {
           borderRadius: 12, padding: '11px 14px',
           marginBottom: 16,
         }}>
-          <p style={{ margin: 0, fontSize: 12.5, color: 'rgba(180,140,220,0.55)', lineHeight: 1.55, fontStyle: 'italic', fontFamily: 'Caveat, cursive', fontSize: 16 }}>
+          <p style={{ margin: 0, color: 'rgba(180,140,220,0.55)', lineHeight: 1.55, fontStyle: 'italic', fontFamily: 'Caveat, cursive', fontSize: 16 }}>
             "This memory is now living in someone else's world."
           </p>
         </div>
