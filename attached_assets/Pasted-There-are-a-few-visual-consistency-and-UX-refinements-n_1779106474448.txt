@@ -1,0 +1,129 @@
+There are a few visual consistency and UX refinements needed in the memory action system.
+
+The new lifecycle-based long-press interaction is working well conceptually, but some visual hierarchy and action consistency issues remain.
+
+────────────────────
+1. SEALED MEMORY ACTION BUTTON COLOUR ISSUE
+────────────────────
+
+Currently:
+the action button for sealed/begun memories uses:
+- a light purple background
+- and similarly light text
+
+This causes:
+- weak contrast
+- poor readability
+- text blending into the button surface
+- reduced premium feel
+
+Meanwhile:
+Draft and Waiting cards correctly use:
+- darker/tinted surfaces
+- lighter readable text
+- stronger contrast hierarchy
+
+The Sealed memory action buttons should follow the same contrast philosophy.
+
+Please redesign the sealed-state action button colours so:
+- the text is clearly readable
+- contrast feels intentional
+- the button still preserves the sealed/preserved emotional colour palette
+- but no longer visually blends together
+
+The current implementation feels visually unfinished compared to the other states.
+
+────────────────────
+2. RECEIVED JOURNEYS ACTION BUTTON COLOUR ISSUE
+────────────────────
+
+The “Remove From My Library” button inside Received Journeys currently follows the same problematic light-purple-on-light-purple colour scheme as Sealed memories.
+
+This creates the same issue:
+- weak readability
+- low visual hierarchy
+- text blending into the background
+
+Received journeys should either:
+- inherit the improved contrast system from Draft/Waiting cards
+OR
+- receive their own unique colour palette
+
+BUT:
+that palette should still feel emotionally integrated into Lumora’s cinematic design language.
+
+It should:
+- feel premium
+- maintain readability
+- preserve emotional softness
+- not visually disappear
+
+────────────────────
+3. RECEIVED JOURNEYS ACTION STRUCTURE
+────────────────────
+
+Current long-press actions:
+1. Replay Journey
+2. View Scrapbook
+3. Remove From My Library
+
+Replay Journey works correctly.
+
+However:
+“View Scrapbook” is no longer the right action wording or emotional behavior.
+
+Instead:
+this should become:
+“Create Recap”
+
+And it should behave exactly like:
+the existing cinematic recap flow already available at the end of the journey experience.
+
+Meaning:
+- launch the cinematic recap experience
+- preserve the immersive replay structure
+- allow replay/sharing/export exactly like the existing recap system
+- maintain soundtrack + cinematic pacing where supported
+
+The terminology should feel:
+more cinematic,
+more emotional,
+and more aligned with Lumora’s storytelling identity.
+
+────────────────────
+4. RECEIVED JOURNEY ACTION PALETTE
+────────────────────
+
+The Received Journey actions should visually feel:
+distinct from creator-owned memories,
+but still part of the same emotional ecosystem.
+
+Potential direction:
+- slightly cooler atmospheric tones
+- softer preserved-memory palette
+- subtle emotional distinction from creator cards
+
+But:
+maintain the same:
+- contrast quality
+- cinematic glow system
+- readability standards
+- premium visual hierarchy
+
+────────────────────
+IMPORTANT
+────────────────────
+
+Please do not treat these as isolated colour tweaks.
+
+This is about:
+- visual hierarchy
+- emotional readability
+- state clarity
+- cinematic consistency
+- preserving Lumora’s premium identity
+
+All lifecycle states and memory ownership types should now feel:
+intentional,
+cohesive,
+and emotionally distinct.

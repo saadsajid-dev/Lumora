@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -455,10 +455,12 @@ export default function NavigateScreen() {
     return () => { setSoundtrackUrl(null); };
   }, [receivedTour?.soundtrackUrl, receivedTour?.soundtrackStartMs, receivedTour?.soundtrackEndMs]);
 
+  const { openRecap } = useLocalSearchParams<{ openRecap?: string }>();
+
   const [waypointIndex, setWaypointIndex] = useState(0);
   const [navState, setNavState] = useState<NavState>("navigating");
-  const [isComplete, setIsComplete] = useState(false);
-  const [showRecap, setShowRecap] = useState(false);
+  const [isComplete, setIsComplete] = useState(openRecap === "true");
+  const [showRecap, setShowRecap] = useState(openRecap === "true");
   const [generatingMemoir, setGeneratingMemoir] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
   const scrapbookRef = useRef<View>(null);

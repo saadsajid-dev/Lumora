@@ -154,15 +154,18 @@ export function MemoryActionSheet({
 
   function goViewScrapbook() {
     dismiss();
-    if (kind === "creator-begun") {
-      router.push({
-        pathname: "/(tabs)/create/archive",
-        params: { tourId, tourCode },
-      });
-    } else if (tourCode) {
+    router.push({
+      pathname: "/(tabs)/create/archive",
+      params: { tourId, tourCode },
+    });
+  }
+
+  function goCreateRecap() {
+    dismiss();
+    if (tourCode) {
       router.push({
         pathname: "/(tabs)/receive/reopen",
-        params: { code: tourCode, title: tourTitle },
+        params: { code: tourCode, title: tourTitle, recap: "true" },
       });
     }
   }
@@ -251,6 +254,7 @@ export function MemoryActionSheet({
             onPreviewAgain={goPreviewAgain}
             onReplayJourney={goReplayJourney}
             onViewScrapbook={goViewScrapbook}
+            onCreateRecap={goCreateRecap}
             onDeleteDraft={() => setStage("confirm-delete")}
             onWithdrawJourney={() => setStage("confirm-withdraw")}
             onRemoveFromLibrary={() =>
@@ -301,7 +305,7 @@ export function MemoryActionSheet({
             }
             confirmLabel="Remove From My Library"
             cancelLabel="Keep It"
-            confirmColor="rgba(160,115,220,0.95)"
+            confirmColor="#8B4EC2"
             busy={busy}
             onConfirm={confirmRemoveCreator}
             onCancel={() => setStage("actions")}
@@ -316,7 +320,7 @@ export function MemoryActionSheet({
             }
             confirmLabel="Remove From My Library"
             cancelLabel="Keep It"
-            confirmColor="rgba(160,115,220,0.95)"
+            confirmColor="#219F99"
             busy={busy}
             onConfirm={confirmRemoveReceiver}
             onCancel={() => setStage("actions")}
@@ -337,6 +341,7 @@ interface ActionsPaneProps {
   onPreviewAgain: () => void;
   onReplayJourney: () => void;
   onViewScrapbook: () => void;
+  onCreateRecap: () => void;
   onDeleteDraft: () => void;
   onWithdrawJourney: () => void;
   onRemoveFromLibrary: () => void;
@@ -350,6 +355,7 @@ function ActionsPane({
   onPreviewAgain,
   onReplayJourney,
   onViewScrapbook,
+  onCreateRecap,
   onDeleteDraft,
   onWithdrawJourney,
   onRemoveFromLibrary,
@@ -423,7 +429,7 @@ function ActionsPane({
           label="Remove From My Library"
           onPress={onRemoveFromLibrary}
           destructive
-          destructiveColor="rgba(160,115,220,0.9)"
+          destructiveColor="#C08EF0"
         />
       </View>
     );
@@ -437,9 +443,9 @@ function ActionsPane({
         onPress={onReplayJourney}
       />
       <ActionButton
-        icon="book-open"
-        label="View Scrapbook"
-        onPress={onViewScrapbook}
+        icon="film"
+        label="Create Recap"
+        onPress={onCreateRecap}
       />
       <View style={styles.separator} />
       <ActionButton
@@ -447,7 +453,7 @@ function ActionsPane({
         label="Remove From My Library"
         onPress={onRemoveFromLibrary}
         destructive
-        destructiveColor="rgba(160,115,220,0.9)"
+        destructiveColor="#3ECFC7"
       />
     </View>
   );
