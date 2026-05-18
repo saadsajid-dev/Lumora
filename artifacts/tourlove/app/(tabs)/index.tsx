@@ -192,7 +192,7 @@ export default function LibraryScreen() {
       <View style={styles.actions}>
         <TouchableOpacity
           style={styles.actionPrimary}
-          onPress={() => router.push("/(tabs)/create/choose")}
+          onPress={() => router.push("/(tabs)/create")}
           activeOpacity={0.88}
         >
           <Feather name="map-pin" size={16} color="#fff" />
@@ -223,6 +223,12 @@ export default function LibraryScreen() {
             )}
           </View>
 
+          {(created?.length ?? 0) > 0 && (
+            <Text style={[styles.sectionTagline, { color: colors.mutedForeground }]}>
+              Your journeys live here. Tap any card to revisit or refine.
+            </Text>
+          )}
+
           {loadingCreated ? (
             <ActivityIndicator color={colors.primary} style={{ marginLeft: 24 }} />
           ) : (created?.length ?? 0) === 0 ? (
@@ -232,7 +238,7 @@ export default function LibraryScreen() {
                 Your first memory is waiting to be made
               </Text>
               <TouchableOpacity
-                onPress={() => router.push("/(tabs)/create/choose")}
+                onPress={() => router.push("/(tabs)/create")}
                 style={[styles.emptyAction, { borderColor: colors.primary }]}
               >
                 <Text style={[styles.emptyActionText, { color: colors.primary }]}>Create one</Text>
@@ -300,7 +306,8 @@ const styles = StyleSheet.create({
   actionSecondaryText:{ fontSize: 15, fontFamily: "Inter_600SemiBold" },
   scroll:             { flex: 1 },
   section:            { marginBottom: 32 },
-  sectionHeader:      { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 24, marginBottom: 14 },
+  sectionHeader:      { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 24, marginBottom: 6 },
+  sectionTagline:     { fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic", paddingHorizontal: 24, marginBottom: 12, opacity: 0.6 },
   sectionTitle:       { fontSize: 18, fontFamily: "Inter_700Bold" },
   sectionCount:       { fontSize: 14, fontFamily: "Inter_400Regular" },
   horizontalList:     { paddingHorizontal: 24, gap: 12 },

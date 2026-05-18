@@ -77,11 +77,6 @@ const GUIDE: Record<string, GuideEntry> = {
     body: "Layer what this place holds — text, photos, voice, or video. Each piece reveals in sequence when someone arrives here.\n\nThink about order. The first thing they see sets the emotional tone for the whole stop.",
     note: "Text and images often work best together.",
   },
-  choose: {
-    headline: "What would you like to do?",
-    body: "Tap 'Create New Memory' to begin from scratch — you'll name the journey, then pin stops and build what each place holds.\n\nTap 'Edit Existing Memory' to return to something you've already built. Memories can be refined before sharing, up to three times.",
-    note: "Once a memory is shared and locked, it can no longer be edited.",
-  },
   preview: {
     headline: "See it as they will",
     body: "You're walking through the journey as a receiver would — stop by stop, memory by memory.\n\n'I'm Here' is always unlocked in preview so you can move freely. If the pacing or content doesn't feel right, go back and adjust before sharing.",

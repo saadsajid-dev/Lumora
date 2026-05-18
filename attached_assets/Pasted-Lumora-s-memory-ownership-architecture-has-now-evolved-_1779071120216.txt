@@ -1,0 +1,127 @@
+Lumora’s memory ownership architecture has now evolved beyond the old “edit by entering a code” system.
+
+I want to redesign the creator editing flow completely.
+
+IMPORTANT:
+Editing should now feel:
+- personal
+- persistent
+- library-driven
+- ownership-based
+
+NOT:
+- utility-based
+- code-based
+- transactional
+
+────────────────────
+REMOVE OLD EDIT FLOW
+────────────────────
+
+Please remove:
+- “Edit Existing Memory” button
+- edit-by-code flow
+- edit validation via manual code entry
+- creator edit lookup screens
+
+These systems are now redundant because:
+the app already has:
+- authenticated accounts
+- persistent “My Memories”
+- ownership-aware memory cards
+
+────────────────────
+NEW EDITING STRUCTURE
+────────────────────
+
+The “My Memories” section should become:
+the creator’s primary workspace.
+
+Meaning:
+- tapping a memory card the creator owns should become the ONLY entry point for editing/revisiting that memory.
+
+This should feel:
+- natural
+- emotional
+- Apple-like
+- persistent
+
+Like:
+revisiting something you created.
+
+NOT:
+searching for something with a code.
+
+────────────────────
+CREATE MEMORY BUTTON
+────────────────────
+
+The “Create Memory” button should now ONLY represent:
+creating a brand new memory.
+
+Meaning:
+remove the intermediate screen containing:
+- Create New Memory
+- Edit Existing Memory
+
+Instead:
+“Create Memory”
+should directly begin:
+a new memory journey flow.
+
+Optional:
+You may preserve a lightweight cinematic transitional screen if it improves emotional pacing.
+
+────────────────────
+DISCOVER FLOW
+────────────────────
+
+The “Discover” flow should remain unchanged.
+
+Discovering a memory still correctly requires:
+- a shared code
+- invitation-based access
+
+That architecture still makes sense emotionally and structurally.
+
+────────────────────
+MY MEMORIES UX
+────────────────────
+
+Under “My Memories”:
+add a subtle contextual note explaining the new behavior naturally.
+
+Example direction:
+“Your journeys live here. Tap a memory to revisit or refine it.”
+
+Do NOT make this:
+- tutorial-like
+- instructional
+- noisy
+
+Keep it:
+- cinematic
+- subtle
+- emotionally integrated
+
+────────────────────
+IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora should now increasingly feel like:
+- a living memory library
+- a persistent emotional archive
+- a creator’s evolving memory space
+
+NOT:
+- a tool requiring validation codes to manage your own creations.
+
+Preserve:
+- soundtrack indicators
+- share codes
+- lock states
+- existing card layouts
+- memory ownership logic
+
+while restructuring the editing architecture around:
+ownership and persistence.
