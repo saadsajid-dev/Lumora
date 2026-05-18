@@ -21,6 +21,8 @@ interface TourMapProps {
   onPress: (coord: MarkerCoord) => void;
   flyTo?: Region | null;
   onWaypointPress?: (wp: Waypoint) => void;
+  onMapRef?: (ref: MapView) => void;
+  onRegionChangeComplete?: () => void;
 }
 
 // Cinematic marker accent colors per stop index
@@ -93,6 +95,8 @@ export default function TourMap({
   onPress,
   flyTo,
   onWaypointPress,
+  onMapRef,
+  onRegionChangeComplete,
 }: TourMapProps) {
   const mapRef = useRef<MapView>(null);
 
@@ -145,6 +149,8 @@ export default function TourMap({
         }
         showsUserLocation
         onPress={(e) => onPress(e.nativeEvent.coordinate)}
+        onMapReady={() => { if (mapRef.current && onMapRef) onMapRef(mapRef.current); }}
+        onRegionChangeComplete={onRegionChangeComplete}
       >
         {/* Confirmed waypoint markers */}
         {waypoints.map((wp, i) => {

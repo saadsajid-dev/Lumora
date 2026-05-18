@@ -1,0 +1,156 @@
+MAP SCREEN REFINEMENT — FLOATING LABEL + CORAL ICON FIX
+
+The latest implementation is directionally correct, but two important issues still remain:
+
+━━━━━━━━━━━━━━━━━━━
+1. CORAL INFO ICON STILL EXISTS
+━━━━━━━━━━━━━━━━━━━
+
+Even though the current waypoints.tsx implementation cannot find the coral info icon directly inside the map screen code, it is STILL appearing visually on the screen.
+
+This likely means:
+the coral info orb is being inherited globally or injected from another layout layer, most likely from the tour naming screen or shared workflow wrapper.
+
+Please trace where this icon is being mounted globally and ensure:
+
+- the map screen does NOT render the coral info orb
+- the search bar row remains visually clean
+- no floating orb overlaps or crowds the search container
+- the map experience feels minimal and breathable
+
+The map screen should ONLY contain:
+- back orb
+- search bar
+- floating stop labels
+- map pins
+- locate-me orb
+- bottom cinematic CTA
+
+Nothing else.
+
+━━━━━━━━━━━━━━━━━━━
+2. FLOATING LABEL POSITIONING IS WRONG
+━━━━━━━━━━━━━━━━━━━
+
+The new floating label implementation became TOO detached from the actual stop.
+
+Right now:
+- it appears near the middle of the screen
+- feels disconnected from the selected pin
+- is oversized
+- dominates the map visually
+
+That is NOT the intended behaviour.
+
+━━━━━━━━━━━━━━━━━━━
+DESIRED BEHAVIOUR
+━━━━━━━━━━━━━━━━━━━
+
+The floating label should still be dynamically connected to the actual dropped stop location.
+
+It should:
+- appear NEAR the relevant pin
+- remain spatially associated with that stop
+- float beside it
+- NOT appear in a fixed screen position
+
+Think:
+a cinematic annotation attached to a memory point.
+
+━━━━━━━━━━━━━━━━━━━
+CORRECT POSITIONING
+━━━━━━━━━━━━━━━━━━━
+
+The label should:
+- appear on the RIGHT side of the pin
+- maintain comfortable visible breathing space
+- NEVER overlap the marker
+- NEVER touch the marker directly
+- feel visually tethered to the stop location
+
+It should behave like:
+a softly floating emotional note beside the pin.
+
+━━━━━━━━━━━━━━━━━━━
+LABEL SIZE REFINEMENT
+━━━━━━━━━━━━━━━━━━━
+
+The current label is far too large.
+
+Reduce:
+- container width
+- vertical padding
+- font sizes
+- overall visual footprint
+
+It should become:
+- elegant
+- compact
+- cinematic
+- subtle
+
+NOT:
+a dominant modal card.
+
+━━━━━━━━━━━━━━━━━━━
+TYPOGRAPHY ADJUSTMENTS
+━━━━━━━━━━━━━━━━━━━
+
+Keep the SAME:
+- colour palette
+- contrast
+- glass styling
+- handwritten emotional feel
+
+But reduce sizing.
+
+Desired hierarchy:
+
+Top line:
+YOU WERE HERE
+- small
+- subtle
+- ambient
+- cinematic uppercase
+
+Bottom line:
+leave something behind →
+- smaller Caveat handwriting
+- emotional
+- elegant
+- compact
+
+━━━━━━━━━━━━━━━━━━━
+ANIMATION BEHAVIOUR
+━━━━━━━━━━━━━━━━━━━
+
+Keep the floating animation.
+
+But:
+- movement should be softer
+- smaller amplitude
+- subtle enough to feel alive
+- not visually distracting
+
+The label should feel like:
+it is gently hovering beside the memory.
+
+━━━━━━━━━━━━━━━━━━━
+OVERALL GOAL
+━━━━━━━━━━━━━━━━━━━
+
+The stop labels should feel:
+- emotionally anchored to the map
+- cinematic
+- premium
+- subtle
+- spatially elegant
+
+NOT:
+- random floating cards
+- center-screen overlays
+- detached UI panels
+- oversized speech bubbles
+
+Preserve the atmospheric direction already achieved.
+Only refine the positioning, scale, and spatial attachment logic.
