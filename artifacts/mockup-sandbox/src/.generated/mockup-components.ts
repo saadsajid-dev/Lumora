@@ -2,7 +2,10 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/lumora-creator/BegunArchive.tsx": () => import("../components/mockups/lumora-creator/BegunArchive.tsx"),
+  "./components/mockups/lumora-creator/CinematicMap.tsx": () => import("../components/mockups/lumora-creator/CinematicMap.tsx"),
   "./components/mockups/lumora-creator/DraftBuild.tsx": () => import("../components/mockups/lumora-creator/DraftBuild.tsx"),
+  "./components/mockups/lumora-creator/MomentComposer.tsx": () => import("../components/mockups/lumora-creator/MomentComposer.tsx"),
+  "./components/mockups/lumora-creator/StopCards.tsx": () => import("../components/mockups/lumora-creator/StopCards.tsx"),
   "./components/mockups/lumora-creator/TitleScreen.tsx": () => import("../components/mockups/lumora-creator/TitleScreen.tsx"),
   "./components/mockups/lumora-creator/WaitingBuild.tsx": () => import("../components/mockups/lumora-creator/WaitingBuild.tsx")
 };

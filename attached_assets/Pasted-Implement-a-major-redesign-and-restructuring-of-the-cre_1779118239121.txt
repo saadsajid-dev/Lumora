@@ -1,0 +1,354 @@
+Implement a major redesign and restructuring of the creator workflow experience in Lumora.
+This is not just a colour adjustment request — this is a structural, emotional, cinematic UX transformation request.
+
+The current creator workflow still feels too much like:
+
+* a utility app
+* a form editor
+* a dashboard/CMS
+* a productivity interface
+
+even though the rest of Lumora already feels:
+
+* cinematic
+* poetic
+* immersive
+* emotional
+* atmospheric
+* premium
+* soft and breathable
+
+The goal is for the creator workflow to emotionally and visually match:
+
+* the landing page
+* naming page
+* preview experience
+* receiver experience
+* sealed memory screens
+
+The creator should feel like they are:
+“crafting and planting memories into the world”
+—not filling out editable forms.
+
+⸻
+
+CORE UX PROBLEM
+
+Currently after naming a memory:
+
+* user enters a map screen
+* bottom sheet expands
+* visible editable rows/cards appear
+* upload fields behave like utility containers
+* arrows/delete controls are permanently visible
+* soundtrack behaves like another form field
+
+This creates:
+
+* admin dashboard energy
+* generic utility app feeling
+* visual heaviness
+* emotional disconnect from rest of app
+
+The workflow currently exposes too much system structure at once.
+
+We need to redesign this flow to feel:
+
+* emotional
+* modular
+* cinematic
+* story-first
+* scene-based
+* immersive
+
+⸻
+
+MAJOR STRUCTURAL CHANGE
+
+Do NOT treat stops as editable list rows anymore.
+
+Treat each stop as:
+“A scene” or “moment.”
+
+The creator should not see all editable form fields simultaneously.
+
+The flow should become more immersive and progressive.
+
+⸻
+
+NEW CREATION FLOW STRUCTURE
+
+PHASE 1 — Name the journey
+(Already strong visually. Preserve current cinematic naming screen.)
+
+↓
+
+PHASE 2 — Place moments
+Map-focused experience.
+
+This screen should ONLY focus on:
+
+* placing moments
+* visualizing path
+* seeing progression
+
+Do NOT immediately expose giant editable utility panels.
+
+When user taps map:
+
+* place glowing cinematic pin
+* subtle haptic feedback
+* soft animated ripple/glow
+
+Instead of opening large utility forms,
+show a small elegant floating action prompt like:
+
+* “Leave something here”
+* “Capture this moment”
+* “Begin this memory”
+
+Very subtle.
+Very emotional.
+Very breathable.
+
+⸻
+
+MAP EXPERIENCE REDESIGN
+
+The map screen itself should visually inherit Lumora’s cinematic identity:
+
+* darker atmospheric overlays
+* soft gradients
+* ambient glow
+* translucent glass surfaces
+* minimal utility feeling
+
+The map search field should:
+
+* match naming page styling
+* darker glass aesthetic
+* soft glow borders
+* subtle translucency
+* same emotional visual language as landing page
+
+The map should no longer feel disconnected from the app.
+
+⸻
+
+STOP COMPOSER REDESIGN
+
+When user taps an existing placed stop:
+DO NOT expand a generic bottom sheet editor.
+
+Instead:
+transition into a dedicated immersive “Moment Composer” screen.
+
+This screen should feel like:
+
+* Instagram story creation
+* Apple Journal
+* cinematic scrapbook
+* emotional storytelling studio
+
+NOT:
+
+* a productivity editor
+* CMS
+* admin panel
+
+⸻
+
+MOMENT COMPOSER STRUCTURE
+
+TOP AREA:
+Large emotional stop title.
+
+Example:
+“Where it all changed”
+NOT tiny utility input fields.
+
+Below it:
+location name as subtle atmospheric subtitle.
+
+⸻
+
+MEDIA AREA
+
+Media attachments should feel like emotional artifacts,
+NOT files.
+
+Current:
+Text / Photo / Voice / Video buttons
+
+Replace with emotionally framed actions:
+
+* Leave a thought
+* Leave a photo
+* Leave your voice
+* Leave a moment
+
+Media should visually appear as:
+
+* floating polaroids
+* cinematic voice capsules
+* scrapbook fragments
+* film stills
+* glowing memory artifacts
+
+NOT generic upload boxes.
+
+⸻
+
+REDUCE BOXINESS
+
+Current workflow uses:
+
+* too many borders
+* too many rectangles
+* too many visible containers
+
+Reduce visible hard borders significantly.
+
+Use more:
+
+* spacing
+* glow
+* layering
+* depth
+* transparency
+* gradients
+* ambient motion
+
+The creator workflow should feel breathable and elegant.
+
+⸻
+
+STOP MANAGEMENT REDESIGN
+
+Current stop cards still feel too much like:
+
+* Notion
+* Trello
+* expandable list rows
+
+Instead:
+make stop previews resemble:
+Lumora memory cards from landing page.
+
+Each stop should feel like:
+a cinematic memory fragment.
+
+Example:
+
+* stop number glows softly
+* emotional title
+* location subtitle
+* tiny emotional media indicators
+* ambient border glow
+
+Minimal controls visible by default.
+
+⸻
+
+INTERACTION PRINCIPLE
+
+Controls should appear ONLY on interaction.
+
+Do NOT permanently display:
+
+* reorder arrows
+* delete icons
+* utility controls
+
+Instead:
+
+* swipe
+* long press
+* hold interactions
+    should reveal controls contextually.
+
+This creates a cleaner and more premium experience.
+
+⸻
+
+SOUNDTRACK EXPERIENCE REDESIGN
+
+The soundtrack currently behaves like:
+just another form field.
+
+That is wrong emotionally.
+
+The soundtrack defines the atmosphere of the entire journey.
+
+It should become:
+its own cinematic creation step.
+
+After moments are placed,
+transition into:
+“Give this journey a sound”
+
+Dedicated soundtrack scene:
+
+* dark cinematic atmosphere
+* waveform-focused
+* emotional typography
+* upload-focused only
+* no built-in soundtrack presets
+* creator-uploaded soundtrack only
+
+Allow:
+
+* trim soundtrack
+* preview soundtrack
+* soft waveform animation
+
+The soundtrack should feel important and emotional.
+
+⸻
+
+REDUCE VISIBLE UI COMPLEXITY
+
+Reduce visible UI density by approximately 40–50%.
+
+The workflow currently over-explains itself visually.
+
+Trust:
+
+* transitions
+* spacing
+* motion
+* hierarchy
+* typography
+* glow
+* ambience
+
+instead of:
+
+* boxes
+* outlines
+* editable rows
+* management UI
+
+⸻
+
+MOST IMPORTANT GOAL
+
+The creator should NEVER feel like they are:
+editing data.
+
+They should feel like they are:
+
+* planting memories
+* shaping emotion
+* leaving traces in the world
+* composing an experience
+
+The creation workflow should emotionally match:
+
+* the landing page
+* preview experience
+* receiver journey flow
+* sealed memories
+* cinematic naming page
+
+The entire workflow should feel like ONE coherent emotional ecosystem.
