@@ -1,0 +1,514 @@
+COMPLETE CREATOR WORKFLOW REDESIGN REFINEMENT — MAP SCREEN + STOP STUDIO + SOUNDTRACK SCREEN
+
+IMPORTANT:
+This redesign ONLY targets the creator workflow after the naming screen.
+
+DO NOT modify:
+- receiver experience
+- preview experience logic
+- library layout
+- landing page structure
+- invitation flow
+- waiting/sealed/archive systems
+- existing cinematic colour palette
+- memory cards in the library
+
+This task is ONLY about refining the creator workflow into a truly cinematic, emotional, modular experience that matches the rest of Lumora.
+
+━━━━━━━━━━━━━━━━━━━
+OVERALL CREATIVE DIRECTION
+━━━━━━━━━━━━━━━━━━━
+
+The creator workflow must stop feeling:
+- utility-like
+- dashboard-like
+- form-based
+- uploader-based
+- CMS-like
+- admin-interface-like
+
+It should instead feel:
+- cinematic
+- poetic
+- emotional
+- immersive
+- handcrafted
+- editorial
+- modular
+- breathable
+- tactile
+
+The workflow should feel like:
+someone composing living memories.
+
+NOT:
+someone filling out forms.
+
+The visual identity should now strongly match:
+- landing page memory cards
+- receiver experience
+- cinematic preview experience
+- sealed memory screens
+- overall Lumora atmosphere
+
+━━━━━━━━━━━━━━━━━━━
+PART 1 — MAP SCREEN REDESIGN
+━━━━━━━━━━━━━━━━━━━
+
+The current map screen still feels too utility-heavy.
+
+The bottom panel structure should be REMOVED entirely.
+
+━━━━━━━━━━━━━━━━━━━
+REMOVE THESE ELEMENTS
+━━━━━━━━━━━━━━━━━━━
+
+REMOVE:
+- persistent bottom utility panel
+- soundtrack upload section from map screen
+- “Atmosphere” module from map screen
+- stop list panel from map screen
+- large utility containers
+- utility dashboard feeling
+- extra top header panel above search bar
+
+The map screen should become:
+minimal, cinematic, breathable.
+
+━━━━━━━━━━━━━━━━━━━
+NEW MAP SCREEN STRUCTURE
+━━━━━━━━━━━━━━━━━━━
+
+The map should occupy almost the entire screen.
+
+ONLY visible UI should be:
+
+TOP:
+- floating cinematic search bar
+
+MAP:
+- live map
+- user location
+- placed stops
+- dynamic route lines between stops
+
+BOTTOM RIGHT:
+- floating locate-me orb/button directly on the map
+
+NO bottom panel.
+
+━━━━━━━━━━━━━━━━━━━
+REMOVE TOP HEADER BAR
+━━━━━━━━━━━━━━━━━━━
+
+The additional floating top panel containing:
+- memory title
+- lifecycle subtitle
+- extra structure
+
+should be removed entirely.
+
+It creates visual clutter.
+
+ONLY keep:
+- floating search bar
+- subtle back/home control if needed
+- coral info orb
+
+━━━━━━━━━━━━━━━━━━━
+STOP PIN REDESIGN
+━━━━━━━━━━━━━━━━━━━
+
+Pins should NOT look like traditional map pins.
+
+Each placed stop should instead appear as:
+- glowing numbered memory markers
+
+Example:
+1
+2
+3
+
+The markers should:
+- glow softly
+- feel cinematic
+- visually connect to Lumora’s emotional style
+
+━━━━━━━━━━━━━━━━━━━
+ROUTE CONNECTIONS
+━━━━━━━━━━━━━━━━━━━
+
+Placed stops should connect using:
+- soft glowing dotted cinematic paths
+
+NOT:
+hard navigation route lines.
+
+The connection should feel emotional and beautiful.
+
+━━━━━━━━━━━━━━━━━━━
+FLOATING MEMORY LABELS
+━━━━━━━━━━━━━━━━━━━
+
+After placing a stop:
+a floating cinematic label should appear beside the stop.
+
+Before editing:
+The label should read something poetic like:
+- “You were here. Leave something behind.”
+- “This place remembers something.”
+- “Tap to compose this moment.”
+
+This label should:
+- animate softly into view
+- float naturally beside the marker
+- feel interactive and cinematic
+
+━━━━━━━━━━━━━━━━━━━
+EDIT FLOW
+━━━━━━━━━━━━━━━━━━━
+
+Tapping the floating label should open:
+the dedicated Stop Studio screen.
+
+NOT:
+a bottom sheet.
+
+━━━━━━━━━━━━━━━━━━━
+AFTER COMPLETING A STOP
+━━━━━━━━━━━━━━━━━━━
+
+When the user finishes composing the stop and returns to the map:
+
+The floating label should transform into:
+- geographical location reference
+- emotional stop name
+- subtle edit indicator/icon
+
+Example:
+“Harbour Bridge”
+“Where we met”
+
+The user should immediately understand:
+this stop can still be edited.
+
+━━━━━━━━━━━━━━━━━━━
+NO STOP LIST ON MAP SCREEN
+━━━━━━━━━━━━━━━━━━━
+
+The map itself should visually represent the journey.
+
+DO NOT show:
+- large stop list containers
+- stacked utility cards
+- reorder rows
+- expandable utility modules
+
+The map should remain visually clean and cinematic.
+
+━━━━━━━━━━━━━━━━━━━
+CONTINUE / NEXT FLOW
+━━━━━━━━━━━━━━━━━━━
+
+After the user has placed at least one stop:
+
+A single floating CTA should appear near the bottom:
+Examples:
+- Continue the journey
+- Shape the atmosphere
+- Add the soundtrack
+- Prepare the memory
+
+This CTA should direct to:
+the dedicated soundtrack screen.
+
+━━━━━━━━━━━━━━━━━━━
+PART 2 — NEW SOUNDTRACK SCREEN
+━━━━━━━━━━━━━━━━━━━
+
+The soundtrack upload must become its own cinematic screen.
+
+DO NOT keep soundtrack upload on map screen.
+
+━━━━━━━━━━━━━━━━━━━
+SOUNDTRACK SCREEN STRUCTURE
+━━━━━━━━━━━━━━━━━━━
+
+The soundtrack screen should feel:
+quiet, emotional, immersive.
+
+It should contain:
+- large atmospheric background
+- cinematic typography
+- optional soundtrack messaging
+- uploaded soundtrack preview
+
+━━━━━━━━━━━━━━━━━━━
+UPLOAD EXPERIENCE
+━━━━━━━━━━━━━━━━━━━
+
+The soundtrack upload should:
+- feel immersive
+- feel emotional
+- not resemble file uploading
+
+Examples of language:
+- “Choose the sound this memory breathes in.”
+- “What did this moment feel like?”
+- “Give this journey a pulse.”
+
+━━━━━━━━━━━━━━━━━━━
+AFTER MUSIC UPLOAD
+━━━━━━━━━━━━━━━━━━━
+
+Once music is uploaded:
+DO NOT open a new panel.
+
+Instead:
+the trimming interface should elegantly appear inline on the same screen.
+
+━━━━━━━━━━━━━━━━━━━
+SOUNDTRACK PREVIEW
+━━━━━━━━━━━━━━━━━━━
+
+The uploaded soundtrack should display:
+- original artwork/thumbnail if available
+- cinematic waveform
+- duration
+- selected trimmed range
+- subtle glowing playback state
+
+The soundtrack card should feel:
+premium and cinematic.
+
+━━━━━━━━━━━━━━━━━━━
+TRIMMING EXPERIENCE
+━━━━━━━━━━━━━━━━━━━
+
+The trim interface should:
+- feel tactile
+- smooth
+- immersive
+
+NOT:
+like utility editing software.
+
+Avoid:
+- harsh sliders
+- technical editor look
+- generic trimming UI
+
+━━━━━━━━━━━━━━━━━━━
+FINAL CTA
+━━━━━━━━━━━━━━━━━━━
+
+The final button on soundtrack screen should read:
+- Preview the journey
+- Experience the memory
+- See it unfold
+
+This transitions into:
+the existing preview experience.
+
+━━━━━━━━━━━━━━━━━━━
+PART 3 — STOP STUDIO REDESIGN
+━━━━━━━━━━━━━━━━━━━
+
+The stop studio direction is now correct structurally,
+but still visually feels partially like:
+- a form
+- uploader
+- utility editor
+
+This must now become:
+a cinematic scrapbook composition experience.
+
+━━━━━━━━━━━━━━━━━━━
+REMOVE “FORM” FEEL ENTIRELY
+━━━━━━━━━━━━━━━━━━━
+
+The stop studio should NOT resemble:
+- stacked form inputs
+- upload fields
+- utility cards
+- CMS modules
+
+It should instead feel like:
+arranging fragments of memory.
+
+━━━━━━━━━━━━━━━━━━━
+MEMORY FRAGMENTS SYSTEM
+━━━━━━━━━━━━━━━━━━━
+
+Uploaded media should become:
+living memory fragments.
+
+NEVER show labels like:
+- Photo ready
+- Voice ready
+- Video ready
+
+Actual uploaded content should always visually appear.
+
+━━━━━━━━━━━━━━━━━━━
+TEXT FRAGMENTS
+━━━━━━━━━━━━━━━━━━━
+
+Text fragments should resemble:
+- handwritten notes
+- journal paper
+- postcards
+- scrapbook memories
+
+Use:
+- handwritten/editorial typography
+- subtle paper tinting
+- cinematic shadows
+- slight imperfect rotation
+
+━━━━━━━━━━━━━━━━━━━
+PHOTO FRAGMENTS
+━━━━━━━━━━━━━━━━━━━
+
+Photos should:
+- appear large
+- immersive
+- cinematic
+- emotional
+
+Like:
+real photographs inside a memory collection.
+
+━━━━━━━━━━━━━━━━━━━
+VOICE FRAGMENTS
+━━━━━━━━━━━━━━━━━━━
+
+Voice fragments should resemble:
+- glowing preserved recordings
+- emotional audio artifacts
+
+The waveform should become:
+a visual centerpiece.
+
+━━━━━━━━━━━━━━━━━━━
+VIDEO FRAGMENTS
+━━━━━━━━━━━━━━━━━━━
+
+Video fragments should feel:
+cinematic and immersive.
+
+Like:
+preserved movie scenes.
+
+━━━━━━━━━━━━━━━━━━━
+REMOVE RIGID ACTION GRID
+━━━━━━━━━━━━━━━━━━━
+
+The equal 2x2 upload grid still feels too dashboard-like.
+
+Replace it with:
+floating asymmetrical creative actions.
+
+Examples:
+- Leave a thought
+- Leave a photo
+- Leave your voice
+- Leave a scene
+
+These should:
+- vary in size
+- vary in shape
+- float organically
+- feel editorial
+
+Avoid:
+perfect symmetry.
+
+━━━━━━━━━━━━━━━━━━━
+DRAG & DROP REORDERING
+━━━━━━━━━━━━━━━━━━━
+
+Fragments should support:
+smooth drag-and-drop positioning.
+
+REMOVE:
+- up/down reorder arrows
+
+━━━━━━━━━━━━━━━━━━━
+DELETE INTERACTIONS
+━━━━━━━━━━━━━━━━━━━
+
+REMOVE always-visible delete icons.
+
+Use:
+- swipe to delete
+OR
+- press and hold contextual actions
+
+━━━━━━━━━━━━━━━━━━━
+VOICE RECORDING REDESIGN
+━━━━━━━━━━━━━━━━━━━
+
+Current recording UI is too utility-heavy.
+
+REMOVE:
+large red recording bars.
+
+NEW INTERACTION:
+- hold to record
+- release to stop
+
+While recording:
+- subtle glow
+- ambient timer
+- emotional recording state
+
+NOT:
+dashboard recorder UI.
+
+━━━━━━━━━━━━━━━━━━━
+VISUAL IMPERFECTION
+━━━━━━━━━━━━━━━━━━━
+
+The fragments should NOT align perfectly.
+
+Introduce:
+- slight offsets
+- varied spacing
+- layered composition
+- scrapbook-style rhythm
+
+This creates warmth and humanity.
+
+━━━━━━━━━━━━━━━━━━━
+BACKGROUND ATMOSPHERE
+━━━━━━━━━━━━━━━━━━━
+
+The stop studio background should subtly react to uploaded content.
+
+Examples:
+- warmer tint from sunset imagery
+- cooler tint from nighttime imagery
+
+VERY subtle only.
+
+━━━━━━━━━━━━━━━━━━━
+OVERALL GOAL
+━━━━━━━━━━━━━━━━━━━
+
+The creator workflow should now feel like:
+- crafting a cinematic emotional artifact
+- composing memories
+- preserving feelings in places
+
+NOT:
+uploading content into a utility app.
+
+Every interaction should feel:
+- emotional
+- cinematic
+- tactile
+- premium
+- immersive
+- poetic
+- deeply human

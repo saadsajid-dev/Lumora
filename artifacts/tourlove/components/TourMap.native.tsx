@@ -1,11 +1,11 @@
+import { Feather } from "@expo/vector-icons";
 import React, { useEffect, useRef } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import MapView, { Marker, Polyline, type Region } from "react-native-maps";
 import type { Waypoint } from "@workspace/api-client-react";
 
 // ─── ISOLATION FLAG ────────────────────────────────────────────────────────
 // Set DEBUG_NO_MAP = true to replace the entire MapView with a blank grey box.
-// Use for binary crash isolation: if crash disappears → map is the culprit.
 const DEBUG_NO_MAP = false;
 // ──────────────────────────────────────────────────────────────────────────
 
@@ -20,6 +20,61 @@ interface TourMapProps {
   pendingCoord: MarkerCoord | null;
   onPress: (coord: MarkerCoord) => void;
   flyTo?: Region | null;
+  onWaypointPress?: (wp: Waypoint) => void;
+}
+
+// Cinematic marker accent colors per stop index
+const STOP_COLORS = ["#E84855", "#FF9F1C", "rgba(150,100,200,0.9)"];
+
+function stopColor(index: number): string {
+  return STOP_COLORS[index % STOP_COLORS.length];
+}
+
+function GlowMarker({ number, color, label }: { number: number; color: string; label?: string }) {
+  return (
+    <View style={markerStyles.root}>
+      {/* Outer glow ring */}
+      <View
+        style={[
+          markerStyles.outerGlow,
+          { backgroundColor: color.replace(/[\d.]+\)$/, "0.18)").replace(/^#/, "rgba(").replace(/(..)(..)(..)$/, (_, r, g, b) => `${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},0.18)`) },
+        ]}
+      />
+      {/* Middle ring */}
+      <View style={[markerStyles.midRing, { borderColor: color }]} />
+      {/* Inner numbered circle */}
+      <View style={[markerStyles.inner, { backgroundColor: color }]}>
+        <Text style={markerStyles.num}>{number}</Text>
+      </View>
+      {/* Floating label */}
+      {label ? (
+        <View style={[markerStyles.label, { borderColor: color + "30" }]}>
+          <Text style={markerStyles.labelText} numberOfLines={1}>
+            {label}
+          </Text>
+          <View style={[markerStyles.labelEditDot, { backgroundColor: color }]} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function PendingMarker() {
+  return (
+    <View style={markerStyles.root}>
+      {/* Amber glow */}
+      <View style={[markerStyles.outerGlow, { backgroundColor: "rgba(255,159,28,0.22)" }]} />
+      <View style={[markerStyles.midRing, { borderColor: "rgba(255,159,28,0.7)" }]} />
+      <View style={[markerStyles.inner, { backgroundColor: "#FF9F1C" }]}>
+        <Feather name="plus" size={14} color="#fff" />
+      </View>
+      <View style={[markerStyles.label, { borderColor: "rgba(255,159,28,0.25)" }]}>
+        <Text style={[markerStyles.labelText, { color: "rgba(255,159,28,0.9)" }]}>
+          Leave something here…
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 export default function TourMap({
@@ -28,6 +83,7 @@ export default function TourMap({
   pendingCoord,
   onPress,
   flyTo,
+  onWaypointPress,
 }: TourMapProps) {
   const mapRef = useRef<MapView>(null);
 
@@ -81,39 +137,122 @@ export default function TourMap({
         showsUserLocation
         onPress={(e) => onPress(e.nativeEvent.coordinate)}
       >
-        {waypoints.map((wp, i) => (
-          <Marker
-            key={wp.id}
-            coordinate={{ latitude: wp.latitude, longitude: wp.longitude }}
-            title={`${i + 1}. ${wp.title}`}
-            pinColor={
-              i === 0 ? "#34C759" : i === waypoints.length - 1 ? "#E84855" : "#007AFF"
-            }
-            tracksViewChanges={false}
-          />
-        ))}
+        {/* Confirmed waypoint markers */}
+        {waypoints.map((wp, i) => {
+          const color = stopColor(i);
+          const label = wp.locationRef || wp.title;
+          return (
+            <Marker
+              key={`${wp.id}-${wp.title}-${wp.locationRef}`}
+              coordinate={{ latitude: wp.latitude, longitude: wp.longitude }}
+              anchor={{ x: 0.5, y: 1 }}
+              tracksViewChanges={false}
+              onPress={() => onWaypointPress?.(wp)}
+            >
+              <GlowMarker number={i + 1} color={color} label={label} />
+            </Marker>
+          );
+        })}
 
+        {/* Pending (unconfirmed) marker */}
         {pendingCoord && (
           <Marker
             coordinate={pendingCoord}
-            pinColor="#FF9F1C"
-            title="New Stop"
+            anchor={{ x: 0.5, y: 1 }}
             tracksViewChanges={false}
-          />
+          >
+            <PendingMarker />
+          </Marker>
         )}
 
+        {/* Soft glow route lines */}
         {waypoints.length > 1 && (
-          <Polyline
-            key={`poly-${waypoints.length}`}
-            coordinates={polyCoords}
-            strokeColor="#E84855"
-            strokeWidth={2.5}
-          />
+          <>
+            {/* Outer glow */}
+            <Polyline
+              key={`poly-glow-${waypoints.length}`}
+              coordinates={polyCoords}
+              strokeColor="rgba(232,72,85,0.12)"
+              strokeWidth={8}
+            />
+            {/* Core line */}
+            <Polyline
+              key={`poly-core-${waypoints.length}`}
+              coordinates={polyCoords}
+              strokeColor="rgba(232,72,85,0.55)"
+              strokeWidth={1.5}
+            />
+          </>
         )}
       </MapView>
     </View>
   );
 }
+
+const markerStyles = StyleSheet.create({
+  root: {
+    alignItems: "center",
+    paddingBottom: 6,
+  },
+  outerGlow: {
+    position: "absolute",
+    top: -7,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "rgba(232,72,85,0.18)",
+  },
+  midRing: {
+    position: "absolute",
+    top: -3,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.35)",
+    backgroundColor: "transparent",
+  },
+  inner: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  num: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+    lineHeight: 16,
+  },
+  label: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "rgba(8,1,4,0.88)",
+    borderRadius: 9,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginTop: 5,
+    borderWidth: 1,
+    borderColor: "rgba(232,72,85,0.2)",
+    maxWidth: 140,
+  },
+  labelText: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.88)",
+    flexShrink: 1,
+  },
+  labelEditDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    flexShrink: 0,
+  },
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
