@@ -590,6 +590,7 @@ export default function CreatorPreviewScreen() {
           heading={heading}
           distance={distance}
           destinationTitle={currentWaypoint.title}
+          locationRef={currentWaypoint.locationRef ?? undefined}
           isNearby={isNearby}
           onArrived={handleArrived}
           isArrived={navState === "revealed"}
@@ -687,9 +688,20 @@ export default function CreatorPreviewScreen() {
 
           <View style={styles.destinationBlock}>
             <Text style={[styles.headingLabel, { color: "rgba(255,255,255,0.38)" }]}>HEADING TO</Text>
-            <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
-              {currentWaypoint.title}
-            </Text>
+            {currentWaypoint.locationRef ? (
+              <>
+                <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
+                  {currentWaypoint.locationRef}
+                </Text>
+                <Text style={[styles.locationRefLabel, { color: "rgba(255,255,255,0.45)" }]} numberOfLines={1}>
+                  {currentWaypoint.title}
+                </Text>
+              </>
+            ) : (
+              <Text style={[styles.destinationName, { color: "#fff" }]} numberOfLines={2}>
+                {currentWaypoint.title}
+              </Text>
+            )}
             {distance !== null && (
               <View style={[styles.distancePill, { backgroundColor: "rgba(232,72,85,0.1)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(232,72,85,0.25)" }]}>
                 <Feather name="navigation" size={12} color="#E84855" />
@@ -844,6 +856,7 @@ const styles = StyleSheet.create({
   destinationBlock: { alignItems: "center", gap: 6 },
   headingLabel: { fontSize: 10, fontFamily: "Inter_600SemiBold", letterSpacing: 2 },
   destinationName: { fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
+  locationRefLabel: { fontSize: 12, fontFamily: "Inter_400Regular", letterSpacing: 0.3, textAlign: "center" },
   distancePill: {
     flexDirection: "row",
     alignItems: "center",
