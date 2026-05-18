@@ -7,10 +7,9 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Animated,
   Platform,
   ScrollView,
   Share,
@@ -42,21 +41,9 @@ export default function WaitingScreen() {
 
   const { data: tour, isLoading } = useGetTour(id);
   const [copied, setCopied] = useState(false);
-  const glowAnim = useRef(new Animated.Value(0)).current;
 
   const paddingTop    = Platform.OS === "web" ? 60 : insets.top + 12;
   const paddingBottom = Platform.OS === "web" ? 40 : insets.bottom + 24;
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1, duration: 2400, useNativeDriver: true }),
-        Animated.timing(glowAnim, { toValue: 0, duration: 2400, useNativeDriver: true }),
-      ])
-    ).start();
-  }, []);
-
-  const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.28, 0.68] });
 
   // ─── Edit state ──────────────────────────────────────────────────────────────
   const editExhausted = (tour?.editCount ?? 0) >= 1;
@@ -122,7 +109,7 @@ export default function WaitingScreen() {
       <View style={[styles.topRow, { top: paddingTop - 4 }]}>
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => router.back()}
+          onPress={() => router.replace("/(tabs)")}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
           <Feather name="arrow-left" size={20} color="rgba(255,255,255,0.5)" />
@@ -135,12 +122,7 @@ export default function WaitingScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Pulsing glyph */}
-        <View style={styles.glyphWrap}>
-          <Animated.View style={[styles.glyphGlow, { opacity: glowOpacity }]} />
-          <Text style={styles.glyph}>✦</Text>
-        </View>
-
+        <Text style={styles.star}>✦</Text>
         <Text style={styles.statusLabel}>Out in the world</Text>
         <Text style={styles.title} numberOfLines={2}>{tour?.title ?? "—"}</Text>
         <Text style={styles.creator}>by {tour?.creatorName ?? "—"}</Text>
@@ -226,9 +208,7 @@ const styles = StyleSheet.create({
   scroll:              { flex: 1 },
   scrollContent:       { alignItems: "center", paddingHorizontal: 28, paddingTop: 68, paddingBottom: 24 },
 
-  glyphWrap:           { alignItems: "center", justifyContent: "center", marginBottom: 18 },
-  glyphGlow:           { position: "absolute", width: 108, height: 108, borderRadius: 54, backgroundColor: "#FF9F1C" },
-  glyph:               { fontSize: 48, color: "#FF9F1C", fontFamily: "Inter_700Bold", zIndex: 1 },
+  star:                { fontSize: 32, color: "rgba(255,159,28,0.65)", fontFamily: "Inter_700Bold", marginBottom: 14 },
 
   statusLabel:         { fontSize: 12, fontFamily: "Inter_500Medium", color: "rgba(255,159,28,0.7)", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 },
   title:               { fontSize: 28, fontFamily: "Inter_700Bold", color: "#fff", textAlign: "center", lineHeight: 34, marginBottom: 6 },

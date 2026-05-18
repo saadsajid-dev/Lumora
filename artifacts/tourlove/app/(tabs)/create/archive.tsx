@@ -96,7 +96,7 @@ export default function ArchiveScreen() {
     >
       <TouchableOpacity
         style={styles.backBtn}
-        onPress={() => router.back()}
+        onPress={() => router.replace("/(tabs)")}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
         <Feather name="arrow-left" size={20} color="rgba(255,255,255,0.38)" />

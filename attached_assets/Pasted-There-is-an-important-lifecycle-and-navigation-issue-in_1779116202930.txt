@@ -1,0 +1,232 @@
+There is an important lifecycle and navigation issue in the creator memory flow that needs a structural refactor.
+
+This is no longer just a visual adjustment.
+Lumora now behaves as a memory lifecycle system, so navigation must respect lifecycle states.
+
+────────────────────
+PART 1 — WAITING SCREEN DESIGN CONSISTENCY
+────────────────────
+
+Currently:
+the Waiting memory screen (the amber/orange “Out In The World” screen shown after generating a code) uses a different visual structure than the Sealed memory screen.
+
+The Waiting screen currently contains:
+- a large glowing circular coral badge at the top
+- “OUT IN THE WORLD”
+- title
+- creator name
+- code section
+- actions
+
+But the Sealed screen is cleaner and more emotionally mature:
+- no giant decorative coral circle
+- calmer hierarchy
+- more premium structure
+
+The result:
+these two screens feel visually unrelated,
+even though they are consecutive lifecycle states of the SAME memory.
+
+────────────────────
+DESIRED DESIGN DIRECTION
+────────────────────
+
+Unify the structural design language between:
+- Waiting memory screen
+- Sealed memory screen
+
+Keep:
+- amber/gold colour palette for Waiting
+- violet/purple palette for Sealed
+
+BUT unify:
+- spacing rhythm
+- typography hierarchy
+- top composition
+- layout structure
+- chip styling
+- emotional pacing
+- action placement
+
+They should feel like:
+different emotional chapters of the same object.
+
+────────────────────
+REMOVE THIS
+────────────────────
+
+Remove:
+the large glowing coral circle/badge
+from the Waiting screen.
+
+It feels:
+- decorative instead of emotional
+- visually disconnected
+- less cinematic
+- inconsistent with Sealed state
+
+Also:
+the app already has the coral guide icon in the top-right corner,
+so the additional giant circle becomes redundant.
+
+────────────────────
+REPLACE WITH
+────────────────────
+
+Use the same structural composition style as the Sealed screen:
+
+Top section should contain:
+- subtle lifecycle label
+  (“OUT IN THE WORLD”)
+- memory title
+- creator name
+- metadata chips
+
+No oversized decorative emblem.
+
+The Waiting screen should feel:
+calm,
+premium,
+intentional,
+and emotionally grounded.
+
+────────────────────
+PART 2 — CRITICAL NAVIGATION / STATE ISSUE
+────────────────────
+
+There is currently a major lifecycle bug.
+
+Current flow:
+Create Memory
+→ Add stops/media
+→ Preview
+→ Approve
+→ Generate code
+→ Waiting screen
+
+BUT:
+pressing the top-left back arrow on the Waiting screen
+returns to the editing screen.
+
+This bypasses:
+- edit limit validation
+- lifecycle restrictions
+- state logic
+
+This accidentally allows:
+effectively unlimited editing after release.
+
+This breaks the emotional architecture of Lumora.
+
+Once a memory becomes:
+“Waiting / Out In The World”
+the creation phase should be considered COMPLETE.
+
+At that point:
+the memory is no longer a draft flow.
+It has become a lifecycle entity inside the library.
+
+────────────────────
+REQUIRED NAVIGATION REFACTOR
+────────────────────
+
+Lumora should move from:
+simple screen-stack navigation
+
+to:
+state-aware navigation.
+
+────────────────────
+NEW NAVIGATION RULES
+────────────────────
+
+DRAFT STATE:
+- normal back navigation allowed
+- creator is still building memory
+- editing flow still active
+
+WAITING STATE:
+- creation flow is COMPLETE
+- editor should no longer exist in navigation history
+- user should not be able to navigate backward into the editor stack
+
+SEALED STATE:
+- same behaviour
+- lifecycle state only
+- no historical back traversal
+
+────────────────────
+IMPORTANT IMPLEMENTATION REQUIREMENT
+────────────────────
+
+After:
+Preview → Approve → Generate Code
+
+the app should:
+CLEAR or REPLACE the editor navigation stack.
+
+The resulting Waiting screen should become:
+the canonical lifecycle detail screen for that memory.
+
+From this point onward:
+all access to the memory should happen THROUGH:
+“My Memories”
+
+NOT through previous creation screens.
+
+────────────────────
+TOP LEFT NAVIGATION BEHAVIOUR
+────────────────────
+
+The current generic back arrow is now incorrect on lifecycle screens.
+
+On:
+- Waiting screens
+- Sealed screens
+- lifecycle detail pages
+
+the top-left action should NOT mean:
+“go back in history”
+
+Instead:
+it should consistently mean:
+- Return to Library
+OR
+- My Memories
+OR
+- Home
+
+This should be:
+a stable,
+consistent,
+state-aware navigation action.
+
+────────────────────
+IMPORTANT DESIGN PRINCIPLE
+────────────────────
+
+Lumora should no longer feel like:
+random pages connected together.
+
+It should feel like:
+memories moving through emotional states.
+
+Navigation should respect:
+state transitions,
+not browser history.
+
+────────────────────
+VERY IMPORTANT
+────────────────────
+
+Do NOT break:
+- creator editing logic
+- receiver flows
+- preview experience
+- lifecycle colour palettes
+
+This update is specifically about:
+1. unifying Waiting + Sealed screen structure
+2. removing the oversized coral emblem
+3. preventing navigation-based edit bypassing
+4. converting lifecycle screens into state-aware destinations
