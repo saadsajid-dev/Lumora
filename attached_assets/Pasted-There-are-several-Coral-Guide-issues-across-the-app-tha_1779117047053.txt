@@ -1,0 +1,179 @@
+There are several Coral Guide issues across the app that need a full contextual review and refinement pass.
+
+────────────────────
+PART 1 — MAP PIN DRAG FEATURE
+────────────────────
+
+In the creation workflow,
+during the “pick stops on map” screen,
+the Coral Guide currently tells the user:
+
+“you can drag the pin to move it”
+
+However:
+this feature is not actually implemented.
+
+That creates a disconnect between:
+the guide system
+and the real interaction model.
+
+────────────────────
+REQUIRED CHANGE
+────────────────────
+
+Implement draggable stop pin repositioning if technically feasible.
+
+Desired behaviour:
+- after placing a stop pin,
+- user can press and drag the pin slightly
+- pin updates position smoothly on map
+- location data updates live
+
+This should feel:
+precise,
+fluid,
+and tactile.
+
+Maintain:
+- cinematic motion
+- smooth easing
+- premium interaction feel
+
+If drag repositioning is NOT feasible,
+then:
+remove all Coral Guide references to dragging pins.
+
+The Coral Guide should NEVER describe features that do not exist.
+
+────────────────────
+PART 2 — SEALED MEMORY CORAL GUIDE IS INCORRECT
+────────────────────
+
+Currently:
+the Coral Guide on the Sealed / Archived memory screen
+incorrectly displays messaging related to:
+the memory naming screen.
+
+Examples:
+- references to naming the journey
+- “the title is the first thing your receiver reads”
+- guidance that belongs to the creation phase
+
+This is incorrect contextually.
+
+The Sealed memory screen is no longer:
+a creation screen.
+
+It is:
+a preserved memory archive state.
+
+────────────────────
+REQUIRED CHANGE
+────────────────────
+
+Rewrite the Coral Guide content for the Sealed memory screen.
+
+The guide should describe:
+what the user can still do here,
+and emotionally contextualize the archived state.
+
+The messaging should reference:
+- replaying the journey
+- exporting the memoir PDF
+- revisiting preserved moments
+- the memory now living beyond creation
+
+Tone should remain:
+poetic,
+cinematic,
+emotional,
+but still informative.
+
+Examples of intended emotional direction:
+- “Some memories are no longer edited — only revisited.”
+- “Replay the path exactly as it unfolded.”
+- “Export this journey into something tangible.”
+- “This memory now belongs to time.”
+
+Do NOT use these exact lines necessarily.
+Use them as tonal direction only.
+
+────────────────────
+PART 3 — FULL CORAL GUIDE AUDIT
+────────────────────
+
+Perform a full audit of ALL Coral Guide content throughout the app.
+
+Currently:
+some screens display guide information belonging to:
+- earlier steps
+- future steps
+- unrelated flows
+
+This breaks immersion and contextual intelligence.
+
+────────────────────
+REQUIRED GLOBAL RULE
+────────────────────
+
+Every Coral Guide message must describe:
+ONLY:
+- the current screen
+- the current available actions
+- the current emotional state
+
+It must NEVER:
+- reference future screens prematurely
+- describe unavailable features
+- display information from unrelated pages
+- repeat outdated flow instructions
+
+────────────────────
+VERIFY ALL FLOWS
+────────────────────
+
+Audit Coral Guide messaging across:
+- creator workflow
+- draft state
+- waiting state
+- sealed state
+- invitation flow
+- code search flow
+- receiver experience
+- preview experience
+- standard navigation mode
+- camera mode
+- completion screens
+- saved for later state
+- unfolding state
+- completed journeys
+- replay mode
+- export flows
+
+────────────────────
+IMPORTANT UX DIRECTION
+────────────────────
+
+Coral should feel like:
+an intelligent emotional companion.
+
+Not:
+a recycled tooltip system.
+
+The guide should feel:
+aware of where the user currently is,
+what phase they are in,
+and what actions emotionally matter at that moment.
+
+────────────────────
+VERY IMPORTANT
+────────────────────
+
+Do NOT redesign Coral visually in this task.
+
+This task is specifically about:
+- contextual accuracy
+- lifecycle-aware messaging
+- feature consistency
+- emotional relevance
+- interaction truthfulness

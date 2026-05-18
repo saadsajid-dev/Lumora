@@ -40,17 +40,19 @@ const CORAL = "#E84855";
 type GuidePosition = "bottom-right" | "top-right" | "hidden";
 
 const GUIDE_POSITIONS: Record<string, GuidePosition> = {
-  home:         "bottom-right",
-  create:       "top-right",
-  waypoints:    "top-right",
-  "edit-entry": "top-right",
-  choose:       "top-right",
+  home:                "bottom-right",
+  create:              "top-right",
+  waypoints:           "top-right",
+  "edit-entry":        "top-right",
+  choose:              "top-right",
   preview:             "hidden",
-  "preview-camera":   "hidden",
+  "preview-camera":    "hidden",
   waiting:             "hidden",
   "waiting-exhausted": "hidden",
+  archive:             "bottom-right",
   share:               "bottom-right",
   receive:             "bottom-right",
+  invitation:          "bottom-right",
   navigate:            "hidden",
   reopen:              "bottom-right",
   default:             "bottom-right",
@@ -72,7 +74,7 @@ const GUIDE: Record<string, GuideEntry> = {
   },
   waypoints: {
     headline: "Where memory lives",
-    body: "Tap anywhere on the map to drop a stop. Each pin marks a real place where someone will physically arrive to unlock what you left there.\n\nTap a pin to add a memory to it. Drag it to move.",
+    body: "Tap anywhere on the map to drop a stop. Each pin marks a real place where someone will physically arrive to unlock what you left there.\n\nTap an existing pin to open and edit the memory attached to it.",
     note: "You need at least one stop to continue.",
   },
   "edit-entry": {
@@ -100,15 +102,25 @@ const GUIDE: Record<string, GuideEntry> = {
     body: "This journey is out in the world, and your final revision has been used.\n\nYou can still preview it anytime and share the code whenever you're ready.\n\nThe memory is now exactly as it will be discovered.",
     note: "Share the code whenever the moment feels right.",
   },
+  archive: {
+    headline: "Preserved",
+    body: "This memory has moved beyond creation — someone walked the path, and the story unfolded exactly as you left it.\n\nYou can replay the full journey as your receiver experienced it, or export it as a memoir: a permanent, tangible record of what you made.",
+    note: "Memoir export includes a map of every stop and the story you placed there.",
+  },
   share: {
     headline: "Your journey is live",
     body: "Six letters carry everything — every stop, every memory, the music.\n\nShare the code however feels right. When someone enters it, the journey begins exactly as you left it.",
     note: "Codes never expire.",
   },
   receive: {
-    headline: "You got a tour",
-    body: "Enter the six-letter code someone shared with you, then tap 'Find Tour'. The journey details will appear — creator name, title, and how many stops it holds.\n\nTap 'Begin the Journey' when you're ready to set out.",
-    note: "Codes are case-insensitive. Enter yours exactly as shared.",
+    headline: "Discover a memory",
+    body: "Enter the six letters someone shared with you. The journey will appear — who made it, where it begins, and how many stops it holds.\n\nStep in when the moment feels right.",
+    note: "Codes are not case-sensitive.",
+  },
+  invitation: {
+    headline: "Your journey awaits",
+    body: "This was made for you. Take a moment to see where it begins and who left it.\n\nWhen you're ready, the compass will guide you to the first stop. The memory opens only when you arrive.",
+    note: "Make sure location access is on before you set out.",
   },
   navigate: {
     headline: "Finding your way",
@@ -136,11 +148,13 @@ function getGuideKey(pathname: string): string {
     ["waypoints",   "waypoints"],
     ["edit-entry",  "edit-entry"],
     ["choose",      "choose"],
+    ["archive",     "archive"],     // must precede "create" — path contains both fragments
     ["waiting",     "waiting"],
     ["share",       "share"],
     ["preview",     "preview"],
     ["navigate",    "navigate"],
     ["reopen",      "reopen"],
+    ["invitation",  "invitation"],  // must precede "receive" — path contains both fragments
     ["receive",     "receive"],
     ["create",      "create"],
   ];
