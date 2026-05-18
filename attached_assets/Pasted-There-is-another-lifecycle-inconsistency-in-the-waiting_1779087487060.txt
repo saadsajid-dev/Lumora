@@ -1,0 +1,97 @@
+There is another lifecycle inconsistency in the waiting-memory preview flow.
+
+Current behavior:
+When a creator opens a waiting-state memory and taps:
+“Preview Journey”
+
+the preview itself works correctly.
+
+However:
+at the end/completion screen of that preview,
+the app still shows:
+- “Approve & Release”
+- “Continue Editing”
+
+even when the single allowed final edit has already been exhausted.
+
+This breaks the lifecycle logic completely.
+
+If the final edit has already been used:
+the memory is no longer in a revisable state.
+
+Meaning:
+the creator should still be allowed to:
+- revisit
+- replay
+- preview
+- emotionally experience the journey again
+
+BUT:
+they should NOT see:
+- editing-related CTAs
+- release-related CTAs
+- approval-related actions
+
+Those actions no longer make sense after the final revision has already been consumed.
+
+Correct behavior:
+
+If waiting memory still has final edit available:
+Current preview completion flow is fine:
+- Continue Editing
+- Approve & Release
+
+But:
+
+If final edit has already been exhausted:
+the completion screen should become:
+a passive revisit/replay state instead.
+
+The CTA structure should transform accordingly.
+
+Instead of:
+- Continue Editing
+- Approve & Release
+
+show something like:
+- Return to Journey
+- Back to Memory
+- Return to Waiting Memory
+- Back to Shared Journey
+
+Something emotionally aligned with:
+this memory already being finalized.
+
+IMPORTANT:
+Do NOT call it:
+“Back to Archive”
+
+because archive/sealed/begun memories are a different lifecycle state.
+
+This memory is still:
+waiting to be discovered,
+but already finalized.
+
+The completion screen should visually and emotionally acknowledge that distinction.
+
+Most important:
+The preview completion screen must become fully lifecycle-aware and state-aware.
+
+Currently it behaves like:
+all previews are editable/reapprovable.
+
+That is incorrect.
+
+The preview ending experience should dynamically adapt depending on:
+- Draft
+- Waiting (edit available)
+- Waiting (edit exhausted)
+- Begun/Sealed
+
+Each state should have:
+- different emotional tone
+- different CTA structure
+- different allowed actions
+- different messaging
+
+The lifecycle system should now behave coherently end-to-end.

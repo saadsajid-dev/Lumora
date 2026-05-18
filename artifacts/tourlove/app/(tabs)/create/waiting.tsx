@@ -85,7 +85,12 @@ export default function WaitingScreen() {
   function handlePreviewAgain() {
     router.push({
       pathname: "/(tabs)/create/preview",
-      params: { tourId, tourCode: code, reviewMode: "true" },
+      params: {
+        tourId,
+        tourCode: code,
+        returnToWaiting: "true",
+        editExhausted: editExhausted ? "true" : "false",
+      },
     });
   }
 

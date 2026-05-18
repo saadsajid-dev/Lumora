@@ -334,11 +334,12 @@ function TextStack({ blocks, creatorName }: { blocks: LocalBlock[]; creatorName:
 
 export default function CreatorPreviewScreen() {
   const insets = useSafeAreaInsets();
-  const { tourId, tourCode, returnToWaiting, archiveMode } = useLocalSearchParams<{
+  const { tourId, tourCode, returnToWaiting, archiveMode, editExhausted } = useLocalSearchParams<{
     tourId: string;
     tourCode: string;
     returnToWaiting?: string;
     archiveMode?: string;
+    editExhausted?: string;
   }>();
   const id = parseInt(tourId ?? "0", 10);
 
@@ -513,11 +514,39 @@ export default function CreatorPreviewScreen() {
 
         <View style={styles.completeContent}>
           <Text style={styles.completeStar}>✦</Text>
-          <Text style={styles.completeTitle}>Preview Complete</Text>
-          <Text style={styles.completeSub}>
-            You've experienced exactly what{"\n"}
-            <Text style={styles.completeSubBold}>{tour.creatorName}</Text>'s recipient will feel.
-          </Text>
+
+          {/* State 1 & 2 — sealed or exhausted waiting: revisit tone */}
+          {(archiveMode === "true" || (returnToWaiting === "true" && editExhausted === "true")) && (
+            <>
+              <Text style={styles.completeTitle}>Journey Revisited</Text>
+              <Text style={styles.completeSub}>
+                {archiveMode === "true"
+                  ? "This memory has already begun.\nIt belongs to someone now."
+                  : "This memory is already out in the world.\nIt's waiting, exactly as you left it."}
+              </Text>
+            </>
+          )}
+
+          {/* State 3 — waiting, edit still available */}
+          {returnToWaiting === "true" && editExhausted !== "true" && (
+            <>
+              <Text style={styles.completeTitle}>Preview Complete</Text>
+              <Text style={styles.completeSub}>
+                Happy with everything?{"\n"}Re-approve to release it again — or{"\n"}make your final changes first.
+              </Text>
+            </>
+          )}
+
+          {/* State 4 — draft, first release */}
+          {archiveMode !== "true" && returnToWaiting !== "true" && (
+            <>
+              <Text style={styles.completeTitle}>Preview Complete</Text>
+              <Text style={styles.completeSub}>
+                You've experienced exactly what{"\n"}
+                <Text style={styles.completeSubBold}>{tour.creatorName}</Text>'s recipient will feel.
+              </Text>
+            </>
+          )}
 
           <ScrollView style={styles.summaryScroll} contentContainerStyle={styles.summaryScrollContent} showsVerticalScrollIndicator={false}>
             {sortedWaypoints.map((wp, i) => {
@@ -539,12 +568,24 @@ export default function CreatorPreviewScreen() {
         </View>
 
         <View style={styles.completeCTAs}>
-          {archiveMode === "true" ? (
+          {/* ── State 1: Sealed / archive ── */}
+          {archiveMode === "true" && (
             <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
               <Feather name="arrow-left" size={16} color="rgba(255,255,255,0.65)" />
               <Text style={styles.editBtnText}>Back to Archive</Text>
             </TouchableOpacity>
-          ) : (
+          )}
+
+          {/* ── State 2: Waiting — edit exhausted ── */}
+          {returnToWaiting === "true" && editExhausted === "true" && (
+            <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
+              <Feather name="arrow-left" size={16} color="rgba(255,255,255,0.65)" />
+              <Text style={styles.editBtnText}>Return to Journey</Text>
+            </TouchableOpacity>
+          )}
+
+          {/* ── State 3: Waiting — edit still available ── */}
+          {returnToWaiting === "true" && editExhausted !== "true" && (
             <>
               <TouchableOpacity
                 style={[styles.approveBtn, publishMutation.isPending && { opacity: 0.7 }]}
@@ -557,13 +598,35 @@ export default function CreatorPreviewScreen() {
                 ) : (
                   <>
                     <Feather name="send" size={18} color="#1A0508" />
-                    <Text style={styles.approveBtnText}>
-                      {returnToWaiting === "true" ? "Re-approve & Release" : "Approve & Release"}
-                    </Text>
+                    <Text style={styles.approveBtnText}>Re-approve & Release</Text>
                   </>
                 )}
               </TouchableOpacity>
+              <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
+                <Feather name="edit-2" size={16} color="rgba(255,255,255,0.65)" />
+                <Text style={styles.editBtnText}>Continue Editing</Text>
+              </TouchableOpacity>
+            </>
+          )}
 
+          {/* ── State 4: Draft — first preview ── */}
+          {archiveMode !== "true" && returnToWaiting !== "true" && (
+            <>
+              <TouchableOpacity
+                style={[styles.approveBtn, publishMutation.isPending && { opacity: 0.7 }]}
+                onPress={handleApprove}
+                disabled={publishMutation.isPending}
+                activeOpacity={0.85}
+              >
+                {publishMutation.isPending ? (
+                  <ActivityIndicator color="#1A0508" size="small" />
+                ) : (
+                  <>
+                    <Feather name="send" size={18} color="#1A0508" />
+                    <Text style={styles.approveBtnText}>Approve & Release</Text>
+                  </>
+                )}
+              </TouchableOpacity>
               <TouchableOpacity style={styles.editBtn} onPress={handleEdit} activeOpacity={0.75}>
                 <Feather name="edit-2" size={16} color="rgba(255,255,255,0.65)" />
                 <Text style={styles.editBtnText}>Continue Editing</Text>
