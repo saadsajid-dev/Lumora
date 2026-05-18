@@ -60,13 +60,12 @@ type GuideEntry = { headline: string; body: string; note?: string };
 const GUIDE: Record<string, GuideEntry> = {
   home: {
     headline: "Your space",
-    body: "Create a journey through real places — pin stops on the map, then leave photos, words, and voice at each one.\n\nOr tap Receive and enter a code to follow a memory someone made for you.",
-    note: "Tap + Create to begin a new journey.",
+    body: "Everything you've made lives here — and everything made for you.\n\nTap 'Create memory' to begin a new journey for someone. Tap 'Discover' to enter a code and follow a journey that's been made for you.",
+    note: "Tap any memory card in My Memories to continue building it.",
   },
   create: {
-    headline: "The beginning",
-    body: "A title and your name are all you need to start.\n\nThink of this as the cover — the first thing someone reads before the journey opens around them. Keep it simple. Let the stops carry the weight.",
-    note: "You can always come back and edit before sharing.",
+    headline: "Name your adventure",
+    body: "The tour title is the first thing your receiver reads — before they take a single step. Let it feel meaningful without giving too much away.\n\nYour name goes alongside it, so they know who made this for them.\n\nTap 'Continue' when you're ready to start placing stops on the map.",
   },
   waypoints: {
     headline: "Where memory lives",
@@ -79,8 +78,9 @@ const GUIDE: Record<string, GuideEntry> = {
     note: "Text and images often work best together.",
   },
   choose: {
-    headline: "What to leave behind",
-    body: "Select a photo, record a voice note, or attach a video. This becomes what someone encounters when they find this place.\n\nChoose something that earns the walk — something that only makes sense here.",
+    headline: "What would you like to do?",
+    body: "Tap 'Create New Memory' to begin from scratch — you'll name the journey, then pin stops and build what each place holds.\n\nTap 'Edit Existing Memory' to return to something you've already built. Memories can be refined before sharing, up to three times.",
+    note: "Once a memory is shared and locked, it can no longer be edited.",
   },
   preview: {
     headline: "See it as they will",
@@ -98,9 +98,9 @@ const GUIDE: Record<string, GuideEntry> = {
     note: "Codes never expire.",
   },
   receive: {
-    headline: "Someone left this for you",
-    body: "Enter the code and the journey opens. You'll navigate to each stop using the compass or map — the memory only unlocks when you're physically close.\n\nTake your time. The stops will wait.",
-    note: "Tap 'I'm Here' when you arrive within range.",
+    headline: "You got a tour",
+    body: "Enter the six-letter code someone shared with you, then tap 'Find Tour'. The journey details will appear — creator name, title, and how many stops it holds.\n\nTap 'Begin the Journey' when you're ready to set out.",
+    note: "Codes are case-insensitive. Enter yours exactly as shared.",
   },
   navigate: {
     headline: "Finding your way",

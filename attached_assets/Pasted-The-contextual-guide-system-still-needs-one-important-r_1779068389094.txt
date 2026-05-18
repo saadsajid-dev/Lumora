@@ -1,0 +1,102 @@
+The contextual guide system still needs one important refinement:
+
+The guide content should NEVER assume old labels, old flows, or future screens.
+
+Right now some guide text references:
+- “+ Create”
+- “Receive”
+- selecting photos/videos
+even when those exact actions/buttons are not present on the current screen.
+
+This breaks immersion and creates cognitive mismatch.
+
+The guide must be dynamically tied to:
+- the actual current screen
+- the actual visible UI
+- the actual available actions
+- the actual step the user is currently in
+
+The guide should feel aware of the page the user is viewing right now.
+
+────────────────────
+CURRENT ISSUES
+────────────────────
+
+HOME / LANDING PAGE:
+The guide references:
+- “tap + Create”
+- “tap Receive”
+
+But the UI actually says:
+- “Create a Memory”
+- “Discover a Memory”
+
+The wording inside the guide should reflect the actual interface terminology exactly.
+
+Do not invent alternate labels.
+
+────────────────────
+
+CREATE MEMORY OPTIONS SCREEN:
+The screen currently displays:
+- Create New Memory
+- Edit Existing Memory
+
+But the guide talks about:
+- selecting photos
+- attaching media
+- emotional sequencing
+
+Those things happen later.
+
+The guide for THIS screen should instead explain:
+- the difference between creating and editing
+- what editing allows
+- that memories can evolve before release
+- that journeys can be refined over time
+
+The guide should match the decision the user is making on THIS page.
+
+────────────────────
+CORE REQUIREMENT
+────────────────────
+
+The contextual guide should always answer:
+
+“What is this screen for?”
+“What decision is the user making right now?”
+“What should they understand before proceeding?”
+
+NOT:
+“What eventually happens later in the flow?”
+
+────────────────────
+GUIDE SYSTEM PHILOSOPHY
+────────────────────
+
+The guide should feel:
+- context-aware
+- spatially intelligent
+- emotionally informative
+- screen-specific
+
+Every page should have:
+- its own purpose
+- its own guidance
+- its own emotional framing
+- its own interaction explanation
+
+The writing can remain cinematic and poetic —
+but it must still describe the CURRENT screen accurately.
+
+────────────────────
+IMPORTANT
+────────────────────
+
+Do a full audit of all guide content across the app and ensure:
+- no outdated terminology exists
+- no mismatched actions are referenced
+- no future-step guidance appears too early
+- all wording reflects the actual visible UI on that exact screen
+
+The guide system should feel intentionally authored for every page individually.
