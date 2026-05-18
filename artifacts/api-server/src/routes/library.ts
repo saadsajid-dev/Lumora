@@ -4,7 +4,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { toursTable, waypointsTable, receivedToursTable } from "@workspace/db";
-import { eq, and, count, desc, inArray } from "drizzle-orm";
+import { eq, and, count, desc, inArray, ne } from "drizzle-orm";
 import { requireAuth } from "../middleware/requireAuth";
 
 const router: IRouter = Router();
@@ -28,7 +28,7 @@ router.get("/library/created", requireAuth, async (req: Request, res: Response) 
       isPublished: toursTable.isPublished,
     })
     .from(toursTable)
-    .where(eq(toursTable.creatorUserId, userId))
+    .where(and(eq(toursTable.creatorUserId, userId), ne(toursTable.hiddenFromCreatorLibrary, true)))
     .orderBy(desc(toursTable.createdAt));
 
   // Fetch waypoint counts for these tours
@@ -80,7 +80,7 @@ router.get("/library/received", requireAuth, async (req: Request, res: Response)
     })
     .from(receivedToursTable)
     .innerJoin(toursTable, eq(receivedToursTable.tourId, toursTable.id))
-    .where(eq(receivedToursTable.userId, userId))
+    .where(and(eq(receivedToursTable.userId, userId), ne(receivedToursTable.hiddenFromReceiverLibrary, true)))
     .orderBy(desc(receivedToursTable.receivedAt));
 
   const result = rows.map((r) => ({
@@ -100,6 +100,54 @@ router.get("/library/received", requireAuth, async (req: Request, res: Response)
   }));
 
   res.json(result);
+});
+
+// ── DELETE /library/created/:tourId ──────────────────────────────────────
+// Soft-hides a begun/sealed tour from the creator's library. Tour content
+// remains intact so receivers can still replay it.
+router.delete("/library/created/:tourId", requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const tourId = Number(req.params.tourId);
+  if (isNaN(tourId)) { res.status(400).json({ error: "Invalid tour ID" }); return; }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, tourId));
+
+  if (!tour) { res.status(404).json({ error: "Tour not found" }); return; }
+  if (tour.creatorUserId !== userId) { res.status(403).json({ error: "Not authorised" }); return; }
+
+  await db
+    .update(toursTable)
+    .set({ hiddenFromCreatorLibrary: true })
+    .where(eq(toursTable.id, tourId));
+
+  res.sendStatus(204);
+});
+
+// ── DELETE /library/received/:receivedTourId ──────────────────────────────
+// Soft-hides a received journey from the receiver's library. The source
+// tour and the creator's library are unaffected.
+router.delete("/library/received/:receivedTourId", requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const receivedTourId = Number(req.params.receivedTourId);
+  if (isNaN(receivedTourId)) { res.status(400).json({ error: "Invalid ID" }); return; }
+
+  const [record] = await db
+    .select()
+    .from(receivedToursTable)
+    .where(eq(receivedToursTable.id, receivedTourId));
+
+  if (!record) { res.status(404).json({ error: "Journey not found" }); return; }
+  if (record.userId !== userId) { res.status(403).json({ error: "Not authorised" }); return; }
+
+  await db
+    .update(receivedToursTable)
+    .set({ hiddenFromReceiverLibrary: true })
+    .where(eq(receivedToursTable.id, receivedTourId));
+
+  res.sendStatus(204);
 });
 
 // ── POST /library/received/:tourId ────────────────────────────────────────

@@ -24,6 +24,10 @@ import {
   useGetLibraryReceived,
 } from "@workspace/api-client-react";
 import { useAuth } from "@/context/AuthContext";
+import {
+  MemoryActionSheet,
+  type MemoryActionSheetKind,
+} from "@/components/MemoryActionSheet";
 
 function timeAgo(iso: string): string {
   const ms = Date.now() - new Date(iso).getTime();
@@ -76,6 +80,7 @@ const LIFECYCLE = {
 function CreatedCard({
   item,
   index,
+  onLongPress,
 }: {
   item: {
     id: number;
@@ -88,6 +93,7 @@ function CreatedCard({
     createdAt: string;
   };
   index: number;
+  onLongPress: () => void;
 }) {
   const lifecycleKey = item.isLocked ? "begun" : item.isPublished ? "waiting" : "draft";
   const lc = LIFECYCLE[lifecycleKey];
@@ -112,6 +118,8 @@ function CreatedCard({
         },
       ]}
       onPress={handleCardPress}
+      onLongPress={onLongPress}
+      delayLongPress={420}
       activeOpacity={0.82}
     >
       <LinearGradient
@@ -154,6 +162,7 @@ function CreatedCard({
 function ReceivedRow({
   item,
   index,
+  onLongPress,
 }: {
   item: {
     id: number;
@@ -163,6 +172,7 @@ function ReceivedRow({
     receivedAt: string;
   };
   index: number;
+  onLongPress: () => void;
 }) {
   const accentColors = ["#E84855", "#FF9F1C", "rgba(150,100,200,0.85)", "#26A69A", "#42A5F5"];
   const accent = accentColors[index % accentColors.length];
@@ -176,6 +186,8 @@ function ReceivedRow({
           params: { code: item.tour.code, title: item.tour.title },
         })
       }
+      onLongPress={onLongPress}
+      delayLongPress={420}
       activeOpacity={0.82}
     >
       {/* Accent initial avatar */}
@@ -207,6 +219,14 @@ function ReceivedRow({
   );
 }
 
+type SheetState = {
+  kind: MemoryActionSheetKind;
+  tourId: number;
+  receivedTourId?: number;
+  tourTitle: string;
+  tourCode?: string;
+};
+
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
@@ -214,8 +234,40 @@ export default function LibraryScreen() {
   const { data: created, isLoading: loadingCreated, refetch: refetchCreated } = useGetLibraryCreated();
   const { data: received, isLoading: loadingReceived, refetch: refetchReceived } = useGetLibraryReceived();
 
+  const [sheet, setSheet] = React.useState<SheetState | null>(null);
+
   const refreshing = loadingCreated || loadingReceived;
   const onRefresh = useCallback(() => { refetchCreated(); refetchReceived(); }, [refetchCreated, refetchReceived]);
+
+  function openCreatedSheet(item: NonNullable<typeof created>[number]) {
+    const lifecycleKey = item.isLocked ? "begun" : item.isPublished ? "waiting" : "draft";
+    const kindMap: Record<typeof lifecycleKey, MemoryActionSheetKind> = {
+      draft: "creator-draft",
+      waiting: "creator-waiting",
+      begun: "creator-begun",
+    };
+    setSheet({
+      kind: kindMap[lifecycleKey],
+      tourId: item.id,
+      tourTitle: item.title,
+      tourCode: item.code,
+    });
+  }
+
+  function openReceivedSheet(item: NonNullable<typeof received>[number]) {
+    setSheet({
+      kind: "receiver",
+      tourId: item.tourId,
+      receivedTourId: item.id,
+      tourTitle: item.tour.title,
+      tourCode: item.tour.code,
+    });
+  }
+
+  function handleActionComplete() {
+    refetchCreated();
+    refetchReceived();
+  }
 
   const pt = Platform.OS === "web" ? 56 : insets.top + 16;
   const pb = Platform.OS === "web" ? 40 : insets.bottom + 24;
@@ -321,7 +373,13 @@ export default function LibraryScreen() {
             <FlatList
               data={created}
               keyExtractor={(item) => String(item.id)}
-              renderItem={({ item, index }) => <CreatedCard item={item} index={index} />}
+              renderItem={({ item, index }) => (
+                <CreatedCard
+                  item={item}
+                  index={index}
+                  onLongPress={() => openCreatedSheet(item)}
+                />
+              )}
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.horizontalList}
@@ -361,12 +419,30 @@ export default function LibraryScreen() {
           ) : (
             <View style={styles.receivedList}>
               {received!.map((item, index) => (
-                <ReceivedRow key={item.id} item={item} index={index} />
+                <ReceivedRow
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  onLongPress={() => openReceivedSheet(item)}
+                />
               ))}
             </View>
           )}
         </View>
       </ScrollView>
+
+      {sheet && (
+        <MemoryActionSheet
+          visible={sheet !== null}
+          onClose={() => setSheet(null)}
+          kind={sheet.kind}
+          tourId={sheet.tourId}
+          receivedTourId={sheet.receivedTourId}
+          tourTitle={sheet.tourTitle}
+          tourCode={sheet.tourCode}
+          onActionComplete={handleActionComplete}
+        />
+      )}
     </View>
   );
 }

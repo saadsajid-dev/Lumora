@@ -18,6 +18,8 @@ export const toursTable = pgTable("tours", {
   soundtrackStartMs: integer("soundtrack_start_ms"),
   /** Clip end position in milliseconds (for custom-uploaded tracks). */
   soundtrackEndMs: integer("soundtrack_end_ms"),
+  /** Creator has removed this tour from their library view (soft hide). Tour content is preserved for receivers. */
+  hiddenFromCreatorLibrary: boolean("hidden_from_creator_library").notNull().default(false),
 });
 
 export const insertTourSchema = createInsertSchema(toursTable).omit({

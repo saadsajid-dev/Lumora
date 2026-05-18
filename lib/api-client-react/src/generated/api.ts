@@ -432,6 +432,181 @@ export function useGetLibraryReceived<
 }
 
 /**
+ * Soft-hides the tour from the creator's library. The tour remains accessible to receivers.
+ * @summary Remove a begun/sealed tour from the creator's library view
+ */
+export const getRemoveCreatedTourFromLibraryUrl = (tourId: number) => {
+  return `/api/library/created/${tourId}`;
+};
+
+export const removeCreatedTourFromLibrary = async (
+  tourId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getRemoveCreatedTourFromLibraryUrl(tourId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveCreatedTourFromLibraryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>,
+    TError,
+    { tourId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>,
+  TError,
+  { tourId: number },
+  TContext
+> => {
+  const mutationKey = ["removeCreatedTourFromLibrary"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>,
+    { tourId: number }
+  > = (props) => {
+    const { tourId } = props ?? {};
+
+    return removeCreatedTourFromLibrary(tourId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveCreatedTourFromLibraryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>
+>;
+
+export type RemoveCreatedTourFromLibraryMutationError =
+  ErrorType<ErrorResponse>;
+
+/**
+ * @summary Remove a begun/sealed tour from the creator's library view
+ */
+export const useRemoveCreatedTourFromLibrary = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>,
+    TError,
+    { tourId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeCreatedTourFromLibrary>>,
+  TError,
+  { tourId: number },
+  TContext
+> => {
+  return useMutation(getRemoveCreatedTourFromLibraryMutationOptions(options));
+};
+
+/**
+ * Soft-hides the received journey. The source tour is unaffected.
+ * @summary Remove a received journey from the receiver's library view
+ */
+export const getRemoveReceivedTourFromLibraryUrl = (receivedTourId: number) => {
+  return `/api/library/received/${receivedTourId}`;
+};
+
+export const removeReceivedTourFromLibrary = async (
+  receivedTourId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(
+    getRemoveReceivedTourFromLibraryUrl(receivedTourId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveReceivedTourFromLibraryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>,
+    TError,
+    { receivedTourId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>,
+  TError,
+  { receivedTourId: number },
+  TContext
+> => {
+  const mutationKey = ["removeReceivedTourFromLibrary"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>,
+    { receivedTourId: number }
+  > = (props) => {
+    const { receivedTourId } = props ?? {};
+
+    return removeReceivedTourFromLibrary(receivedTourId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveReceivedTourFromLibraryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>
+>;
+
+export type RemoveReceivedTourFromLibraryMutationError =
+  ErrorType<ErrorResponse>;
+
+/**
+ * @summary Remove a received journey from the receiver's library view
+ */
+export const useRemoveReceivedTourFromLibrary = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>,
+    TError,
+    { receivedTourId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeReceivedTourFromLibrary>>,
+  TError,
+  { receivedTourId: number },
+  TContext
+> => {
+  return useMutation(getRemoveReceivedTourFromLibraryMutationOptions(options));
+};
+
+/**
  * @summary Record or update a received journey
  */
 export const getRecordReceivedJourneyUrl = (tourId: number) => {
@@ -845,6 +1020,91 @@ export function useGetTour<
 }
 
 /**
+ * Hard-deletes a tour that has never been published. Returns 409 if the tour is already published or locked.
+ * @summary Permanently delete a draft tour
+ */
+export const getDeleteDraftTourUrl = (id: number) => {
+  return `/api/tours/${id}`;
+};
+
+export const deleteDraftTour = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteDraftTourUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteDraftTourMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteDraftTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteDraftTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteDraftTour"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteDraftTour>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteDraftTour(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteDraftTourMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteDraftTour>>
+>;
+
+export type DeleteDraftTourMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Permanently delete a draft tour
+ */
+export const useDeleteDraftTour = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteDraftTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteDraftTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteDraftTourMutationOptions(options));
+};
+
+/**
  * @summary Update tour title and creator name
  */
 export const getUpdateTourUrl = (id: number) => {
@@ -929,6 +1189,91 @@ export const useUpdateTour = <
   TContext
 > => {
   return useMutation(getUpdateTourMutationOptions(options));
+};
+
+/**
+ * Hard-deletes a published-but-not-locked tour, invalidating the share code. Returns 409 if the tour is already locked (journey has begun).
+ * @summary Withdraw a waiting journey before it has been experienced
+ */
+export const getWithdrawTourUrl = (id: number) => {
+  return `/api/tours/${id}/withdraw`;
+};
+
+export const withdrawTour = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getWithdrawTourUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getWithdrawTourMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof withdrawTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof withdrawTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["withdrawTour"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof withdrawTour>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return withdrawTour(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WithdrawTourMutationResult = NonNullable<
+  Awaited<ReturnType<typeof withdrawTour>>
+>;
+
+export type WithdrawTourMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Withdraw a waiting journey before it has been experienced
+ */
+export const useWithdrawTour = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof withdrawTour>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof withdrawTour>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getWithdrawTourMutationOptions(options));
 };
 
 /**

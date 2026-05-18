@@ -130,6 +130,60 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ReceivedJourney"
+  /library/created/{tourId}:
+    delete:
+      operationId: removeCreatedTourFromLibrary
+      tags: [library]
+      summary: Remove a begun/sealed tour from the creator's library view
+      description: Soft-hides the tour from the creator's library. The tour remains accessible to receivers.
+      parameters:
+        - name: tourId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed from library
+        "403":
+          description: Not authorised — tour does not belong to this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /library/received/{receivedTourId}:
+    delete:
+      operationId: removeReceivedTourFromLibrary
+      tags: [library]
+      summary: Remove a received journey from the receiver's library view
+      description: Soft-hides the received journey. The source tour is unaffected.
+      parameters:
+        - name: receivedTourId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed from library
+        "403":
+          description: Not authorised — journey does not belong to this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Journey not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /library/received/{tourId}:
     post:
       operationId: recordReceivedJourney
@@ -241,6 +295,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDraftTour
+      tags: [tours]
+      summary: Permanently delete a draft tour
+      description: Hard-deletes a tour that has never been published. Returns 409 if the tour is already published or locked.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Tour deleted
+        "409":
+          description: Tour is not a draft (already published or locked)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       operationId: updateTour
       tags: [tours]
@@ -266,6 +346,33 @@ paths:
                 $ref: "#/components/schemas/Tour"
         "423":
           description: Tour is locked or edit limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Tour not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /tours/{id}/withdraw:
+    post:
+      operationId: withdrawTour
+      tags: [tours]
+      summary: Withdraw a waiting journey before it has been experienced
+      description: Hard-deletes a published-but-not-locked tour, invalidating the share code. Returns 409 if the tour is already locked (journey has begun).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Tour withdrawn and deleted
+        "409":
+          description: Journey has already begun and cannot be withdrawn
           content:
             application/json:
               schema:

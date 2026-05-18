@@ -1,0 +1,228 @@
+I want to introduce a proper emotional removal/archive system for Lumora memories.
+
+IMPORTANT:
+This should NOT behave like:
+- deleting files
+- clearing emails
+- productivity-app trash mechanics
+
+Lumora memories should feel emotionally meaningful and lifecycle-aware.
+
+The removal behavior should now depend on:
+- ownership
+- lifecycle state
+- whether the journey has already begun
+- whether the memory has already become part of someone else’s experience
+
+This is both:
+a UX refinement
+and an emotional product philosophy decision.
+
+────────────────────
+CORE LIFECYCLE RULES
+────────────────────
+
+1. DRAFT MEMORIES
+If:
+- memory is still Draft
+- never shared
+- no code generated
+- no receiver interaction exists
+
+Then:
+creator may fully delete it permanently.
+
+This should remove it completely.
+
+This emotionally represents:
+an unfinished memory that never entered the world.
+
+────────────────────
+
+2. WAITING MEMORIES
+If:
+- memory was shared
+- code generated
+- BUT receiver has not started journey yet
+
+Then:
+creator may still fully revoke/withdraw the journey globally.
+
+Meaning:
+- memory removed from creator library
+- removed from receiver side
+- code invalidated
+- journey no longer accessible
+
+This should emotionally feel like:
+withdrawing something before it was experienced.
+
+IMPORTANT:
+Avoid harsh “Delete” wording here.
+
+Preferred emotional terminology:
+- Withdraw Journey
+- Cancel Journey
+- Remove Shared Journey
+
+────────────────────
+
+3. BEGUN / EXPERIENCED MEMORIES
+If:
+- receiver already started the journey
+
+Then:
+creator should NO LONGER be able to globally erase the memory.
+
+This is very important emotionally.
+
+Once experienced,
+the memory became part of shared emotional history.
+
+Correct behavior:
+creator may:
+- remove it from THEIR OWN library
+- archive it from their side
+
+BUT:
+receiver should still retain:
+- replay access
+- scrapbook
+- recap
+- revisit functionality
+
+The creator removing it should NOT erase it from receiver history.
+
+Preferred terminology:
+- Remove From My Library
+- Archive From My Space
+
+NOT:
+Delete Forever
+
+────────────────────
+RECEIVER AUTONOMY
+────────────────────
+
+Receivers should ALSO have control over memories in their own library.
+
+A receiver should be allowed to:
+- remove a received journey
+- archive it
+- hide it from their library
+
+This should only affect:
+their own account/library.
+
+It should NOT:
+- affect creator
+- affect other receivers
+- globally delete anything
+
+Preferred wording:
+- Remove From My Library
+- Remove Journey
+
+NOT:
+Delete Memory
+
+because receivers do not own the source memory itself.
+
+────────────────────
+INTERACTION DESIGN
+────────────────────
+
+I do NOT want:
+generic swipe-to-delete utility UI.
+
+That feels:
+- email-like
+- productivity-app-like
+- emotionally cheap
+
+Preferred interaction:
+LONG PRESS on memory cards.
+
+Long press should open:
+a cinematic contextual action sheet.
+
+The sheet should:
+- softly blur background
+- feel premium
+- match Lumora’s cinematic identity
+- dynamically adapt actions based on:
+  - lifecycle state
+  - ownership
+  - creator vs receiver
+
+────────────────────
+EXAMPLE ACTION STRUCTURES
+────────────────────
+
+CREATOR — DRAFT
+- Continue Building
+- Preview Journey
+- Delete Draft
+
+────────────────────
+
+CREATOR — WAITING
+- Share Journey
+- Preview Again
+- Withdraw Journey
+
+────────────────────
+
+CREATOR — BEGUN
+- Replay Journey
+- View Scrapbook
+- Remove From My Library
+
+────────────────────
+
+RECEIVER
+- Replay Journey
+- View Scrapbook
+- Remove From My Library
+
+────────────────────
+CONFIRMATION UX
+────────────────────
+
+Do NOT use generic native alert popups.
+
+Use:
+cinematic confirmation sheets/modals.
+
+Examples:
+
+Withdraw Journey:
+“This journey hasn’t begun yet.
+Withdrawing it will remove access for everyone.”
+
+Buttons:
+- Keep Journey
+- Withdraw Journey
+
+The tone should remain:
+- cinematic
+- emotional
+- human
+- restrained
+- premium
+
+────────────────────
+IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora memories should increasingly feel:
+- emotionally permanent
+- meaningful
+- shared
+- lived
+
+NOT:
+disposable digital objects.
+
+Once someone experiences a memory,
+it should emotionally gain permanence.

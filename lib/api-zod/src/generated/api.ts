@@ -90,6 +90,22 @@ export const GetLibraryReceivedResponse = zod.array(
 );
 
 /**
+ * Soft-hides the tour from the creator's library. The tour remains accessible to receivers.
+ * @summary Remove a begun/sealed tour from the creator's library view
+ */
+export const RemoveCreatedTourFromLibraryParams = zod.object({
+  tourId: zod.coerce.number(),
+});
+
+/**
+ * Soft-hides the received journey. The source tour is unaffected.
+ * @summary Remove a received journey from the receiver's library view
+ */
+export const RemoveReceivedTourFromLibraryParams = zod.object({
+  receivedTourId: zod.coerce.number(),
+});
+
+/**
  * @summary Record or update a received journey
  */
 export const RecordReceivedJourneyParams = zod.object({
@@ -265,6 +281,14 @@ export const GetTourResponse = zod.object({
 });
 
 /**
+ * Hard-deletes a tour that has never been published. Returns 409 if the tour is already published or locked.
+ * @summary Permanently delete a draft tour
+ */
+export const DeleteDraftTourParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * @summary Update tour title and creator name
  */
 export const UpdateTourParams = zod.object({
@@ -341,6 +365,14 @@ export const UpdateTourResponse = zod.object({
   editCount: zod.number(),
   isLocked: zod.boolean(),
   isPublished: zod.boolean(),
+});
+
+/**
+ * Hard-deletes a published-but-not-locked tour, invalidating the share code. Returns 409 if the tour is already locked (journey has begun).
+ * @summary Withdraw a waiting journey before it has been experienced
+ */
+export const WithdrawTourParams = zod.object({
+  id: zod.coerce.number(),
 });
 
 /**

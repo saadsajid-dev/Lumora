@@ -15,6 +15,8 @@ export const receivedToursTable = pgTable("received_tours", {
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   isCompleted: boolean("is_completed").notNull().default(false),
+  /** Receiver has removed this journey from their library view (soft hide). */
+  hiddenFromReceiverLibrary: boolean("hidden_from_receiver_library").notNull().default(false),
 });
 
 export const insertReceivedTourSchema = createInsertSchema(receivedToursTable).omit({

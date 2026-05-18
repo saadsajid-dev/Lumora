@@ -218,6 +218,62 @@ router.patch("/tours/:id", async (req, res): Promise<void> => {
   res.json(result);
 });
 
+// ─── Delete draft ─────────────────────────────────────────────────────────────
+
+router.delete("/tours/:id", optionalAuth, async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (tour.isPublished || tour.isLocked) {
+    res.status(409).json({ error: "Only unpublished drafts can be permanently deleted." });
+    return;
+  }
+
+  await db.delete(toursTable).where(eq(toursTable.id, params.data.id));
+  res.sendStatus(204);
+});
+
+// ─── Withdraw ─────────────────────────────────────────────────────────────────
+
+router.post("/tours/:id/withdraw", optionalAuth, async (req, res): Promise<void> => {
+  const params = GetTourParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [tour] = await db
+    .select()
+    .from(toursTable)
+    .where(eq(toursTable.id, params.data.id));
+
+  if (!tour) {
+    res.status(404).json({ error: "Tour not found" });
+    return;
+  }
+
+  if (tour.isLocked) {
+    res.status(409).json({ error: "This journey has already begun and cannot be withdrawn." });
+    return;
+  }
+
+  await db.delete(toursTable).where(eq(toursTable.id, params.data.id));
+  res.sendStatus(204);
+});
+
 // ─── Publish ──────────────────────────────────────────────────────────────────
 
 router.post("/tours/:id/publish", async (req, res): Promise<void> => {
