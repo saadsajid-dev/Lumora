@@ -542,8 +542,7 @@ export default function CreatorPreviewScreen() {
             <>
               <Text style={styles.completeTitle}>Preview Complete</Text>
               <Text style={styles.completeSub}>
-                You've experienced exactly what{"\n"}
-                <Text style={styles.completeSubBold}>{tour.creatorName}</Text>'s recipient will feel.
+                You've walked through it exactly{"\n"}as your recipient will.
               </Text>
             </>
           )}
