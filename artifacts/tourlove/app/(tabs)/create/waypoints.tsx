@@ -112,6 +112,8 @@ export default function WaypointsScreen() {
   const [editCreatorName, setEditCreatorName] = useState("");
 
   const panelAnim = useRef(new Animated.Value(0)).current;
+  const saveIndicatorOpacity = useRef(new Animated.Value(0)).current;
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isPanelOpen = pendingCoord !== null || editingWaypoint !== null;
   const isEditStopMode = editingWaypoint !== null;
   const currentPanelTitle = isEditStopMode ? editWaypointTitle : waypointTitle;
@@ -320,6 +322,7 @@ export default function WaypointsScreen() {
           setPendingLocationRef("");
           setPendingBlocks([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          flashSaved();
         },
       }
     );
@@ -335,8 +338,10 @@ export default function WaypointsScreen() {
           deleteWaypoint.mutate(
             { id, waypointId: wp.id },
             {
-              onSuccess: () =>
-                queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) }),
+              onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
+                flashSaved();
+              },
             }
           );
         },
@@ -364,8 +369,10 @@ export default function WaypointsScreen() {
           updateWaypoint.mutate(
             { id, waypointId: swapWp.id, data: { orderIndex: oi1 } },
             {
-              onSuccess: () =>
-                queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) }),
+              onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
+                flashSaved();
+              },
             }
           );
         },
@@ -415,6 +422,7 @@ export default function WaypointsScreen() {
           setEditWaypointLocationRef("");
           setEditWaypointBlocks([]);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          flashSaved();
         },
         onError: () => {
           Alert.alert("Save failed", "Could not save changes to this stop. Please try again.");
@@ -439,12 +447,30 @@ export default function WaypointsScreen() {
           queryClient.invalidateQueries({ queryKey: getGetTourQueryKey(id) });
           setIsMemoryInfoEditing(false);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          flashSaved();
         },
         onError: () => {
           Alert.alert("Save failed", "Could not update memory info. Please try again.");
         },
       }
     );
+  }
+
+  // ─── Auto-draft save indicator ─────────────────────────────────────────────
+  function flashSaved() {
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+    Animated.timing(saveIndicatorOpacity, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+    savedTimer.current = setTimeout(() => {
+      Animated.timing(saveIndicatorOpacity, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }).start();
+    }, 1400);
   }
 
   // ─── Derived state ─────────────────────────────────────────────────────────
@@ -629,6 +655,15 @@ export default function WaypointsScreen() {
                 </View>
               </View>
             )}
+
+            {/* Auto-draft save indicator — floats above the bottom panel */}
+            <Animated.View
+              style={[styles.savedPill, { opacity: saveIndicatorOpacity }]}
+              pointerEvents="none"
+            >
+              <Feather name="check" size={11} color="#E84855" />
+              <Text style={styles.savedPillText}>Saved</Text>
+            </Animated.View>
           </View>
 
           {/* ── Bottom panel ── */}
@@ -1534,5 +1569,31 @@ const styles = StyleSheet.create({
   memoryInfoSaveBtnText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
+  },
+
+  // Auto-draft save indicator
+  savedPill: {
+    position: "absolute",
+    bottom: 14,
+    alignSelf: "center",
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: "rgba(255,255,255,0.94)",
+    borderRadius: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  savedPillText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: "#E84855",
+    opacity: 0.85,
   },
 });

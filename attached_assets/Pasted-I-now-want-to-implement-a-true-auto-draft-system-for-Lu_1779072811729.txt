@@ -1,0 +1,111 @@
+I now want to implement a true auto-draft system for Lumora memories.
+
+IMPORTANT:
+I do NOT want:
+manual “Save Draft” workflow UX like productivity software.
+
+Lumora should feel:
+- emotional
+- calm
+- persistent
+- effortlessly remembering
+
+NOT:
+like a document editor.
+
+────────────────────
+CORE PHILOSOPHY
+────────────────────
+
+The moment a creator begins emotionally shaping a memory,
+Lumora should quietly remember it automatically.
+
+The creator should feel:
+“I can come back to this anytime.”
+
+NOT:
+“I need to save my work.”
+
+────────────────────
+DRAFT CREATION LOGIC
+────────────────────
+
+A draft memory should automatically be created once the creator:
+- enters a memory title
+OR
+- adds the first stop
+OR
+- uploads first media
+OR
+- meaningfully begins the journey creation process
+
+At that point:
+the memory emotionally exists already.
+
+────────────────────
+AUTO SAVE BEHAVIOR
+────────────────────
+
+The draft should:
+- auto-save continuously
+- persist across app restarts
+- persist across login sessions
+- remain in “My Memories”
+
+without requiring manual save actions.
+
+────────────────────
+MY MEMORIES INTEGRATION
+────────────────────
+
+Drafts should appear naturally inside:
+“My Memories”
+
+with:
+- Draft lifecycle state
+- softer unfinished emotional tone
+- no share code yet
+- no release state yet
+
+Drafts should feel:
+- private
+- evolving
+- unfinished in a beautiful way
+
+NOT:
+abandoned work.
+
+────────────────────
+SUBTLE SAVE FEEDBACK
+────────────────────
+
+Provide subtle save reassurance.
+
+Examples:
+- tiny “Saved” pulse
+- quiet animated check
+- cinematic micro-confirmation
+
+NOT:
+- loud banners
+- productivity notifications
+- constant popups
+
+────────────────────
+EXITING FLOW
+────────────────────
+
+If the creator exits mid-creation:
+the memory should remain safely available as a Draft.
+
+When reopening:
+the creator should continue naturally from where they left off.
+
+────────────────────
+IMPORTANT PRODUCT DIRECTION
+────────────────────
+
+Lumora should increasingly feel like:
+a living emotional workspace for memories.
+
+The app quietly preserving unfinished moments is an important part of that feeling.
