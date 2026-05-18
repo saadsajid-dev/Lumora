@@ -54,7 +54,7 @@ type NominatimResult = {
 };
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
-const STOP_ROW_HEIGHT = 52;
+const STOP_ROW_HEIGHT = 82;
 const MAX_STOPS = 2; // temporary cap while unlimited-stop native rendering is stabilised
 const MAX_VISIBLE_STOPS = 3.5; // show partial 4th to hint scrollability
 
@@ -485,6 +485,18 @@ export default function WaypointsScreen() {
   const editsRemaining = EDIT_LIMIT - editsUsed;
   const isEditLocked = !!(tour?.isLocked || (tour?.isPublished && editsRemaining <= 0));
 
+  // Lifecycle accent — shifts color temperature by memory state
+  const lifecycleAccent = tour?.isLocked
+    ? "rgba(150,100,200,0.85)"
+    : tour?.isPublished || returnToWaiting === "true"
+    ? "#FF9F1C"
+    : "#E84855";
+  const lifecycleAccentFaint = tour?.isLocked
+    ? "rgba(150,100,200,0.14)"
+    : tour?.isPublished || returnToWaiting === "true"
+    ? "rgba(255,159,28,0.1)"
+    : "rgba(232,72,85,0.08)";
+
   function handleGoToPreview() {
     if (!id) return;
     if (isEditMode && (returnToWaiting === "true" || tour?.isPublished)) {
@@ -547,8 +559,40 @@ export default function WaypointsScreen() {
               flyTo={flyTo}
             />
 
-            {/* Search bar */}
-            <View style={[styles.searchOverlay, { top: insets.top > 0 ? 12 : 16 }]}>
+            {/* Search bar + floating cinematic header */}
+            <View style={[styles.searchOverlay, { top: insets.top + 10 }]}>
+              {/* Compact floating header — shows memory context */}
+              {!isPanelOpen && (
+                <View style={styles.mapHeader}>
+                  <TouchableOpacity
+                    style={styles.mapHeaderBack}
+                    onPress={() => router.back()}
+                    activeOpacity={0.75}
+                  >
+                    <Feather name="arrow-left" size={17} color="rgba(255,255,255,0.65)" />
+                  </TouchableOpacity>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.mapHeaderTitle} numberOfLines={1}>
+                      {isEditMode ? (tour?.title ?? "—") : "New memory"}
+                    </Text>
+                    <Text style={[styles.mapHeaderSubtitle, { color: lifecycleAccent }]}>
+                      {isEditMode
+                        ? tour?.isLocked
+                          ? "sealed · no more edits"
+                          : tour?.isPublished
+                          ? "waiting · released"
+                          : "draft · still becoming"
+                        : waypoints.length === 0
+                        ? "tap the map to place a moment"
+                        : `${waypoints.length} ${waypoints.length === 1 ? "moment" : "moments"} placed`}
+                    </Text>
+                  </View>
+                  <Animated.View style={{ opacity: saveIndicatorOpacity, justifyContent: "center" }}>
+                    <View style={[styles.mapHeaderSavedDot, { backgroundColor: lifecycleAccent }]} />
+                  </Animated.View>
+                </View>
+              )}
+
               <View style={[styles.searchCard, { backgroundColor: colors.card }]}>
                 <Feather
                   name="search"
@@ -753,6 +797,7 @@ export default function WaypointsScreen() {
                     activeOpacity={0.75}
                     disabled={isEditLocked}
                   >
+                    <View style={[styles.memoryInfoAccentBar, { backgroundColor: lifecycleAccent }]} />
                     <View style={styles.memoryInfoText}>
                       <Text
                         style={[styles.memoryInfoTitle, { color: colors.foreground }]}
@@ -765,7 +810,7 @@ export default function WaypointsScreen() {
                       </Text>
                     </View>
                     {!isEditLocked && (
-                      <Feather name="edit-2" size={15} color={colors.mutedForeground} />
+                      <Feather name="edit-2" size={14} color={colors.mutedForeground} style={{ opacity: 0.5 }} />
                     )}
                   </TouchableOpacity>
                 )}
@@ -775,16 +820,19 @@ export default function WaypointsScreen() {
             {/* ── Stop list header ── */}
             {waypoints.length > 0 && (
               <View style={styles.stopsHeader}>
+                <View style={[styles.stopsHeaderAccent, { backgroundColor: lifecycleAccent }]} />
                 <Text style={[styles.stopsHeaderTitle, { color: colors.foreground }]}>
-                  Journey
+                  The Journey
                 </Text>
-                <Text style={[styles.stopsHeaderCount, { color: colors.mutedForeground }]}>
-                  {waypoints.length} {waypoints.length === 1 ? "stop" : "stops"}
-                </Text>
+                <View style={[styles.stopsHeaderBadge, { backgroundColor: lifecycleAccentFaint }]}>
+                  <Text style={[styles.stopsHeaderCount, { color: lifecycleAccent }]}>
+                    {waypoints.length} {waypoints.length === 1 ? "stop" : "stops"}
+                  </Text>
+                </View>
               </View>
             )}
 
-            {/* ── Stop rows ── */}
+            {/* ── Stop timeline ── */}
             {waypoints.length > 0 && (
               <ScrollView
                 style={[styles.stopsList, { maxHeight: stopsListHeight }]}
@@ -796,87 +844,79 @@ export default function WaypointsScreen() {
                   const blocks = (wp.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
                   const isFirst = i === 0;
                   const isLast = i === waypoints.length - 1;
-                  const color = stopColor(i, waypoints.length);
 
                   return (
-                    <View
-                      key={wp.id}
-                      style={[
-                        styles.stopRow,
-                        {
-                          backgroundColor: colors.card,
-                          borderColor: colors.border,
-                          height: STOP_ROW_HEIGHT,
-                        },
-                        !isLast && { marginBottom: 6 },
-                      ]}
-                    >
-                      {/* Left: tappable to open stop editor */}
-                      <TouchableOpacity
-                        style={styles.stopRowLeft}
-                        onPress={() => handleOpenEditStop(wp)}
-                        activeOpacity={0.7}
-                        disabled={isEditMode && isEditLocked}
-                      >
-                        <View style={[styles.stopBadge, { backgroundColor: color }]}>
-                          <Text style={styles.stopBadgeText}>{i + 1}</Text>
+                    <View key={wp.id} style={[styles.timelineRow, !isLast && { marginBottom: 6 }]}>
+                      {/* Spine */}
+                      <View style={styles.timelineSpine}>
+                        <View style={[styles.timelineDot, { backgroundColor: lifecycleAccent, shadowColor: lifecycleAccent }]}>
+                          <Text style={styles.timelineDotText}>{i + 1}</Text>
                         </View>
-                        <View style={styles.stopInfo}>
-                          <Text
-                            style={[styles.stopTitle, { color: colors.foreground }]}
-                            numberOfLines={1}
-                          >
+                        {!isLast && <View style={[styles.timelineConnector, { backgroundColor: `${lifecycleAccent}28` }]} />}
+                      </View>
+
+                      {/* Card */}
+                      <View style={[styles.timelineCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                        {/* Left: tappable edit area */}
+                        <TouchableOpacity
+                          style={styles.timelineCardBody}
+                          onPress={() => handleOpenEditStop(wp)}
+                          activeOpacity={0.72}
+                          disabled={isEditMode && isEditLocked}
+                        >
+                          <Text style={[styles.timelineCardTitle, { color: colors.foreground }]} numberOfLines={1}>
                             {wp.title}
                           </Text>
                           {wp.locationRef ? (
-                            <Text style={[styles.stopLocationRef, { color: colors.mutedForeground }]} numberOfLines={1}>
+                            <Text style={[styles.timelineCardSub, { color: colors.mutedForeground }]} numberOfLines={1}>
                               {wp.locationRef}
                             </Text>
                           ) : blocks.length > 0 ? (
-                            <Text style={[styles.stopBlockCount, { color: colors.mutedForeground }]}>
-                              {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
+                            <View style={styles.timelineBlockPills}>
+                              {blocks.slice(0, 3).map((b, j) => (
+                                <View key={j} style={[styles.timelineBlockPill, { backgroundColor: lifecycleAccentFaint }]}>
+                                  <Text style={[styles.timelineBlockPillText, { color: lifecycleAccent }]}>
+                                    {b.type === "text" ? "✦ note" : b.type === "image" ? "◆ photo" : b.type === "audio" ? "● voice" : "▶ video"}
+                                  </Text>
+                                </View>
+                              ))}
+                              {blocks.length > 3 && (
+                                <Text style={[styles.timelineBlockMore, { color: colors.mutedForeground }]}>+{blocks.length - 3}</Text>
+                              )}
+                            </View>
+                          ) : (
+                            <Text style={[styles.timelineCardEmpty, { color: colors.mutedForeground }]}>
+                              nothing left here yet…
                             </Text>
-                          ) : null}
-                        </View>
-                        <Feather
-                          name="chevron-right"
-                          size={14}
-                          color={colors.mutedForeground}
-                          style={{ marginRight: 2 }}
-                        />
-                      </TouchableOpacity>
+                          )}
+                        </TouchableOpacity>
 
-                      {/* Right: reorder + delete */}
-                      <View style={styles.stopActions}>
-                        <TouchableOpacity
-                          style={[
-                            styles.reorderBtn,
-                            { opacity: isFirst ? 0.25 : 1 },
-                          ]}
-                          onPress={() => handleReorderWaypoint(wp, "up")}
-                          disabled={isFirst || updateWaypoint.isPending}
-                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        >
-                          <Feather name="chevron-up" size={16} color={colors.foreground} />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          style={[
-                            styles.reorderBtn,
-                            { opacity: isLast ? 0.25 : 1 },
-                          ]}
-                          onPress={() => handleReorderWaypoint(wp, "down")}
-                          disabled={isLast || updateWaypoint.isPending}
-                          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        >
-                          <Feather name="chevron-down" size={16} color={colors.foreground} />
-                        </TouchableOpacity>
-                        <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
-                        <TouchableOpacity
-                          onPress={() => handleDeleteWaypoint(wp)}
-                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        >
-                          <Feather name="trash-2" size={15} color={colors.mutedForeground} />
-                        </TouchableOpacity>
+                        {/* Right: reorder + delete */}
+                        <View style={[styles.timelineCardActions, { borderLeftColor: colors.border }]}>
+                          <TouchableOpacity
+                            onPress={() => handleReorderWaypoint(wp, "up")}
+                            disabled={isFirst || updateWaypoint.isPending}
+                            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                            style={{ opacity: isFirst ? 0.18 : 0.55 }}
+                          >
+                            <Feather name="chevron-up" size={16} color={colors.foreground} />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => handleReorderWaypoint(wp, "down")}
+                            disabled={isLast || updateWaypoint.isPending}
+                            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                            style={{ opacity: isLast ? 0.18 : 0.55 }}
+                          >
+                            <Feather name="chevron-down" size={16} color={colors.foreground} />
+                          </TouchableOpacity>
+                          <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
+                          <TouchableOpacity
+                            onPress={() => handleDeleteWaypoint(wp)}
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          >
+                            <Feather name="trash-2" size={14} color={colors.mutedForeground} style={{ opacity: 0.55 }} />
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     </View>
                   );
@@ -887,20 +927,20 @@ export default function WaypointsScreen() {
             {/* ── Empty state ── */}
             {waypoints.length === 0 && (
               <Text style={[styles.emptyHint, { color: colors.mutedForeground }]}>
-                Search above or tap the map to pin your first stop.
+                Search or tap the map to place your first moment.
               </Text>
             )}
 
-            {/* ── Add another stop / capacity notice ── */}
+            {/* ── Place another moment / capacity notice ── */}
             {waypoints.length > 0 && waypoints.length < MAX_STOPS && (
               <TouchableOpacity
-                style={[styles.addStopBtn, { borderColor: colors.primary }]}
+                style={[styles.addStopBtn, { borderColor: `${lifecycleAccent}55` }]}
                 onPress={focusSearch}
                 activeOpacity={0.75}
               >
-                <Feather name="plus" size={16} color={colors.primary} />
-                <Text style={[styles.addStopText, { color: colors.primary }]}>
-                  Add another stop
+                <Feather name="plus" size={15} color={lifecycleAccent} />
+                <Text style={[styles.addStopText, { color: lifecycleAccent }]}>
+                  Place another moment
                 </Text>
               </TouchableOpacity>
             )}
@@ -1553,6 +1593,156 @@ const styles = StyleSheet.create({
   memoryInfoSaveBtnText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
+  },
+
+  // ── Floating map header ────────────────────────────────────────────────────
+  mapHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
+  mapHeaderBack: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: "rgba(0,0,0,0.38)",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  mapHeaderTitle: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.9)",
+  },
+  mapHeaderSubtitle: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
+    opacity: 0.9,
+  },
+  mapHeaderSavedDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    flexShrink: 0,
+  },
+
+  // ── Stop timeline ──────────────────────────────────────────────────────────
+  timelineRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 10,
+  },
+  timelineSpine: {
+    width: 26,
+    alignItems: "center",
+    flexShrink: 0,
+    paddingTop: 2,
+  },
+  timelineDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  timelineDotText: {
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+    color: "#fff",
+  },
+  timelineConnector: {
+    width: 1.5,
+    flex: 1,
+    marginTop: 4,
+    borderRadius: 1,
+  },
+  timelineCard: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  timelineCardBody: {
+    flex: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  timelineCardTitle: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  timelineCardSub: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginTop: 3,
+  },
+  timelineCardEmpty: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    fontStyle: "italic",
+    marginTop: 3,
+  },
+  timelineBlockPills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+    marginTop: 5,
+  },
+  timelineBlockPill: {
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  timelineBlockPillText: {
+    fontSize: 10,
+    fontFamily: "Inter_500Medium",
+  },
+  timelineBlockMore: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    alignSelf: "center",
+  },
+  timelineCardActions: {
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+  },
+
+  // ── Stops header accent pieces ─────────────────────────────────────────────
+  stopsHeaderAccent: {
+    width: 3,
+    height: 14,
+    borderRadius: 2,
+    marginRight: 2,
+  },
+  stopsHeaderBadge: {
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+
+  // ── Memory info accent bar ─────────────────────────────────────────────────
+  memoryInfoAccentBar: {
+    width: 3,
+    height: 32,
+    borderRadius: 2,
+    marginRight: 8,
+    flexShrink: 0,
   },
 
   // Re-preview required banner (Waiting mode edit)
