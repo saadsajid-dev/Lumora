@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Caveat:wght@400;600&display=swap');
+
+:root {
+  --coral: #E84855;
+  --gold: #FF9F1C;
+  --gold-dim: rgba(255, 159, 28, 0.75);
+  --ink: #0D0508;
+  --ink-deep: #07030A;
+  --surface: rgba(255,255,255,0.05);
+  --surface-mid: rgba(255,255,255,0.08);
+  --surface-hi: rgba(255,255,255,0.12);
+  --muted: rgba(255,255,255,0.35);
+  --muted-hi: rgba(255,255,255,0.55);
+  --border: rgba(255,255,255,0.09);
+  --border-gold: rgba(255,159,28,0.28);
+  --border-coral: rgba(232,72,85,0.28);
+  --font-body: 'Inter', sans-serif;
+  --font-script: 'Caveat', cursive;
+}

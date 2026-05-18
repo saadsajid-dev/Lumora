@@ -1,0 +1,240 @@
+This is not a feature request. This is a redesign and emotional restructuring of the memory creation flow itself.
+
+The current creation flow is functional, but it still feels too much like a utility/productivity app. Right now the flow behaves like:
+“fill forms → add stops → upload media → upload soundtrack.”
+
+Lumora should instead feel cinematic, emotional, intimate, spatial, and story-driven.
+
+The current UI lacks:
+
+* emotional pacing
+* breathing room
+* cinematic hierarchy
+* softness
+* immersion
+* narrative flow
+
+The creation experience should feel like someone is carefully crafting a memory for another person — not filling out a CMS or building a productivity workflow.
+
+I want a full UX/UI redesign pass specifically focused on:
+
+* emotional storytelling
+* visual hierarchy
+* pacing
+* immersion
+* softness
+* cinematic atmosphere
+* reducing clutter
+* making the world/map feel primary
+
+Please deeply analyze the current creation flow and redesign it holistically instead of patching isolated components.
+
+⸻
+
+CURRENT PROBLEMS
+
+The “Add Stops” screen currently tries to do too many things at once:
+
+* map interaction
+* stop management
+* media creation
+* soundtrack selection
+* journey structure
+
+This creates visual competition and emotional flatness.
+
+The screen currently lacks a focal point.
+
+The map/world should emotionally dominate the experience.
+
+⸻
+
+NEW CREATION FLOW DIRECTION
+
+The flow should emotionally feel like:
+
+1. Name the memory
+2. Place moments into the world
+3. Leave things behind there
+4. Shape the atmosphere
+5. Experience it yourself
+6. Release it into the world
+
+Right now those phases are merged together too aggressively.
+
+Please redesign the flow structure around those emotional phases.
+
+⸻
+
+SCREEN 1 — MEMORY TITLE
+
+Current screen foundation is okay, but wording feels too technical/travel-app-like.
+
+“Name your adventure”
+and
+“tour title”
+do not match Lumora’s emotional tone.
+
+Please redesign this screen with softer, more intimate language and presentation.
+
+Examples of the emotional direction:
+
+* Name this memory
+* What will they remember this as?
+* Give this journey a name
+
+Also:
+the “Your Name” field should probably not be a large dedicated field anymore since accounts now exist.
+
+The creator identity should feel naturally integrated and subtle instead of another large form field.
+
+This screen should feel:
+quiet, cinematic, intentional.
+
+⸻
+
+SCREEN 2 — BUILD THE JOURNEY
+
+This screen needs the largest redesign.
+
+Currently:
+the map, stop list, soundtrack section, and controls all compete visually.
+
+The map should become the emotional centerpiece.
+
+The world itself should feel primary.
+
+Placing a stop should feel like placing a memory into the real world — not pinning logistics.
+
+Please redesign this screen so:
+
+* the map feels immersive and cinematic
+* there is more breathing room
+* the hierarchy is clearer
+* the journey structure feels elegant and story-like
+
+The stop list should feel more like:
+a soft journey timeline,
+not stacked utility cards.
+
+The current UI is too boxed, segmented, and rectangular.
+
+Lumora should feel:
+layered,
+ambient,
+soft,
+typography-led,
+cinematic.
+
+⸻
+
+STOP CREATION MODAL
+
+The current stop modal immediately exposes:
+Text / Photo / Voice / Video
+
+This feels too technical.
+
+The flow should instead feel emotional and human.
+
+After placing a stop, the experience should first emotionally ask:
+“What lives here?”
+
+Then reveal expressive choices like:
+
+* Leave a note
+* Leave a photo
+* Leave your voice
+* Leave a moment in motion
+
+The experience should feel like leaving pieces of yourself behind in places.
+
+Not selecting media types from a CMS.
+
+⸻
+
+ATMOSPHERE / MUSIC
+
+The soundtrack section is currently too large and visually dominant.
+
+It interrupts the emotional pacing of building the journey.
+
+Music should become its own dedicated emotional phase AFTER the journey structure already exists.
+
+The creator should first:
+
+* place the journey
+* shape the moments
+* understand the emotional flow
+
+THEN:
+shape the atmosphere.
+
+The soundtrack step should feel cinematic and intimate, not like a media upload form.
+
+The current built-in soundtrack cards feel generic and emotionally artificial.
+
+Please rethink this system entirely.
+
+Strongly consider:
+
+* reducing/removing the built-in soundtrack library
+* prioritizing personal uploaded music
+* making soundtrack selection feel more tactile and immersive
+* using waveform-first interactions similar to Instagram/TikTok music trimming
+* making the soundtrack UI minimal, cinematic, and emotionally guided
+
+The soundtrack should feel like emotional atmosphere — not a feature block.
+
+⸻
+
+GENERAL VISUAL DIRECTION
+
+The creation flow should feel:
+
+* emotionally guided
+* cinematic
+* premium
+* soft
+* immersive
+* calm
+* story-first
+
+Reduce:
+
+* harsh boxes
+* dashboard feeling
+* giant stacked cards
+* feature overload
+* equally weighted sections
+
+Increase:
+
+* spatial hierarchy
+* emotional pacing
+* map immersion
+* translucency
+* gradients
+* floating layers
+* typography-led storytelling
+* cinematic transitions
+* intentional breathing room
+
+⸻
+
+MOST IMPORTANT:
+Please do not simply “restyle” the existing screens.
+
+I want a holistic redesign of:
+
+* structure
+* pacing
+* hierarchy
+* interaction flow
+* emotional sequencing
+* cinematic feel
+* visual storytelling
+
+The receiver experience in Lumora is already beginning to feel emotional and immersive.
+
+The creator experience now needs to reach the same emotional quality.
