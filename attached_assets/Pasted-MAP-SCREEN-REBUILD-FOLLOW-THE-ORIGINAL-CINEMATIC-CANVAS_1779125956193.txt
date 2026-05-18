@@ -1,0 +1,287 @@
+MAP SCREEN REBUILD — FOLLOW THE ORIGINAL CINEMATIC CANVAS REFERENCE MUCH MORE FAITHFULLY
+
+IMPORTANT:
+The attached cinematic reference image is the CORRECT direction.
+
+The recent programmed implementation drifted away from that visual balance and composition language.
+
+This task is NOT about redesigning the map experience from scratch.
+It is about faithfully recreating the cinematic canvas-style concept inside the actual app.
+
+━━━━━━━━━━━━━━━━━━━
+PRIMARY GOAL
+━━━━━━━━━━━━━━━━━━━
+
+The map screen should feel:
+- cinematic
+- emotional
+- immersive
+- spatial
+- minimal
+- premium
+- poetic
+
+The screen should resemble:
+a living cinematic memory map.
+
+NOT:
+a utility navigation interface.
+
+━━━━━━━━━━━━━━━━━━━
+THE REFERENCE IMAGE GOT MANY THINGS RIGHT
+━━━━━━━━━━━━━━━━━━━
+
+The attached reference already achieved:
+- correct visual hierarchy
+- emotional atmosphere
+- cinematic restraint
+- elegant spacing
+- immersive placement feel
+- soft floating composition
+- premium mood
+
+The implementation should move CLOSER to that reference,
+not further away from it.
+
+━━━━━━━━━━━━━━━━━━━
+KEEP THE MAP VISUALLY PRESENT
+━━━━━━━━━━━━━━━━━━━
+
+The actual real-world map should remain:
+- visible
+- readable
+- spatially understandable
+
+The cinematic overlays should ENHANCE the map,
+not replace it.
+
+━━━━━━━━━━━━━━━━━━━
+PRESERVE THE ATMOSPHERIC CINEMATIC LOOK
+━━━━━━━━━━━━━━━━━━━
+
+The cinematic atmosphere from the reference is GOOD.
+
+Keep:
+- ambient tinting
+- soft gradients
+- immersive darkness
+- cinematic glow
+- emotional ambience
+
+BUT:
+they must remain balanced and elegant.
+
+Do NOT flatten the screen into a plain utility map.
+
+━━━━━━━━━━━━━━━━━━━
+TOP AREA — FOLLOW REFERENCE STRUCTURE
+━━━━━━━━━━━━━━━━━━━
+
+The structure from the reference is correct:
+
+- back button on left
+- memory title
+- draft + stop count beneath
+- search bar beneath title
+
+This should remain.
+
+━━━━━━━━━━━━━━━━━━━
+TITLE AREA STYLING
+━━━━━━━━━━━━━━━━━━━
+
+The title and draft state should feel:
+- cinematic
+- softly glowing
+- elegant
+- premium
+
+The title:
+- larger
+- emotional
+- softly bright
+
+The draft row:
+- smaller
+- accent coloured
+- subtle
+
+Example:
+Our last summer together
+DRAFT • 2 MOMENTS PLACED
+
+━━━━━━━━━━━━━━━━━━━
+SEARCH BAR
+━━━━━━━━━━━━━━━━━━━
+
+The search bar from the reference is much closer to correct.
+
+Keep:
+- dark translucent glass look
+- cinematic softness
+- rounded structure
+- premium feel
+
+DO NOT:
+- make it overly opaque
+- overly thick
+- visually heavy
+
+━━━━━━━━━━━━━━━━━━━
+STOP MARKERS
+━━━━━━━━━━━━━━━━━━━
+
+The stop markers from the reference are close to correct.
+
+Keep:
+- glowing numbered markers
+- soft ambient glow
+- lightweight visual structure
+
+━━━━━━━━━━━━━━━━━━━
+PIN COLOUR SYSTEM
+━━━━━━━━━━━━━━━━━━━
+
+Stop 1:
+Coral
+
+Stop 2:
+Amber
+
+Soft cinematic glow only.
+
+Avoid:
+heavy radar rings.
+
+━━━━━━━━━━━━━━━━━━━
+FLOATING MEMORY LABELS
+━━━━━━━━━━━━━━━━━━━
+
+The floating memory labels from the reference are VERY close to the intended direction.
+
+Keep:
+- floating cinematic glass cards
+- emotional typography
+- handwritten subtitle
+- subtle floating animation
+
+━━━━━━━━━━━━━━━━━━━
+LABEL STRUCTURE
+━━━━━━━━━━━━━━━━━━━
+
+Example:
+
+YOU WERE HERE
+leave something behind →
+
+Top line:
+simple cinematic uppercase typography
+
+Bottom line:
+Caveat handwritten font
+
+━━━━━━━━━━━━━━━━━━━
+LABEL POSITIONING
+━━━━━━━━━━━━━━━━━━━
+
+Labels should:
+- float near their respective pins
+- never overlap markers
+- never overlap route lines awkwardly
+- preserve breathing space
+
+━━━━━━━━━━━━━━━━━━━
+LABEL COLOUR INHERITANCE
+━━━━━━━━━━━━━━━━━━━
+
+Each label should inherit:
+the accent colour of its associated pin.
+
+Example:
+- coral pin → coral glow/border
+- amber pin → amber glow/border
+
+Keep:
+dark translucent interior.
+
+━━━━━━━━━━━━━━━━━━━
+ROUTE CONNECTION
+━━━━━━━━━━━━━━━━━━━
+
+The route line style in the reference is good.
+
+Keep:
+- dotted cinematic connection
+- soft emotional path feeling
+
+BUT:
+refine colour slightly so it feels more neutral and cinematic.
+
+Avoid:
+overly bright coral route lines.
+
+━━━━━━━━━━━━━━━━━━━
+BOTTOM FLOATING MEMORY STRIP
+━━━━━━━━━━━━━━━━━━━
+
+The floating bottom strip direction in the reference is correct.
+
+This should feel:
+- modular
+- cinematic
+- floating
+- glass-like
+- breathable
+
+NOT:
+like a utility bottom sheet.
+
+━━━━━━━━━━━━━━━━━━━
+BOTTOM STRIP CONTENT
+━━━━━━━━━━━━━━━━━━━
+
+The strip should display:
+the created stops elegantly.
+
+Example:
+[1] The corner bookshop • [2] Old Kyoto
+
+The numbered indicators should:
+- glow softly
+- visually match stop markers
+
+━━━━━━━━━━━━━━━━━━━
+ATMOSPHERE CTA
+━━━━━━━━━━━━━━━━━━━
+
+The “Shape the Atmosphere →” CTA is correct.
+
+Keep this direction.
+
+But:
+ensure it feels integrated into the floating memory strip,
+not detached from it.
+
+━━━━━━━━━━━━━━━━━━━
+OVERALL VISUAL PRIORITY
+━━━━━━━━━━━━━━━━━━━
+
+The final result should prioritize:
+- cinematic composition
+- elegance
+- atmosphere
+- spatial storytelling
+- emotional placement
+
+The implementation should feel:
+like the user is planting memories into the world itself.
+
+━━━━━━━━━━━━━━━━━━━
+MOST IMPORTANT INSTRUCTION
+━━━━━━━━━━━━━━━━━━━
+
+Please follow the attached cinematic reference MUCH more faithfully.
+
+The reference already captured Lumora’s emotional identity significantly better than the current implementation.
+
+The current build should be visually brought BACK toward that reference aesthetic while preserving the newer interaction logic and workflow improvements.

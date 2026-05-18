@@ -5,7 +5,7 @@ import MapView, { Marker, Polyline, type Region } from "react-native-maps";
 import type { Waypoint } from "@workspace/api-client-react";
 
 // ─── ISOLATION FLAG ────────────────────────────────────────────────────────
-// Set DEBUG_NO_MAP = true to replace the entire MapView with a blank grey box.
+// Set DEBUG_NO_MAP = true to replace MapView with a blank grey box.
 const DEBUG_NO_MAP = false;
 // ──────────────────────────────────────────────────────────────────────────
 
@@ -25,69 +25,91 @@ interface TourMapProps {
 
 // Coral for stop 1, Amber for stop 2
 const STOP_COLORS = ["#E84855", "#FF9F1C"];
+function stopColor(i: number) { return STOP_COLORS[i] ?? STOP_COLORS[0]; }
 
-function stopColor(index: number): string {
-  return STOP_COLORS[index] ?? STOP_COLORS[0];
-}
+// ─── Dark map style (Android / Google Maps) ────────────────────────────────
+const DARK_MAP_STYLE = [
+  { elementType: "geometry",            stylers: [{ color: "#1a0a0f" }] },
+  { elementType: "labels.text.fill",    stylers: [{ color: "#7a5c62" }] },
+  { elementType: "labels.text.stroke",  stylers: [{ color: "#1a0a0f" }] },
+  { featureType: "road",                elementType: "geometry",           stylers: [{ color: "#2c1a1f" }] },
+  { featureType: "road",                elementType: "geometry.stroke",    stylers: [{ color: "#3a2028" }] },
+  { featureType: "road",                elementType: "labels.text.fill",   stylers: [{ color: "#9b7a82" }] },
+  { featureType: "road.highway",        elementType: "geometry",           stylers: [{ color: "#3a1a22" }] },
+  { featureType: "road.highway",        elementType: "geometry.stroke",    stylers: [{ color: "#4a2030" }] },
+  { featureType: "water",               elementType: "geometry",           stylers: [{ color: "#0d0508" }] },
+  { featureType: "water",               elementType: "labels.text.fill",   stylers: [{ color: "#515c6d" }] },
+  { featureType: "poi",                 elementType: "geometry",           stylers: [{ color: "#1c0e12" }] },
+  { featureType: "poi",                 elementType: "labels.text.fill",   stylers: [{ color: "#6b4a52" }] },
+  { featureType: "poi.park",            elementType: "geometry",           stylers: [{ color: "#0f0a0c" }] },
+  { featureType: "poi.park",            elementType: "labels.text.fill",   stylers: [{ color: "#4e6350" }] },
+  { featureType: "transit",             elementType: "geometry",           stylers: [{ color: "#1a0e12" }] },
+  { featureType: "administrative",      elementType: "geometry",           stylers: [{ color: "#2a1520" }] },
+  { featureType: "administrative.country", elementType: "labels.text.fill", stylers: [{ color: "#9d7a80" }] },
+  { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#c9a0aa" }] },
+];
 
-// ─── Confirmed stop marker — glass label above + numbered circle ──────────
+// ─── Confirmed stop marker — glass label above + pill below ───────────────
 function GlowMarker({ number, color }: { number: number; color: string }) {
+  // Derive a faint tint from the accent colour for the label background glow
+  const isAmber = color === "#FF9F1C";
+
   return (
     <View style={markerStyles.root}>
-      {/* Cinematic glass label floats above the circle */}
-      <View style={[markerStyles.glassLabel, { borderColor: color + "50" }]}>
-        {/* Subtle colour glow behind the label */}
-        <View style={[markerStyles.labelGlow, { backgroundColor: color + "12" }]} />
-        <View style={markerStyles.labelText}>
+      {/* Cinematic glass label — floats above the pill */}
+      <View
+        style={[
+          markerStyles.glassLabel,
+          { borderColor: isAmber ? "rgba(255,159,28,0.38)" : "rgba(232,72,85,0.38)" },
+        ]}
+      >
+        <View style={markerStyles.labelBody}>
           <Text style={markerStyles.labelCaps}>YOU WERE HERE</Text>
           <Text style={[markerStyles.labelHandwritten, { color }]}>
-            drop something behind
+            {"leave something behind →"}
           </Text>
-        </View>
-        <View style={[markerStyles.arrowBadge, { borderColor: color + "40" }]}>
-          <Feather name="arrow-right" size={9} color={color} />
         </View>
       </View>
 
-      {/* Thin stem connecting label to pin */}
-      <View style={[markerStyles.stem, { backgroundColor: color + "55" }]} />
+      {/* Slim stem */}
+      <View style={[markerStyles.stem, { backgroundColor: color + "66" }]} />
 
-      {/* Numbered pin circle — anchor sits here (y:1 = bottom of View) */}
+      {/* Pill marker with soft glow shadow */}
       <View
         style={[
-          markerStyles.inner,
+          markerStyles.pill,
           {
             backgroundColor: color,
             shadowColor: color,
+            shadowOpacity: 0.85,
+            shadowRadius: 14,
+            shadowOffset: { width: 0, height: 0 },
+          },
+        ]}
+      >
+        <Text style={markerStyles.pillNum}>{number}</Text>
+      </View>
+    </View>
+  );
+}
+
+// ─── Pending (unconfirmed) marker — bare amber pill ───────────────────────
+function PendingMarker() {
+  return (
+    <View style={markerStyles.pendingRoot}>
+      <View
+        style={[
+          markerStyles.pill,
+          {
+            backgroundColor: "#FF9F1C",
+            shadowColor: "#FF9F1C",
             shadowOpacity: 0.75,
             shadowRadius: 12,
             shadowOffset: { width: 0, height: 0 },
           },
         ]}
       >
-        <Text style={markerStyles.num}>{number}</Text>
-      </View>
-    </View>
-  );
-}
-
-// ─── Pending (unconfirmed) marker — amber circle, no label ────────────────
-function PendingMarker() {
-  return (
-    <View style={markerStyles.pendingRoot}>
-      <View
-        style={[
-          markerStyles.inner,
-          {
-            backgroundColor: "#FF9F1C",
-            shadowColor: "#FF9F1C",
-            shadowOpacity: 0.7,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 0 },
-          },
-        ]}
-      >
-        <Feather name="plus" size={14} color="#fff" />
+        <Feather name="plus" size={13} color="#fff" />
       </View>
     </View>
   );
@@ -113,7 +135,7 @@ export default function TourMap({
     return (
       <View style={[styles.container, styles.debugBox]}>
         <Text style={styles.debugText}>
-          MAP DISABLED (DEBUG){"\n"}
+          MAP DISABLED{"\n"}
           {waypoints.length} stops · pending: {pendingCoord ? "yes" : "no"}
         </Text>
       </View>
@@ -122,17 +144,14 @@ export default function TourMap({
 
   // Stability notes:
   //
-  // • lineDashPattern removed — known EXC_BAD_ACCESS on iOS when a dashed
-  //   Polyline's coordinate array is updated in-place on react-native-maps@1.18
+  // • lineDashPattern omitted — EXC_BAD_ACCESS on iOS with react-native-maps@1.18
+  //   when a dashed Polyline's coordinate array is updated in-place.
   //
-  // • key={`poly-*-${waypoints.length}`} — forces unmount+remount of native
-  //   MKPolyline whenever the point count changes, avoiding the CGPathRef race
+  // • key={`poly-*-${waypoints.length}`} — forces full unmount+remount of the
+  //   native MKPolyline whenever the point count changes, avoiding the race.
   //
-  // • tracksViewChanges={false} — prevents MapView scanning all annotation
-  //   views on every React state change (reduces redundant native layout passes)
-  //
-  // • The GlowMarker label text never changes after creation, so
-  //   tracksViewChanges={false} is safe for confirmed stop markers
+  // • tracksViewChanges={false} — the GlowMarker label text never changes after
+  //   creation, so this is safe and avoids redundant native layout passes.
 
   const polyCoords = waypoints.map((wp) => ({
     latitude: wp.latitude,
@@ -153,23 +172,22 @@ export default function TourMap({
           }
         }
         showsUserLocation
+        customMapStyle={DARK_MAP_STYLE}
+        userInterfaceStyle="dark"
         onPress={(e) => onPress(e.nativeEvent.coordinate)}
       >
-        {/* Confirmed waypoint markers */}
-        {waypoints.map((wp, i) => {
-          const color = stopColor(i);
-          return (
-            <Marker
-              key={`${wp.id}-${i}`}
-              coordinate={{ latitude: wp.latitude, longitude: wp.longitude }}
-              anchor={{ x: 0.5, y: 1 }}
-              tracksViewChanges={false}
-              onPress={() => onWaypointPress?.(wp)}
-            >
-              <GlowMarker number={i + 1} color={color} />
-            </Marker>
-          );
-        })}
+        {/* Confirmed stop markers */}
+        {waypoints.map((wp, i) => (
+          <Marker
+            key={`${wp.id}-${i}`}
+            coordinate={{ latitude: wp.latitude, longitude: wp.longitude }}
+            anchor={{ x: 0.5, y: 1 }}
+            tracksViewChanges={false}
+            onPress={() => onWaypointPress?.(wp)}
+          >
+            <GlowMarker number={i + 1} color={stopColor(i)} />
+          </Marker>
+        ))}
 
         {/* Pending (unconfirmed) marker */}
         {pendingCoord && (
@@ -182,21 +200,21 @@ export default function TourMap({
           </Marker>
         )}
 
-        {/* Route lines — soft lavender/violet, NOT coral */}
+        {/* Route connection — soft lavender, NOT coral */}
         {waypoints.length > 1 && (
           <>
-            {/* Outer glow */}
+            {/* Wide translucent outer glow */}
             <Polyline
               key={`poly-glow-${waypoints.length}`}
               coordinates={polyCoords}
-              strokeColor="rgba(150,100,200,0.12)"
-              strokeWidth={9}
+              strokeColor="rgba(180,120,220,0.1)"
+              strokeWidth={10}
             />
-            {/* Core line */}
+            {/* Thin core — neutral cinematic violet */}
             <Polyline
               key={`poly-core-${waypoints.length}`}
               coordinates={polyCoords}
-              strokeColor="rgba(150,100,200,0.5)"
+              strokeColor="rgba(180,120,220,0.52)"
               strokeWidth={1.5}
             />
           </>
@@ -207,10 +225,9 @@ export default function TourMap({
 }
 
 const markerStyles = StyleSheet.create({
-  // Confirmed stop marker root — label on top, stem, circle at very bottom
+  // Root — label at top, stem, pill at bottom (anchor y:1 = bottom of pill)
   root: {
     alignItems: "center",
-    // paddingBottom prevents the circle shadow from clipping
     paddingBottom: 2,
   },
 
@@ -218,72 +235,58 @@ const markerStyles = StyleSheet.create({
   glassLabel: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(6,1,3,0.86)",
-    borderRadius: 13,
+    backgroundColor: "rgba(6,1,3,0.88)",
+    borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 11,
-    paddingVertical: 8,
-    maxWidth: 168,
-    gap: 8,
-    overflow: "hidden",
-    // platform shadow
+    paddingVertical: 9,
+    maxWidth: 190,
     shadowColor: "#000",
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
-  labelGlow: {
-    position: "absolute",
-    inset: 0,
-    borderRadius: 13,
-  },
-  labelText: { flex: 1, gap: 2 },
+  labelBody: { flex: 1, gap: 2 },
   labelCaps: {
     fontSize: 9,
     fontFamily: "Inter_600SemiBold",
     color: "rgba(255,255,255,0.38)",
-    letterSpacing: 2,
+    letterSpacing: 2.2,
   },
   labelHandwritten: {
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: "Caveat_400Regular",
-    lineHeight: 20,
-  },
-  arrowBadge: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
+    lineHeight: 21,
   },
 
-  // Stem connecting label to pin circle
+  // Stem connecting label to pill
   stem: {
     width: 1.5,
-    height: 8,
+    height: 7,
+    borderRadius: 1,
   },
 
-  // Numbered pin circle
-  inner: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  // Pill / rounded-rect marker
+  pill: {
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.38)",
+    minWidth: 34,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.32)",
+    elevation: 5,
   },
-  num: {
-    fontSize: 13,
+  pillNum: {
+    fontSize: 14,
     fontFamily: "Inter_700Bold",
     color: "#fff",
-    lineHeight: 16,
+    lineHeight: 17,
   },
 
-  // Pending marker root — just the circle, no label
+  // Pending marker root
   pendingRoot: {
     alignItems: "center",
     paddingBottom: 2,
@@ -293,13 +296,13 @@ const markerStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   debugBox: {
-    backgroundColor: "#ccc",
+    backgroundColor: "#1a0a0f",
     alignItems: "center",
     justifyContent: "center",
   },
   debugText: {
     fontSize: 14,
-    color: "#333",
+    color: "#ccc",
     textAlign: "center",
     fontFamily: "monospace",
   },
