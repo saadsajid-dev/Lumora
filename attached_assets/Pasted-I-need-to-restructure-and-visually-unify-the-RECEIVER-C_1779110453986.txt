@@ -1,0 +1,226 @@
+I need to restructure and visually unify the RECEIVER CODE ENTRY → INVITATION FLOW because the current emotional pacing and colour continuity feel disconnected and redundant.
+
+IMPORTANT:
+This request ONLY applies to:
+the receiver-side code reveal / invitation experience.
+
+Do NOT modify:
+- creator workflows
+- creator memories
+- creator preview
+- receiver journey experience itself
+- receiver library subsections already implemented
+
+This request is specifically about:
+the transition between entering a code and arriving at the invitation screen.
+
+────────────────────
+CURRENT FLOW (PROBLEM)
+────────────────────
+
+Current behaviour:
+
+1. Receiver enters a code
+2. Presses “Reveal Journey”
+3. The SAME screen expands and reveals a journey card underneath the code field
+4. Receiver presses “Begin Journey”
+5. THEN another cinematic invitation screen appears
+6. THAT screen contains:
+   - sender
+   - title
+   - soundtrack
+   - stop count
+   - Begin Now
+   - Save For Later
+
+This creates:
+TWO reveal moments back-to-back.
+
+Emotionally this feels redundant and weak.
+
+The first inline reveal already exposes the memory,
+which removes the emotional impact from the actual cinematic invitation screen.
+
+Right now it feels like:
+a database search result
+instead of
+discovering something personal.
+
+────────────────────
+NEW REQUIRED FLOW
+────────────────────
+
+The code-entry screen should remain:
+minimal,
+sealed,
+and mysterious.
+
+When the receiver enters a valid code and presses:
+“Reveal Journey”
+
+the app should NOT reveal anything inline beneath the field anymore.
+
+Instead:
+the ENTIRE screen should transition directly into the cinematic invitation screen.
+
+That invitation screen should become:
+THE reveal moment.
+
+────────────────────
+NEW FLOW STRUCTURE
+────────────────────
+
+Receiver enters code
+↓
+Presses “Reveal Journey”
+↓
+Cinematic transition
+↓
+Invitation screen appears
+↓
+Receiver chooses:
+- Begin Now
+or
+- Save For Later
+
+NO intermediate inline journey card.
+
+NO secondary “Begin Journey” button.
+
+The reveal should happen only ONCE.
+
+────────────────────
+EMOTIONAL GOAL
+────────────────────
+
+The code entry screen should feel:
+closed,
+sealed,
+anticipatory.
+
+The invitation screen should feel:
+opened,
+revealed,
+personal.
+
+Right now these emotional roles are overlapping.
+
+I want them separated clearly.
+
+────────────────────
+TRANSITION DIRECTION
+────────────────────
+
+When “Reveal Journey” is pressed:
+
+Do NOT:
+expand content underneath the field.
+
+Instead:
+transition cinematically into the invitation experience.
+
+Suggested behaviour:
+- code input fades away
+- atmosphere expands softly
+- sender orb fades in
+- memory title appears upward
+- soundtrack / stop indicators animate gently
+- action buttons appear last
+
+The memory should feel like:
+it is materializing.
+
+NOT:
+loading a search result.
+
+────────────────────
+IMPORTANT UX RULE
+────────────────────
+
+Once a valid code has been revealed successfully,
+the receiver should NOT see the code-entry UI anymore during that session unless they manually go back.
+
+Because emotionally:
+the code has already served its purpose.
+
+The invitation screen becomes the new emotional context.
+
+────────────────────
+VERY IMPORTANT VISUAL ISSUE
+────────────────────
+
+There is currently a major visual inconsistency between:
+1. the code-entry screen
+2. the invitation screen
+3. the actual receiver experience
+
+Right now:
+- the code-entry screen and receiver experience share a similar cinematic reddish palette
+- but the invitation screen shifts into a different brown/orange atmosphere
+
+This breaks visual continuity.
+
+The invitation screen currently feels visually disconnected from the rest of the receiver journey flow.
+
+────────────────────
+REQUIRED VISUAL DIRECTION
+────────────────────
+
+The invitation screen should inherit the SAME:
+- colour palette
+- colour temperature
+- contrast style
+- glow behaviour
+- atmospheric tones
+- cinematic identity
+
+as:
+- the receiver code-entry screen
+AND
+- the actual receiver experience afterward.
+
+These three screens should feel like:
+one uninterrupted emotional flow.
+
+NOT:
+three separate design systems.
+
+────────────────────
+SPECIFIC VISUAL REQUIREMENTS
+────────────────────
+
+The invitation screen should:
+- preserve the deep reddish cinematic palette
+- preserve the dark atmospheric blacks
+- preserve the coral/red glow identity
+- preserve the same contrast balance
+- preserve the same premium emotional tone
+
+Avoid:
+- muddy brown tones
+- orange-heavy backgrounds
+- sepia feeling
+- warm brown overlays disconnected from the rest of the app
+
+The invitation screen should emotionally feel like:
+the memory is slowly opening,
+not entering a different visual world.
+
+────────────────────
+TARGET EXPERIENCE
+────────────────────
+
+The receiver-side emotional progression should now feel like:
+
+sealed anticipation
+↓
+cinematic reveal
+↓
+emotional invitation
+↓
+immersive experience
+↓
+memory archive
+
+All with:
+one cohesive cinematic visual identity.

@@ -6,9 +6,10 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -31,6 +32,7 @@ export default function ReceiveScreen() {
   const [code, setCode] = useState("");
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
   const inputRef = useRef<TextInput>(null);
+  const screenOpacity = useRef(new Animated.Value(1)).current;
 
   const { data: tour, isLoading, isError } = useGetTourByCode(
     submittedCode ?? "",
@@ -53,13 +55,23 @@ export default function ReceiveScreen() {
   function handleStart(t: Tour) {
     setReceivedTour(t);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.push("/(tabs)/receive/invitation");
+    Animated.timing(screenOpacity, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
+      router.push("/(tabs)/receive/invitation");
+    });
   }
+
+  // Auto-navigate into the invitation experience as soon as the tour loads.
+  // No inline card reveal — the invitation screen IS the reveal moment.
+  useEffect(() => {
+    if (tour && submittedCode) {
+      handleStart(tour);
+    }
+  }, [tour]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isReady = code.trim().length >= 4;
 
   return (
-    <View style={styles.root}>
+    <Animated.View style={[styles.root, { opacity: screenOpacity }]}>
       <LinearGradient
         colors={["#100A14", "#0A0710", "#070508"]}
         locations={[0, 0.5, 1]}
@@ -154,36 +166,13 @@ export default function ReceiveScreen() {
           )}
         </TouchableOpacity>
 
-        {/* Tour reveal card */}
-        {tour && !isLoading && (
-          <View style={styles.tourReveal}>
-            {/* Subtle top glow line */}
-            <View style={[styles.revealGlowBar, { backgroundColor: CORAL }]} />
-            <View style={styles.revealHeader}>
-              <Feather name="map-pin" size={13} color="rgba(232,72,85,0.6)" />
-              <Text style={styles.revealFrom}>from {tour.creatorName}</Text>
-            </View>
-            <Text style={styles.revealTitle} numberOfLines={2}>{tour.title}</Text>
-            <Text style={styles.revealMeta}>
-              {tour.waypoints.length} {tour.waypoints.length === 1 ? "stop" : "stops"} along the way
-            </Text>
-            <TouchableOpacity
-              style={styles.beginBtn}
-              onPress={() => handleStart(tour)}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.beginText}>Begin the Journey</Text>
-              <Feather name="compass" size={18} color="#fff" />
-            </TouchableOpacity>
-          </View>
-        )}
       </KeyboardAvoidingView>
 
       {/* Home indicator */}
       <View
         style={[styles.homeIndicator, { marginBottom: insets.bottom > 0 ? insets.bottom - 4 : 10 }]}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -304,59 +293,6 @@ const styles = StyleSheet.create({
   },
   ctaText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
   ctaTextDimmed: { color: "rgba(255,255,255,0.25)" },
-
-  // Tour reveal
-  tourReveal: {
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(232,72,85,0.18)",
-    overflow: "hidden",
-    padding: 20,
-    gap: 8,
-  },
-  revealGlowBar: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1.5,
-    opacity: 0.4,
-  },
-  revealHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  revealFrom: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
-    color: "rgba(232,72,85,0.6)",
-  },
-  revealTitle: {
-    fontFamily: "Caveat_600SemiBold",
-    fontSize: 26,
-    color: "rgba(255,255,255,0.88)",
-    lineHeight: 32,
-  },
-  revealMeta: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.3)",
-    marginBottom: 4,
-  },
-  beginBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    backgroundColor: CORAL,
-    borderRadius: 14,
-    paddingVertical: 15,
-    marginTop: 4,
-    shadowColor: CORAL,
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 5,
-  },
-  beginText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
   homeIndicator: {
     alignSelf: "center",
