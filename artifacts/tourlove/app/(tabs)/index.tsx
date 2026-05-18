@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getSenderPalette } from "@/constants/colors";
 import {
   useGetLibraryCreated,
   useGetLibraryReceived,
@@ -161,7 +162,6 @@ function CreatedCard({
 
 function ReceivedRow({
   item,
-  index,
   onLongPress,
 }: {
   item: {
@@ -171,11 +171,9 @@ function ReceivedRow({
     isCompleted: boolean;
     receivedAt: string;
   };
-  index: number;
   onLongPress: () => void;
 }) {
-  const accentColors = ["#E84855", "#FF9F1C", "rgba(150,100,200,0.85)", "#26A69A", "#42A5F5"];
-  const accent = accentColors[index % accentColors.length];
+  const pal = getSenderPalette(item.tour.creatorName);
 
   return (
     <TouchableOpacity
@@ -190,28 +188,42 @@ function ReceivedRow({
       delayLongPress={420}
       activeOpacity={0.82}
     >
-      {/* Accent initial avatar */}
-      <View style={[styles.receivedAvatar, { backgroundColor: `${accent}18`, borderColor: `${accent}30` }]}>
-        <Text style={[styles.receivedInitials, { color: accent }]}>{initials(item.tour.creatorName)}</Text>
+      {/* Sender identity avatar — dark surface + accent glow ring + readable initials */}
+      <View
+        style={[
+          styles.receivedAvatar,
+          {
+            backgroundColor: pal.surface,
+            borderColor: pal.border,
+            shadowColor: pal.shadow,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 1,
+            shadowRadius: 8,
+            elevation: 4,
+          },
+        ]}
+      >
+        <Text style={[styles.receivedInitials, { color: pal.text }]}>{initials(item.tour.creatorName)}</Text>
       </View>
 
       <View style={styles.receivedBody}>
         <Text style={styles.receivedTitle} numberOfLines={1}>{item.tour.title}</Text>
-        <Text style={styles.receivedMeta}>
-          by {item.tour.creatorName} · {timeAgo(item.receivedAt)}
+        <Text style={[styles.receivedMeta, { color: pal.accent }]}>
+          {item.tour.creatorName}
+          <Text style={styles.receivedMetaDim}> · {timeAgo(item.receivedAt)}</Text>
         </Text>
       </View>
 
       <View style={styles.receivedRight}>
         {item.isCompleted ? (
-          <View style={styles.statusBadge}>
-            <Feather name="check-circle" size={13} color="rgba(38,166,154,0.7)" />
-            <Text style={[styles.statusText, { color: "rgba(38,166,154,0.7)" }]}>Done</Text>
+          <View style={[styles.statusBadge, { borderColor: `${pal.accent}30` }]}>
+            <Feather name="check-circle" size={13} color={pal.accent} />
+            <Text style={[styles.statusText, { color: pal.accent }]}>Done</Text>
           </View>
         ) : (
-          <View style={styles.statusBadge}>
-            <Feather name="navigation" size={13} color="rgba(232,72,85,0.8)" />
-            <Text style={[styles.statusText, { color: "rgba(232,72,85,0.8)" }]}>Begin</Text>
+          <View style={[styles.statusBadge, { borderColor: `${pal.accent}30` }]}>
+            <Feather name="compass" size={13} color={pal.accent} />
+            <Text style={[styles.statusText, { color: pal.accent }]}>Begin</Text>
           </View>
         )}
       </View>
@@ -373,10 +385,10 @@ export default function LibraryScreen() {
             <FlatList
               data={created}
               keyExtractor={(item) => String(item.id)}
-              renderItem={({ item, index }) => (
+              renderItem={({ item, index: i }) => (
                 <CreatedCard
                   item={item}
-                  index={index}
+                  index={i}
                   onLongPress={() => openCreatedSheet(item)}
                 />
               )}
@@ -418,11 +430,10 @@ export default function LibraryScreen() {
             </View>
           ) : (
             <View style={styles.receivedList}>
-              {received!.map((item, index) => (
+              {received!.map((item) => (
                 <ReceivedRow
                   key={item.id}
                   item={item}
-                  index={index}
                   onLongPress={() => openReceivedSheet(item)}
                 />
               ))}
@@ -665,8 +676,12 @@ const styles = StyleSheet.create({
   },
   receivedMeta: {
     fontSize: 12,
+    fontFamily: "Inter_500Medium",
+  },
+  receivedMetaDim: {
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.3)",
+    color: "rgba(255,255,255,0.32)",
   },
   receivedRight: {},
   statusBadge: { flexDirection: "row", alignItems: "center", gap: 4 },

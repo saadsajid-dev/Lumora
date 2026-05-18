@@ -1,0 +1,177 @@
+I want to redesign the colour system for Received Journeys.
+
+IMPORTANT:
+The existing colour palettes for creator-owned memories must NOT be changed.
+
+The current lifecycle colour system for creator-owned memories:
+- becoming
+- waiting
+- sealed
+
+is already correct and should remain preserved exactly as it is.
+
+Those lifecycle colours are only being referenced in this prompt:
+to explain the visual philosophy and semantic structure.
+
+Do NOT redesign or alter:
+- creator memory colours
+- creator lifecycle palettes
+- creator memory card styling semantics
+
+This update is ONLY about:
+Received Journeys and sender identity visuals.
+
+────────────────────
+NEW COLOUR PHILOSOPHY
+────────────────────
+
+Please separate the app into TWO distinct colour systems:
+
+1. Lifecycle colours
+(for creator-owned memories)
+
+These represent:
+- becoming
+- waiting
+- sealed
+
+These colours should remain universal and state-based.
+
+Example:
+- becoming = rose/crimson
+- waiting = amber/gold
+- sealed = violet
+
+Again:
+these should remain untouched.
+
+────────────────────
+
+2. Sender identity colours
+(for received journeys)
+
+Received journeys should NO LONGER use random colours or lifecycle colours.
+
+Instead:
+each sender should receive:
+a persistent identity palette.
+
+Meaning:
+the same sender always appears with:
+the same thumbnail colour system everywhere.
+
+Example:
+If Saad is assigned:
+deep ember rose
+
+Then:
+all journeys received from Saad use that same atmospheric sender palette.
+
+This creates:
+- emotional familiarity
+- subconscious recognition
+- stronger sender identity
+- more premium visual consistency
+
+Over time,
+users should begin recognizing people by colour atmosphere before even reading names.
+
+────────────────────
+IMPORTANT DESIGN DIRECTION
+────────────────────
+
+These palettes should feel:
+- cinematic
+- atmospheric
+- emotionally restrained
+- premium
+- low saturation
+- softly glowing
+
+NOT:
+- random bright colours
+- neon colours
+- generic avatar palettes
+
+Good directions:
+- dusty coral
+- ember rose
+- muted violet
+- fog blue
+- deep teal
+- warm amber
+
+Bad directions:
+- pure cyan
+- bright yellow
+- neon green
+- flat RGB colours
+
+────────────────────
+CURRENT CONTRAST ISSUE
+────────────────────
+
+The current purple sender thumbnail demonstrates a major contrast problem.
+
+Currently:
+- background
+- text
+- glow/accent
+
+all exist at similar brightness/luminance levels.
+
+This causes:
+- initials blending into background
+- weak readability
+- visually unfinished appearance
+
+Please redesign sender thumbnails using proper contrast hierarchy.
+
+Correct approach:
+- darker atmospheric surface
+- coloured accent/glow
+- clearly readable lighter initials/text
+
+OR:
+- softer coloured fill
+- but stronger contrasting foreground
+
+Never:
+same-luminance foreground/background combinations.
+
+────────────────────
+VERY IMPORTANT SEMANTIC CHANGE
+────────────────────
+
+Received journeys should NOT visually inherit lifecycle colours anymore.
+
+Because:
+received journeys do not represent:
+- becoming
+- waiting
+- sealed
+
+to the receiver.
+
+They represent:
+a PERSON who sent the memory.
+
+That distinction is important both:
+emotionally and visually.
+
+────────────────────
+DESIRED RESULT
+────────────────────
+
+I want Received Journeys to feel:
+less like generated cards,
+and more like:
+emotionally recognizable people.
+
+The sender identity colour system should create:
+- emotional familiarity
+- visual memory
+- atmospheric identity
+- cinematic cohesion
+
+while preserving Lumora’s premium dark emotional aesthetic.
