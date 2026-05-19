@@ -42,7 +42,11 @@ type GuidePosition = "bottom-right" | "top-right" | "hidden";
 const GUIDE_POSITIONS: Record<string, GuidePosition> = {
   home:                "bottom-right",
   create:              "top-right",
-  waypoints:           "top-right",
+  // Map screen is now full-screen cinematic — guide button overlaps the search bar
+  waypoints:           "hidden",
+  // Stop studio and soundtrack are focused creative screens — no guide distraction
+  "moment-composer":   "hidden",
+  soundtrack:          "hidden",
   "edit-entry":        "top-right",
   choose:              "top-right",
   preview:             "hidden",
@@ -145,18 +149,21 @@ const GUIDE: Record<string, GuideEntry> = {
 function getGuideKey(pathname: string): string {
   if (pathname === "/" || pathname === "" || /^\/(tabs\/?)?$/.test(pathname)) return "home";
   const pairs: Array<[string, string]> = [
-    ["waypoints",   "waypoints"],
-    ["edit-entry",  "edit-entry"],
-    ["choose",      "choose"],
-    ["archive",     "archive"],     // must precede "create" — path contains both fragments
-    ["waiting",     "waiting"],
-    ["share",       "share"],
-    ["preview",     "preview"],
-    ["navigate",    "navigate"],
-    ["reopen",      "reopen"],
-    ["invitation",  "invitation"],  // must precede "receive" — path contains both fragments
-    ["receive",     "receive"],
-    ["create",      "create"],
+    // These must precede "create" — their paths also contain the "create" fragment
+    ["moment-composer", "moment-composer"],
+    ["soundtrack",      "soundtrack"],
+    ["waypoints",       "waypoints"],
+    ["edit-entry",      "edit-entry"],
+    ["choose",          "choose"],
+    ["archive",         "archive"],     // must precede "create"
+    ["waiting",         "waiting"],
+    ["share",           "share"],
+    ["preview",         "preview"],
+    ["navigate",        "navigate"],
+    ["reopen",          "reopen"],
+    ["invitation",      "invitation"],  // must precede "receive"
+    ["receive",         "receive"],
+    ["create",          "create"],
   ];
   for (const [fragment, key] of pairs) {
     if (pathname.includes(fragment)) return key;
