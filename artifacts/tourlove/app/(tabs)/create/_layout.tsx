@@ -14,6 +14,8 @@ export default function CreateLayout() {
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="waypoints" options={{ headerShown: false }} />
+      <Stack.Screen name="moment-composer" options={{ headerShown: false }} />
+      <Stack.Screen name="soundtrack" options={{ headerShown: false }} />
       <Stack.Screen name="preview" options={{ headerShown: false }} />
       <Stack.Screen name="share" options={{ title: "Share Your Memory", headerLeft: () => null }} />
       <Stack.Screen name="waiting" options={{ headerShown: false }} />

@@ -197,7 +197,7 @@ export default function MomentComposerScreen() {
         <View style={styles.eyebrow}>
           <View style={styles.eyebrowLine} />
           <Text style={styles.eyebrowText}>
-            {isEditing ? "COMPOSE MOMENT" : "LEAVE SOMETHING HERE"}
+            {isEditing ? "EDIT THIS STOP" : "COMPOSE THIS STOP"}
           </Text>
         </View>
 

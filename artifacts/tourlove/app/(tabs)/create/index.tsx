@@ -76,7 +76,7 @@ export default function CreateTourScreen() {
         {/* Eyebrow */}
         <View style={styles.eyebrow}>
           <View style={styles.eyebrowLine} />
-          <Text style={styles.eyebrowText}>craft a memory</Text>
+          <Text style={styles.eyebrowText}>give it a name</Text>
         </View>
 
         {/* Cinematic headline */}
@@ -84,8 +84,7 @@ export default function CreateTourScreen() {
           What will they{"\n"}remember this as?
         </Text>
         <Text style={styles.subline}>
-          Give this journey a name that will live{"\n"}with them long after the
-          last stop.
+          A name is the first thing they'll feel.{"\n"}Make it mean something.
         </Text>
 
         {/* Memory name field */}

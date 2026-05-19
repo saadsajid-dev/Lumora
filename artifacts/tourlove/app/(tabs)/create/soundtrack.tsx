@@ -91,7 +91,7 @@ export default function SoundtrackScreen() {
         >
           <Feather name="arrow-left" size={17} color="rgba(255,255,255,0.65)" />
         </TouchableOpacity>
-        <Text style={styles.headerStep}>Step 2 of 2</Text>
+        <Text style={styles.headerStep}>Set the mood</Text>
         <View style={{ width: 36 }} />
       </View>
 
