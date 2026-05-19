@@ -1,0 +1,117 @@
+I also want the app launch experience to feel cinematic, immersive, and premium — not like a normal Expo/React Native app.
+
+Right now when opening through Expo Go, the bottom loading text (“JavaScript bundling”, “downloading”, etc.) breaks immersion completely.
+
+I want you to redesign the loading/startup experience professionally.
+
+-----------------------------------
+APP LAUNCH EXPERIENCE
+-----------------------------------
+
+Create a beautiful splash/loading experience that appears immediately when the app opens.
+
+The splash experience should:
+- feel emotional
+- cinematic
+- premium
+- minimal
+- immersive
+- smooth
+- elegant
+
+Instead of generic loading text, show:
+- animated app logo
+- cinematic motion
+- ambient glow
+- soft particles/grain
+- smooth fade transitions
+- subtle background animation
+- atmospheric loading sequence
+
+The transition from splash screen → app should feel seamless and magical.
+
+-----------------------------------
+LOGO CONCEPTS
+-----------------------------------
+
+First, generate multiple sample logo concepts for the app brand.
+
+The logo should feel:
+- modern
+- emotional
+- cinematic
+- luxury
+- memorable
+- minimal
+- artistic
+
+Avoid:
+- generic startup logos
+- overly corporate style
+- cliché location pin logos
+- cheap gradients
+
+The logo should work beautifully:
+- centered on dark backgrounds
+- animated during app startup
+- as app icon
+- as favicon
+- in motion graphics
+
+Present multiple logo directions such as:
+1. Minimal cinematic monogram
+2. Elegant symbolic mark
+3. Emotional abstract symbol
+4. Luxury editorial typography logo
+5. Ambient glowing emblem
+
+Mock them visually if possible.
+
+-----------------------------------
+LOADING SCREEN IDEAS
+-----------------------------------
+
+Present several immersive loading screen concepts.
+
+Examples:
+- Floating glowing logo with cinematic particles
+- Soft breathing animation with ambient sound
+- Minimal animated line drawing logo reveal
+- Film-grain memory aesthetic
+- Slow moving depth/parallax environment
+- Light rays emerging from darkness
+- “Entering Memory...” cinematic sequence
+- Interactive ambient gradient motion
+
+The loading screen should feel like:
+- entering a memory
+- entering a cinematic world
+- opening an emotional experience
+
+NOT:
+- a tech startup app
+- a generic spinner
+- a normal mobile loader
+
+-----------------------------------
+TECHNICAL IMPLEMENTATION
+-----------------------------------
+
+Implement a proper custom splash/loading system using Expo/React Native best practices.
+
+Use:
+- expo-splash-screen
+- Reanimated
+- Lottie if necessary
+- smooth opacity transitions
+- proper preload timing
+- optimized startup flow
+
+Hide the default Expo loading visuals as much as possible.
+
+Create:
+- custom animated splash screen
+- transition animation into homepage
+- optional delayed reveal for cinematic pacing
+
+The app should feel polished from the very first second it opens.

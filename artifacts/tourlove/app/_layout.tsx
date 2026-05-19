@@ -13,7 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setBaseUrl } from "@workspace/api-client-react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import { TourProvider } from "@/context/TourContext";
 import { SoundtrackProvider } from "@/context/SoundtrackContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { GuideProvider } from "@/context/GuideContext";
+import { CinematicSplash } from "@/components/CinematicSplash";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
 
@@ -67,8 +68,11 @@ export default function RootLayout() {
     Caveat_700Bold,
   });
 
+  const [splashDone, setSplashDone] = useState(false);
+
   useEffect(() => {
     if (fontsLoaded || fontError) {
+      // Hide the native splash — our cinematic one takes over immediately
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
@@ -96,6 +100,10 @@ export default function RootLayout() {
           </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>
+      {/* Cinematic splash renders over everything until its animation finishes */}
+      {!splashDone && (
+        <CinematicSplash onFinish={() => setSplashDone(true)} />
+      )}
     </SafeAreaProvider>
   );
 }

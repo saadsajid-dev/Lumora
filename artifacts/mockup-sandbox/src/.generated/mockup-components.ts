@@ -7,5 +7,8 @@ export const modules: ModuleMap = {
   "./components/mockups/lumora-creator/MomentComposer.tsx": () => import("../components/mockups/lumora-creator/MomentComposer.tsx"),
   "./components/mockups/lumora-creator/StopCards.tsx": () => import("../components/mockups/lumora-creator/StopCards.tsx"),
   "./components/mockups/lumora-creator/TitleScreen.tsx": () => import("../components/mockups/lumora-creator/TitleScreen.tsx"),
-  "./components/mockups/lumora-creator/WaitingBuild.tsx": () => import("../components/mockups/lumora-creator/WaitingBuild.tsx")
+  "./components/mockups/lumora-creator/WaitingBuild.tsx": () => import("../components/mockups/lumora-creator/WaitingBuild.tsx"),
+  "./components/mockups/lumora-splash/Concept1Emblem.tsx": () => import("../components/mockups/lumora-splash/Concept1Emblem.tsx"),
+  "./components/mockups/lumora-splash/Concept2Editorial.tsx": () => import("../components/mockups/lumora-splash/Concept2Editorial.tsx"),
+  "./components/mockups/lumora-splash/Concept3Handwritten.tsx": () => import("../components/mockups/lumora-splash/Concept3Handwritten.tsx")
 };
