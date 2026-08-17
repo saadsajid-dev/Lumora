@@ -209,6 +209,12 @@ export const GetTourByCodeResponse = zod.object({
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
         ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -273,6 +279,12 @@ export const GetTourResponse = zod.object({
         .optional()
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
+        ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
         ),
       createdAt: zod.coerce.date(),
     }),
@@ -361,6 +373,12 @@ export const UpdateTourResponse = zod.object({
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
         ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -434,6 +452,12 @@ export const LockTourResponse = zod.object({
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
         ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -498,6 +522,12 @@ export const PublishTourResponse = zod.object({
         .optional()
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
+        ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
         ),
       createdAt: zod.coerce.date(),
     }),
@@ -564,6 +594,12 @@ export const IncrementTourEditResponse = zod.object({
         .describe(
           "Optional real-world place name shown subtly below the emotional stop title",
         ),
+      memoryDate: zod
+        .string()
+        .optional()
+        .describe(
+          'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+        ),
       createdAt: zod.coerce.date(),
     }),
   ),
@@ -612,6 +648,12 @@ export const AddWaypointBody = zod.object({
     .describe(
       "Optional real-world place name shown subtly below the emotional stop title",
     ),
+  memoryDate: zod
+    .string()
+    .optional()
+    .describe(
+      'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+    ),
 });
 
 /**
@@ -654,6 +696,12 @@ export const UpdateWaypointBody = zod.object({
     .describe(
       "Optional real-world place name shown subtly below the emotional stop title",
     ),
+  memoryDate: zod
+    .string()
+    .optional()
+    .describe(
+      'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
+    ),
 });
 
 export const UpdateWaypointResponse = zod.object({
@@ -689,6 +737,12 @@ export const UpdateWaypointResponse = zod.object({
     .optional()
     .describe(
       "Optional real-world place name shown subtly below the emotional stop title",
+    ),
+  memoryDate: zod
+    .string()
+    .optional()
+    .describe(
+      'Optional freeform date this memory happened (e.g. \"May 15, 2001\" or \"Thanksgiving 1987\")',
     ),
   createdAt: zod.coerce.date(),
 });

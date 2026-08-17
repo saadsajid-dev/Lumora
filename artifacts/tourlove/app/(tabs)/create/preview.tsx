@@ -756,7 +756,7 @@ export default function CreatorPreviewScreen() {
                   {currentWaypoint.locationRef}
                 </Text>
                 <Text style={[styles.locationRefLabel, { color: "rgba(255,255,255,0.45)" }]} numberOfLines={1}>
-                  {currentWaypoint.title}
+                  {[currentWaypoint.title, currentWaypoint.memoryDate].filter(Boolean).join(" · ")}
                 </Text>
               </>
             ) : (
@@ -802,6 +802,11 @@ export default function CreatorPreviewScreen() {
             <Text style={[styles.revealTitle, { color: "#fff" }]}>
               {currentWaypoint.title}
             </Text>
+            {(currentWaypoint.locationRef || currentWaypoint.memoryDate) ? (
+              <Text style={[styles.revealLocationRef, { color: "rgba(255,255,255,0.42)" }]} numberOfLines={1}>
+                {[currentWaypoint.locationRef, currentWaypoint.memoryDate].filter(Boolean).join(" · ")}
+              </Text>
+            ) : null}
           </View>
 
           <Animated.View style={[styles.revealStream, { opacity: revealAnim, transform: [{ translateY: revealTranslateY }] }]}>
@@ -960,6 +965,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   revealTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
+  revealLocationRef: { fontSize: 12, fontFamily: "Inter_400Regular", letterSpacing: 0.3, opacity: 0.75 },
   revealStream: { flex: 1 },
   revealStreamContent: { paddingBottom: 16 },
   revealFooter: {

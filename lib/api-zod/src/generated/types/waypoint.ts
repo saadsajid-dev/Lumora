@@ -23,5 +23,7 @@ export interface Waypoint {
   storyBlocks?: StoryBlock[];
   /** Optional real-world place name shown subtly below the emotional stop title */
   locationRef?: string;
+  /** Optional freeform date this memory happened (e.g. "May 15, 2001" or "Thanksgiving 1987") */
+  memoryDate?: string;
   createdAt: Date;
 }

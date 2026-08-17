@@ -1,0 +1,29 @@
+kind = "video"
+previewPath = "/lumora-video/"
+title = "Lumora — Animated Promo Video"
+description = "A 24-second minimalist animated promo showing Lumora's memory journey — create a place, add a message, share a code, and return in immersive mode."
+videoAspectRatio = "16:9"
+version = "1.0.0"
+id = "artifacts/lumora-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/lumora-video/" ]
+localPort = 24421
+
+[services.development]
+run = "pnpm --filter @workspace/lumora-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lumora-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lumora-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24421"
+BASE_PATH = "/lumora-video/"

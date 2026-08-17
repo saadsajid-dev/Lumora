@@ -35,3 +35,6 @@ externalPort = 3000
 
 [userenv.shared]
 EXPO_PUBLIC_DOMAIN = "be0fbb0f-276f-41c6-a76f-143d4c81662d-00-3gb1e1x3r6yys.spock.replit.dev"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-cb8b7b66-bdca-49b6-bc36-1c5a282a514a"

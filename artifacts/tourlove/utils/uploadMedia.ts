@@ -72,22 +72,39 @@ export async function uploadMedia(
     throw err;
   }
 
-  console.log(`${LOG_PREFIX} FileSystem.uploadAsync START — PUT "${uploadURL}" file="${localUri}" contentType="${mimeType}"`);
-  let uploadResult: FileSystem.FileSystemUploadResult;
+  console.log(`${LOG_PREFIX} Reading local file into memory — "${localUri}"`);
+  let blob: Blob;
   try {
-    uploadResult = await FileSystem.uploadAsync(uploadURL, localUri, {
-      httpMethod: "PUT",
-      headers: { "Content-Type": mimeType },
-    });
-    console.log(`${LOG_PREFIX} uploadAsync result — status=${uploadResult.status} body="${uploadResult.body?.slice(0, 300)}"`);
+    const fileResponse = await fetch(localUri);
+    console.log(`${LOG_PREFIX} local file fetch status=${fileResponse.status}`);
+    blob = await fileResponse.blob();
+    console.log(`${LOG_PREFIX} local file blob size=${blob.size} type="${blob.type}"`);
   } catch (err) {
-    console.error(`${LOG_PREFIX} uploadAsync THREW:`, String(err));
+    console.error(`${LOG_PREFIX} READING LOCAL FILE THREW:`, String(err));
     throw err;
   }
 
-  if (uploadResult.status >= 400) {
-    console.error(`${LOG_PREFIX} uploadAsync HTTP error — status=${uploadResult.status} body="${uploadResult.body?.slice(0, 500)}"`);
-    throw new Error(`Upload failed with status ${uploadResult.status}: ${uploadResult.body?.slice(0, 200)}`);
+  console.log(`${LOG_PREFIX} PUT upload START — "${uploadURL}"`);
+  let uploadStatus: number;
+  let uploadBodyText: string;
+  try {
+    const putResponse = await fetch(uploadURL, {
+      method: "PUT",
+      headers: { "Content-Type": mimeType },
+      body: blob,
+    });
+
+    uploadStatus = putResponse.status;
+    uploadBodyText = await putResponse.text().catch(() => "");
+    console.log(`${LOG_PREFIX} PUT upload result — status=${uploadStatus} body="${uploadBodyText.slice(0, 300)}"`);
+  } catch (err) {
+    console.error(`${LOG_PREFIX} PUT UPLOAD TO R2 THREW:`, String(err));
+    throw err;
+  }
+
+  if (uploadStatus >= 400) {
+    console.error(`${LOG_PREFIX} PUT upload HTTP error — status=${uploadStatus} body="${uploadBodyText.slice(0, 500)}"`);
+    throw new Error(`Upload failed with status ${uploadStatus}: ${uploadBodyText.slice(0, 200)}`);
   }
 
   console.log(`${LOG_PREFIX} uploadMedia DONE — objectPath="${objectPath}"`);

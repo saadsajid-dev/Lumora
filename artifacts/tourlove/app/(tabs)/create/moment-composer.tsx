@@ -1,19 +1,20 @@
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { NestableScrollContainer } from "react-native-draggable-flatlist";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useGetTour,
@@ -66,9 +67,23 @@ export default function MomentComposerScreen() {
 
   const [title, setTitle] = useState("");
   const [locationRef, setLocationRef] = useState("");
+  const [memoryDate, setMemoryDate] = useState("");
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [blocks, setBlocks] = useState<StoryBlockInput[]>([]);
   const [initialized, setInitialized] = useState(false);
   const titleInputRef = useRef<TextInput>(null);
+
+  function handlePickDate(_event: unknown, selected?: Date) {
+    setShowDatePicker(Platform.OS === "ios");
+    if (selected) {
+      const formatted = selected.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+      setMemoryDate(formatted);
+    }
+  }
 
   const waypoints = tour?.waypoints ?? [];
   const editingWaypoint = wpId ? waypoints.find((w) => w.id === wpId) ?? null : null;
@@ -78,6 +93,7 @@ export default function MomentComposerScreen() {
     if (isEditing && editingWaypoint) {
       setTitle(editingWaypoint.title);
       setLocationRef(editingWaypoint.locationRef ?? "");
+      setMemoryDate(editingWaypoint.memoryDate ?? "");
       const existing =
         (editingWaypoint.storyBlocks as StoryBlockInput[] | null | undefined) ?? [];
       setBlocks(
@@ -116,6 +132,7 @@ export default function MomentComposerScreen() {
           data: {
             title: title.trim(),
             locationRef: locationRef.trim() || undefined,
+            memoryDate: memoryDate.trim() || undefined,
             storyBlocks: blockPayload,
           },
         },
@@ -141,6 +158,7 @@ export default function MomentComposerScreen() {
             longitude: parseFloat(pendingLng ?? "0"),
             orderIndex,
             ...(locationRef.trim() ? { locationRef: locationRef.trim() } : {}),
+            ...(memoryDate.trim() ? { memoryDate: memoryDate.trim() } : {}),
             ...(blockPayload.length > 0 ? { storyBlocks: blockPayload } : {}),
           },
         },
@@ -187,7 +205,7 @@ export default function MomentComposerScreen() {
         <View style={{ width: 36 }} />
       </View>
 
-      <ScrollView
+      <NestableScrollContainer
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: 140 }]}
         keyboardShouldPersistTaps="handled"
@@ -225,6 +243,40 @@ export default function MomentComposerScreen() {
           returnKeyType="done"
         />
 
+        {/* Memory date - freeform text, or pick from calendar */}
+        <View style={styles.dateRow}>
+          <TextInput
+            style={styles.dateInput}
+            placeholder="When was this? (optional)"
+            placeholderTextColor="rgba(255,255,255,0.2)"
+            value={memoryDate}
+            onChangeText={setMemoryDate}
+            maxLength={60}
+            returnKeyType="done"
+          />
+          <TouchableOpacity
+            style={styles.dateIconBtn}
+            onPress={() => setShowDatePicker(true)}
+            activeOpacity={0.7}
+            hitSlop={8}
+          >
+            <Feather name="calendar" size={16} color="rgba(255,255,255,0.4)" />
+          </TouchableOpacity>
+        </View>
+        {showDatePicker && (
+          <View style={styles.datePickerWrap}>
+            <DateTimePicker
+              value={new Date()}
+              mode="date"
+              display={Platform.OS === "ios" ? "spinner" : "default"}
+              onChange={handlePickDate}
+              maximumDate={new Date()}
+              themeVariant="dark"
+              accentColor="#E84855"
+            />
+          </View>
+        )}
+
         {/* Section divider */}
         <View style={styles.sectionDivider}>
           <View style={styles.sectionLine} />
@@ -244,19 +296,9 @@ export default function MomentComposerScreen() {
           onRemove={(blockId) =>
             setBlocks((prev) => prev.filter((b) => b.id !== blockId))
           }
-          onMove={(blockId, direction) => {
-            setBlocks((prev) => {
-              const idx = prev.findIndex((b) => b.id === blockId);
-              if (idx < 0) return prev;
-              const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-              if (swapIdx < 0 || swapIdx >= prev.length) return prev;
-              const arr = [...prev];
-              [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-              return arr;
-            });
-          }}
+          onReorder={(newBlocks) => setBlocks(newBlocks)}
         />
-      </ScrollView>
+      </NestableScrollContainer>
 
       {/* Save button */}
       <View style={[styles.footer, { paddingBottom }]}>
@@ -380,8 +422,37 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.55)",
     letterSpacing: 0.3,
     marginTop: 10,
-    marginBottom: 32,
+    marginBottom: 16,
     paddingVertical: 0,
+  },
+
+  dateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 32,
+  },
+  dateInput: {
+    flex: 1,
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    color: "rgba(255,255,255,0.55)",
+    letterSpacing: 0.3,
+    paddingVertical: 0,
+  },
+  dateIconBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  datePickerWrap: {
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderRadius: 14,
+    marginBottom: 20,
+    overflow: "hidden",
   },
 
   sectionDivider: {

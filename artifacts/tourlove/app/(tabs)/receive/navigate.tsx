@@ -889,7 +889,7 @@ export default function NavigateScreen() {
                   {currentWaypoint.locationRef}
                 </Text>
                 <Text style={[styles.locationRefLabel, { color: "rgba(255,255,255,0.45)" }]} numberOfLines={1}>
-                  {currentWaypoint.title}
+                  {[currentWaypoint.title, currentWaypoint.memoryDate].filter(Boolean).join(" · ")}
                 </Text>
               </>
             ) : (
@@ -959,9 +959,9 @@ export default function NavigateScreen() {
             <Text style={[styles.revealTitle, { color: "#fff" }]}>
               {currentWaypoint.title}
             </Text>
-            {currentWaypoint.locationRef ? (
+            {(currentWaypoint.locationRef || currentWaypoint.memoryDate) ? (
               <Text style={[styles.revealLocationRef, { color: "rgba(255,255,255,0.42)" }]} numberOfLines={1}>
-                {currentWaypoint.locationRef}
+                {[currentWaypoint.locationRef, currentWaypoint.memoryDate].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>

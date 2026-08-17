@@ -1,0 +1,419 @@
+diff --git a/artifacts/tourlove/components/StoryBlockEditor.tsx b/artifacts/tourlove/components/StoryBlockEditor.tsx
+index 8355104..8dd370d 100644
+--- a/artifacts/tourlove/components/StoryBlockEditor.tsx
++++ b/artifacts/tourlove/components/StoryBlockEditor.tsx
+@@ -15,6 +15,17 @@ import {
+   TouchableOpacity,
+   View,
+ } from "react-native";
++import DraggableFlatList, {
++  type RenderItemParams,
++} from "react-native-draggable-flatlist";
++import { Gesture, GestureDetector } from "react-native-gesture-handler";
++import Animated, {
++  runOnJS,
++  useAnimatedStyle,
++  useSharedValue,
++  withSpring,
++  withTiming,
++} from "react-native-reanimated";
+ 
+ import { getMediaServingUrl, uploadMedia } from "@/utils/uploadMedia";
+ 
+@@ -33,10 +44,10 @@ export interface StoryBlockInput {
+ 
+ interface Props {
+   blocks: StoryBlockInput[];
+-  onAdd:    (block: StoryBlockInput) => void;
+-  onUpdate: (id: string, changes: Partial<StoryBlockInput>) => void;
+-  onRemove: (id: string) => void;
+-  onMove:   (id: string, direction: "up" | "down") => void;
++  onAdd:     (block: StoryBlockInput) => void;
++  onUpdate:  (id: string, changes: Partial<StoryBlockInput>) => void;
++  onRemove:  (id: string) => void;
++  onReorder: (blocks: StoryBlockInput[]) => void;
+ }
+ 
+ function generateId(): string {
+@@ -56,7 +67,81 @@ function audioWaveBars(seed: string): number[] {
+ // Slight rotations for the scrapbook effect (text blocks excluded)
+ const CARD_ROTATIONS = [-1.1, 0.7, -0.4, 1.0, -0.6, 0.8];
+ 
+-export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, onMove }: Props) {
++// How far left a fragment must be dragged before it's deleted.
++// Deliberately a large distance (near a full swipe) so it's easy to
++// cancel by releasing early — matches "hasn't totally dragged to the
++// end of screen" from the design spec.
++const DELETE_THRESHOLD = -230;
++
++/** Small 6-dot grip icon — the dedicated drag handle for reordering. */
++function DragHandle() {
++  return (
++    <View style={styles.dragHandle}>
++      {[0, 1, 2].map((row) => (
++        <View key={row} style={styles.dragHandleRow}>
++          <View style={styles.dragDot} />
++          <View style={styles.dragDot} />
++        </View>
++      ))}
++    </View>
++  );
++}
++
++/**
++ * Wraps a fragment card with a horizontal swipe-to-delete gesture.
++ * Swiping left reveals a delete backdrop; releasing before the
++ * threshold springs back (cancel), releasing past it commits the
++ * delete with a fade+slide-out.
++ */
++function SwipeToDelete({
++  children,
++  onDelete,
++}: {
++  children: React.ReactNode;
++  onDelete: () => void;
++}) {
++  const translateX = useSharedValue(0);
++  const opacity = useSharedValue(1);
++
++  const pan = Gesture.Pan()
++    .activeOffsetX([-12, 12])
++    .failOffsetY([-14, 14])
++    .onUpdate((e) => {
++      translateX.value = Math.min(0, e.translationX);
++    })
++    .onEnd(() => {
++      if (translateX.value < DELETE_THRESHOLD) {
++        translateX.value = withTiming(-420, { duration: 220 });
++        opacity.value = withTiming(0, { duration: 220 }, (finished) => {
++          if (finished) runOnJS(onDelete)();
++        });
++      } else {
++        translateX.value = withSpring(0, { damping: 18, stiffness: 220 });
++      }
++    });
++
++  const cardStyle = useAnimatedStyle(() => ({
++    transform: [{ translateX: translateX.value }],
++    opacity: opacity.value,
++  }));
++
++  const backdropStyle = useAnimatedStyle(() => ({
++    opacity: translateX.value < -16 ? Math.min(1, -translateX.value / 120) : 0,
++  }));
++
++  return (
++    <View style={styles.swipeWrap}>
++      <Animated.View style={[styles.deleteBackdrop, backdropStyle]}>
++        <Feather name="trash-2" size={18} color="#fff" />
++      </Animated.View>
++      <GestureDetector gesture={pan}>
++        <Animated.View style={cardStyle}>{children}</Animated.View>
++      </GestureDetector>
++    </View>
++  );
++}
++
++export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, onReorder }: Props) {
+   const [uploadingCount, setUploadingCount] = useState(0);
+   const [uploadError,    setUploadError]    = useState<string | null>(null);
+   const recordingRef = useRef<Audio.Recording | null>(null);
+@@ -196,114 +281,121 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
+     }
+   }
+ 
+-  function showFragmentOptions(block: StoryBlockInput, index: number) {
+-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+-    const options: Array<{ text: string; onPress: () => void; style?: "destructive" | "cancel" }> = [];
+-    if (index > 0) options.push({ text: "Move up", onPress: () => onMove(block.id, "up") });
+-    if (index < blocks.length - 1) options.push({ text: "Move down", onPress: () => onMove(block.id, "down") });
+-    options.push({ text: "Remove fragment", style: "destructive", onPress: () => onRemove(block.id) });
+-    options.push({ text: "Cancel", style: "cancel", onPress: () => {} });
+-    Alert.alert("Fragment", undefined, options);
+-  }
++  
+ 
+   return (
+     <View style={styles.container}>
+       {/* Existing fragments */}
+       {blocks.length > 0 && (
+         <View style={styles.fragmentList}>
+-          {blocks.map((block, index) => {
+-            const rotation = block.type !== "text"
+-              ? CARD_ROTATIONS[index % CARD_ROTATIONS.length]
+-              : 0;
+-            return (
+-              <TouchableOpacity
+-                key={block.id}
+-                activeOpacity={0.85}
+-                onLongPress={() => showFragmentOptions(block, index)}
+-                delayLongPress={400}
+-                style={[
+-                  styles.fragmentCard,
+-                  block.type === "text" && styles.fragmentCardText,
+-                  block.type === "image" && styles.fragmentCardImage,
+-                  block.type === "audio" && styles.fragmentCardAudio,
+-                  block.type === "video" && styles.fragmentCardVideo,
+-                  { transform: [{ rotate: `${rotation}deg` }] },
+-                ]}
+-              >
+-                {/* Long-press hint dot (top-right) */}
+-                <View style={styles.fragmentHintDot} />
+-
+-                {block.type === "text" && (
+-                  <TextInput
+-                    style={styles.journalInput}
+-                    placeholder="Write your thought here…"
+-                    placeholderTextColor="rgba(255,248,235,0.22)"
+-                    value={block.text ?? ""}
+-                    onChangeText={(v) => onUpdate(block.id, { text: v })}
+-                    multiline
+-                    numberOfLines={4}
+-                    textAlignVertical="top"
+-                    maxLength={1000}
+-                  />
+-                )}
+-
+-                {block.type === "image" && (
+-                  block.url ? (
+-                    <Image
+-                      source={{ uri: getMediaServingUrl(block.url) }}
+-                      style={styles.photoPreview}
+-                      resizeMode="cover"
+-                    />
+-                  ) : (
+-                    <View style={styles.photoPlaceholder}>
+-                      <Feather name="image" size={28} color={CORAL} />
+-                      <Text style={styles.photoPlaceholderText}>Developing…</Text>
+-                    </View>
+-                  )
+-                )}
+-
+-                {block.type === "audio" && (
+-                  <View style={styles.audioFragment}>
+-                    <View style={styles.audioGlow} />
+-                    <View style={styles.audioWave}>
+-                      {audioWaveBars(block.url || block.id).map((v, j) => (
+-                        <View
+-                          key={j}
+-                          style={[
+-                            styles.audioBar,
+-                            {
+-                              height: Math.max(4, v * 42),
+-                              backgroundColor: `rgba(255,159,28,${0.25 + v * 0.65})`,
+-                            },
+-                          ]}
++          <DraggableFlatList
++            data={blocks}
++            scrollEnabled={false}
++            keyExtractor={(block) => block.id}
++            onDragEnd={({ data }) => onReorder(data)}
++            renderItem={({ item: block, drag, isActive, getIndex }: RenderItemParams<StoryBlockInput>) => {
++              const index = getIndex() ?? 0;
++              const rotation = block.type !== "text"
++                ? CARD_ROTATIONS[index % CARD_ROTATIONS.length]
++                : 0;
++              return (
++                <SwipeToDelete onDelete={() => onRemove(block.id)}>
++                  <View
++                    style={[
++                      styles.fragmentCard,
++                      block.type === "text" && styles.fragmentCardText,
++                      block.type === "image" && styles.fragmentCardImage,
++                      block.type === "audio" && styles.fragmentCardAudio,
++                      block.type === "video" && styles.fragmentCardVideo,
++                      { transform: [{ rotate: `${rotation}deg` }] },
++                      isActive && styles.fragmentCardDragging,
++                    ]}
++                  >
++                    {/* Dedicated drag handle — the only place that starts a reorder drag */}
++                    <Pressable
++                      onPressIn={() => {
++                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
++                        drag();
++                      }}
++                      hitSlop={10}
++                      style={styles.dragHandleTouchTarget}
++                    >
++                      <DragHandle />
++                    </Pressable>
++
++                    {block.type === "text" && (
++                      <TextInput
++                        style={styles.journalInput}
++                        placeholder="Write your thought here…"
++                        placeholderTextColor="rgba(255,248,235,0.22)"
++                        value={block.text ?? ""}
++                        onChangeText={(v) => onUpdate(block.id, { text: v })}
++                        multiline
++                        numberOfLines={4}
++                        textAlignVertical="top"
++                        maxLength={1000}
++                      />
++                    )}
++
++                    {block.type === "image" && (
++                      block.url ? (
++                        <Image
++                          source={{ uri: getMediaServingUrl(block.url) }}
++                          style={styles.photoPreview}
++                          resizeMode="cover"
+                         />
+-                      ))}
+-                    </View>
+-                    <Text style={styles.audioLabel}>Voice recording</Text>
++                      ) : (
++                        <View style={styles.photoPlaceholder}>
++                          <Feather name="image" size={28} color={CORAL} />
++                          <Text style={styles.photoPlaceholderText}>Developing…</Text>
++                        </View>
++                      )
++                    )}
++
++                    {block.type === "audio" && (
++                      <View style={styles.audioFragment}>
++                        <View style={styles.audioGlow} />
++                        <View style={styles.audioWave}>
++                          {audioWaveBars(block.url || block.id).map((v, j) => (
++                            <View
++                              key={j}
++                              style={[
++                                styles.audioBar,
++                                {
++                                  height: Math.max(4, v * 42),
++                                  backgroundColor: `rgba(255,159,28,${0.25 + v * 0.65})`,
++                                },
++                              ]}
++                            />
++                          ))}
++                        </View>
++                        <Text style={styles.audioLabel}>Voice recording</Text>
++                      </View>
++                    )}
++
++                    {block.type === "video" && (
++                      <View style={styles.videoFragment}>
++                        <View style={styles.filmPerfs}>
++                          {Array.from({ length: 6 }).map((_, j) => (
++                            <View key={j} style={styles.filmPerf} />
++                          ))}
++                        </View>
++                        <View style={styles.videoCenter}>
++                          <Feather name="play-circle" size={36} color="rgba(150,100,200,0.7)" />
++                          <Text style={styles.videoLabel}>Video clip</Text>
++                        </View>
++                        <View style={styles.filmPerfs}>
++                          {Array.from({ length: 6 }).map((_, j) => (
++                            <View key={j} style={styles.filmPerf} />
++                          ))}
++                        </View>
++                      </View>
++                    )}
+                   </View>
+-                )}
+-
+-                {block.type === "video" && (
+-                  <View style={styles.videoFragment}>
+-                    <View style={styles.filmPerfs}>
+-                      {Array.from({ length: 6 }).map((_, j) => (
+-                        <View key={j} style={styles.filmPerf} />
+-                      ))}
+-                    </View>
+-                    <View style={styles.videoCenter}>
+-                      <Feather name="play-circle" size={36} color="rgba(150,100,200,0.7)" />
+-                      <Text style={styles.videoLabel}>Video clip</Text>
+-                    </View>
+-                    <View style={styles.filmPerfs}>
+-                      {Array.from({ length: 6 }).map((_, j) => (
+-                        <View key={j} style={styles.filmPerf} />
+-                      ))}
+-                    </View>
+-                  </View>
+-                )}
+-              </TouchableOpacity>
+-            );
+-          })}
++                </SwipeToDelete>
++              );
++            }}
++          />
+         </View>
+       )}
+ 
+@@ -384,7 +476,7 @@ export default function StoryBlockEditor({ blocks, onAdd, onUpdate, onRemove, on
+       {/* Empty state */}
+       {blocks.length === 0 && !isRecording && uploadingCount === 0 && (
+         <Text style={styles.emptyHint}>
+-          Hold a fragment card to rearrange or remove it.
++          Drag the handle to reorder · swipe left to remove.
+         </Text>
+       )}
+     </View>
+@@ -435,6 +527,59 @@ const styles = StyleSheet.create({
+     zIndex: 2,
+   },
+ 
++  // Swipe-to-delete wrapper
++  swipeWrap: {
++    position: "relative",
++  },
++  deleteBackdrop: {
++    position: "absolute",
++    top: 0,
++    right: 0,
++    bottom: 0,
++    width: 90,
++    borderRadius: 13,
++    backgroundColor: CORAL,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++
++  // Dragging state
++  fragmentCardDragging: {
++    opacity: 0.92,
++    shadowColor: "#000",
++    shadowOffset: { width: 0, height: 6 },
++    shadowOpacity: 0.35,
++    shadowRadius: 12,
++    elevation: 8,
++    transform: [{ scale: 1.02 }],
++  },
++
++  // Dedicated drag handle — right side, vertically centered
++  dragHandleTouchTarget: {
++    position: "absolute",
++    top: 0,
++    bottom: 0,
++    right: 4,
++    width: 34,
++    alignItems: "center",
++    justifyContent: "center",
++    zIndex: 3,
++  },
++  dragHandle: {
++    gap: 3.5,
++    padding: 6,
++  },
++  dragHandleRow: {
++    flexDirection: "row",
++    gap: 3.5,
++  },
++  dragDot: {
++    width: 3.5,
++    height: 3.5,
++    borderRadius: 2,
++    backgroundColor: "rgba(255,255,255,0.32)",
++  },
++
+   // Text / journal
+   journalInput: {
+     fontFamily: "Caveat_400Regular",
+@@ -443,6 +588,7 @@ const styles = StyleSheet.create({
+     lineHeight: 29,
+     letterSpacing: 0.3,
+     padding: 14,
++    paddingRight: 40,
+     minHeight: 90,
+     textAlignVertical: "top",
+   },

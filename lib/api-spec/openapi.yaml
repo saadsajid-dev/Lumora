@@ -862,6 +862,9 @@ components:
         locationRef:
           type: string
           description: Optional real-world place name shown subtly below the emotional stop title
+        memoryDate:
+          type: string
+          description: Optional freeform date this memory happened (e.g. "May 15, 2001" or "Thanksgiving 1987")
         createdAt:
           type: string
           format: date-time
@@ -896,6 +899,9 @@ components:
         locationRef:
           type: string
           description: Optional real-world place name shown subtly below the emotional stop title
+        memoryDate:
+          type: string
+          description: Optional freeform date this memory happened (e.g. "May 15, 2001" or "Thanksgiving 1987")
     WaypointUpdate:
       type: object
       properties:
@@ -926,6 +932,9 @@ components:
         locationRef:
           type: string
           description: Optional real-world place name shown subtly below the emotional stop title
+        memoryDate:
+          type: string
+          description: Optional freeform date this memory happened (e.g. "May 15, 2001" or "Thanksgiving 1987")
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]

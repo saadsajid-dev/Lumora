@@ -24,6 +24,8 @@ export const waypointsTable = pgTable("waypoints", {
   }>>(),
   /** Optional real-world place name (e.g. "Sydney Opera House") shown subtly below the emotional stop title. */
   locationRef: text("location_ref"),
+  /** Optional freeform date this memory happened (e.g. "May 15, 2001" or "Thanksgiving 1987"). Not a strict calendar date since creators may only recall an approximate time. */
+  memoryDate: text("memory_date"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
